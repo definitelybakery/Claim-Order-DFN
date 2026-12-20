@@ -362,7 +362,7 @@
         ลูกค้า
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         ตั้งค่า
       </button>
     </div>
@@ -585,17 +585,37 @@
 
     function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {} }
 
+    function parseItemArray(v) {
+      if (Array.isArray(v)) return v;
+      if (typeof v === 'string' && v.trim()) {
+        try {
+          const parsed = JSON.parse(v);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+
     function normalizeClaimRecord(cl, fallback) {
       const base = Object.assign({}, fallback || {}, cl || {});
-      if (!Array.isArray(base.resendItems) || !base.resendItems.length) {
-        base.resendItems = Array.isArray(fallback?.resendItems) ? fallback.resendItems : [];
-      }
-      if (!Array.isArray(base.wrongItems) || !base.wrongItems.length) {
-        base.wrongItems = Array.isArray(fallback?.wrongItems) ? fallback.wrongItems : [];
-      }
-      if (!Array.isArray(base.staffDeductions) || !base.staffDeductions.length) {
-        base.staffDeductions = Array.isArray(fallback?.staffDeductions) ? fallback.staffDeductions : [];
-      }
+      const resend = parseItemArray(
+        base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json
+      );
+      const wrong = parseItemArray(
+        base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json
+      );
+      const staffDed = parseItemArray(
+        base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson
+      );
+      const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
+      const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
+      const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
+
+      base.resendItems = resend.length ? resend : fbResend;
+      base.wrongItems = wrong.length ? wrong : fbWrong;
+      base.staffDeductions = staffDed.length ? staffDed : fbStaff;
       return base;
     }
 
@@ -1155,14 +1175,18 @@
 
     function buildSingleSheetHtml(cl) {
       const c = db.company || DEFAULT_DB.company;
-      const resendRows = (cl.resendItems || []).length
-        ? cl.resendItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
+      const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
+      const wrongList = parseItemArray(cl.wrongItems ?? cl.wrong_items ?? cl.wrongItemsJson ?? cl.wrong_items_json);
+      const staffList = parseItemArray(cl.staffDeductions ?? cl.staff_deductions ?? cl.staffDeductionsJson);
+
+      const resendRows = resendList.length
+        ? resendList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
         : `<tr><td colspan="3" style="text-align:center;color:#7a8b7e">- ไม่มีรายการส่งใหม่ -</td></tr>`;
-      const wrongRows = (cl.wrongItems || []).length
-        ? cl.wrongItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price)}</td><td class="num">${formatNum((Number(i.price) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
+      const wrongRows = wrongList.length
+        ? wrongList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price ?? i.unit_cost)}</td><td class="num">${formatNum((Number(i.price ?? i.unit_cost) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
         : `<tr><td colspan="4" style="text-align:center;color:#7a8b7e">- ไม่มีรายการผิด/เสีย -</td></tr>`;
-      const staffRows = (cl.staffDeductions || []).length
-        ? cl.staffDeductions.map(s => `<tr><td>${escapeHtml(s.nickname || s.code)}</td><td class="num">${formatNum(s.amount)}</td></tr>`).join('')
+      const staffRows = staffList.length
+        ? staffList.map(s => `<tr><td>${escapeHtml(s.nickname || s.code)}</td><td class="num">${formatNum(s.amount)}</td></tr>`).join('')
         : `<tr><td colspan="2" style="text-align:center;color:#7a8b7e">- ไม่มีการหักเงินพนักงาน -</td></tr>`;
 
       return `
