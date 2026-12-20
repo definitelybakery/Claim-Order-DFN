@@ -95,7 +95,7 @@
       padding: calc(90px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
     }
     
-  @media (min-width: 1024px) {
+    @media (min-width: 1024px) {
       html, body {
         overflow-x: hidden !important;
         overflow-y: auto !important;
@@ -209,7 +209,7 @@
       font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary-dark); color: #ffffff; }
     .btn-highlight { background: var(--accent); color: var(--primary-dark); border-color: var(--accent-border); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--border); }
@@ -310,9 +310,20 @@
       display: none; align-items: flex-end; justify-content: center; padding: 8px;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center {
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
     .modal {
       width: 100%; max-width: 860px; max-height: 92dvh; overflow-y: auto; overflow-x: hidden;
       background: var(--surface); border-radius: 20px; padding: 14px; border: 1px solid var(--border);
+    }
+    .modal-backdrop.center .modal {
+      max-width: 420px;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(16, 26, 19, 0.24);
     }
 
     .saving-overlay {
@@ -345,7 +356,7 @@
       padding: 8px; margin-bottom: 10px;
     }
     .pdf-bar .btn { padding: 8px 6px; font-size: 11.5px; }
-    .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+    .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
 
     /* เอกสาร A4 */
     .quick-a4-frame {
@@ -383,10 +394,9 @@
     .doc-tbl .col-qty { width: 52px; text-align: center; white-space: nowrap; }
     .doc-tbl .col-unit { width: 54px; text-align: center; white-space: nowrap; }
     .doc-tbl .num { text-align: right; white-space: nowrap; width: 64px; }
-    /* ขยับช่องเซ็นขึ้นมาประมาณ 3-4 บรรทัด */
-    .doc-sign-grid { margin-top: 28px; padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .doc-sign-grid { margin-top: auto; padding-top: 26px; padding-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .doc-sign-box { text-align: center; }
-    .doc-sign-line { border-bottom: 1px solid #1d3f2c; height: 26px; margin: 0 10px 6px; }
+    .doc-sign-line { border-bottom: 1px solid #1d3f2c; height: 28px; margin: 0 10px 6px; }
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
 
@@ -572,6 +582,9 @@
     let pendingPdfAction = null;
 
     let draftState = loadDraft();
+    let draftUndoStack = [];
+    let lastUndoSnap = JSON.stringify(draftState);
+
     const ddValues = {};
     const ddCallbacks = {};
 
@@ -605,7 +618,47 @@
       } catch { return createEmptyDraft(); }
     }
 
-    function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState)); } catch {} }
+    function saveDraft(skipUndo = false) {
+      try {
+        const serialized = JSON.stringify(draftState);
+        if (!skipUndo && lastUndoSnap && lastUndoSnap !== serialized) {
+          draftUndoStack.push(lastUndoSnap);
+          lastUndoSnap = serialized;
+          updateUndoBtn();
+        } else if (skipUndo) {
+          lastUndoSnap = serialized;
+          updateUndoBtn();
+        }
+        localStorage.setItem(DRAFT_KEY, serialized);
+      } catch {}
+    }
+
+    function resetUndoHistory() {
+      draftUndoStack = [];
+      lastUndoSnap = JSON.stringify(draftState);
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      const btn = document.getElementById('undoDraftBtn');
+      if (!btn) return;
+      btn.disabled = draftUndoStack.length === 0;
+      btn.textContent = draftUndoStack.length ? `↩ ย้อนกลับ (${draftUndoStack.length})` : '↩ ย้อนกลับ';
+    }
+
+    function undoDraftStep() {
+      if (!draftUndoStack.length) return showToast('ไม่มีขั้นตอนให้ย้อนกลับ');
+      const prev = draftUndoStack.pop();
+      try {
+        draftState = JSON.parse(prev);
+        lastUndoSnap = prev;
+        localStorage.setItem(DRAFT_KEY, prev);
+        renderCurrentView();
+        showToast('ย้อนกลับ 1 สเต็ปแล้ว');
+      } catch {
+        showToast('ย้อนกลับไม่สำเร็จ');
+      }
+    }
 
     function getNextClaimId() {
       const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -851,7 +904,7 @@
       renderHeader();
       const container = document.getElementById('viewContainer');
       if (currentTab === 'home') container.innerHTML = renderHome();
-      else if (currentTab === 'create') { container.innerHTML = renderCreateClaim(); calcDamage(); }
+      else if (currentTab === 'create') { container.innerHTML = renderCreateClaim(); calcDamage(); updateUndoBtn(); }
       else if (currentTab === 'history') container.innerHTML = renderHistory();
       else if (currentTab === 'customers') container.innerHTML = renderCustomers();
       else if (currentTab === 'settings') renderSettingsView(container);
@@ -1011,7 +1064,10 @@
       return `
         <div class="section-title">
           <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'} <span class="badge id">${escapeHtml(claimNo)}</span></span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="clearFormDraft()">ล้างร่าง</button>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button type="button" id="undoDraftBtn" class="btn btn-soft btn-sm" onclick="undoDraftStep()" ${draftUndoStack.length?'':'disabled'}>${draftUndoStack.length ? `↩ ย้อนกลับ (${draftUndoStack.length})` : '↩ ย้อนกลับ'}</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearFormDraft()">ล้างร่าง</button>
+          </div>
         </div>
         <form id="claimForm" onsubmit="submitClaim(event)" oninput="captureFormDraft()">
           <div class="card">
@@ -1080,7 +1136,12 @@
     }
 
     function clearFormDraft() {
-      editingClaimId = null; draftState = createEmptyDraft(); saveDraft(); renderCurrentView(); showToast('ล้างร่างเป็นหน้าเปล่าแล้ว');
+      editingClaimId = null;
+      draftState = createEmptyDraft();
+      resetUndoHistory();
+      saveDraft(true);
+      renderCurrentView();
+      showToast('ล้างร่างเป็นหน้าเปล่าแล้ว');
     }
 
     function calcDamage() {
@@ -1109,11 +1170,20 @@
     function handleProofFiles(files) {
       Array.from(files || []).forEach(file => {
         compressImageFile(file, 900, 0.72, dataUrl => {
-          draftState.proofs.push(dataUrl); saveDraft();
+          draftState.proofs.push(dataUrl);
+          saveDraft();
           const box = document.getElementById('proofPreview');
           if (box) box.innerHTML = renderProofThumbs();
         });
       });
+    }
+
+    function removeProofImage(idx) {
+      draftState.proofs.splice(idx, 1);
+      saveDraft();
+      const box = document.getElementById('proofPreview');
+      if (box) box.innerHTML = renderProofThumbs();
+      showToast('ลบรูปแล้ว (กด ↩ ย้อนกลับได้)');
     }
 
     function compressImageFile(file, maxSide, quality, cb) {
@@ -1133,7 +1203,7 @@
     }
 
     function renderProofThumbs() {
-      return (draftState.proofs || []).map((src, i) => `<img src="${src}" class="preview-img" onclick="draftState.proofs.splice(${i},1);saveDraft();this.parentElement.innerHTML=renderProofThumbs()" title="กดเพื่อลบ">`).join('');
+      return (draftState.proofs || []).map((src, i) => `<img src="${src}" class="preview-img" onclick="removeProofImage(${i})" title="กดเพื่อลบ">`).join('');
     }
 
     async function submitClaim(e) {
@@ -1199,7 +1269,7 @@
         const idx = (db.claims || []).findIndex(c => c.claimId === claim.claimId);
         if (idx >= 0) db.claims[idx] = claim; else db.claims.unshift(claim);
         rebuildLocalCustomers(); saveCache();
-        editingClaimId = null; draftState = createEmptyDraft(); saveDraft(); renderCurrentView();
+        editingClaimId = null; draftState = createEmptyDraft(); resetUndoHistory(); saveDraft(true); renderCurrentView();
         showToast('บันทึกใบเคลม ' + claim.claimId + ' เรียบร้อย');
         await apiPost({ action: 'upsertClaim', claim });
       } finally { setSaving(false); }
@@ -1358,16 +1428,16 @@
           <strong>เลือกรูปแบบไฟล์ PDF</strong>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div class="muted" style="margin-bottom:12px">
+        <div class="muted" style="margin-bottom:14px">
           ${mode === 'customer' ? 'ใบยืนยันสำหรับลูกค้า (ซ่อนข้อมูลพนักงาน/ยอดหัก/คืนเงิน)' : 'ใบเคลมสำหรับบริษัท/พนักงาน'} · ${valid.length} รายการ · รูปอ้างอิง ${proofCount} รูป
         </div>
-        <div style="display:grid;gap:8px">
+        <div style="display:grid;gap:10px">
           <button type="button" class="btn btn-primary" onclick="confirmPdfMode(false)">เอกสารอย่างเดียว (A4)</button>
           <button type="button" class="btn btn-highlight" onclick="confirmPdfMode(true)">
             เอกสาร + รูปภาพอ้างอิง${proofCount ? ` (หน้า 2 · ${proofCount} รูป)` : ' (ไม่มีรูปแนบ)'}
           </button>
         </div>
-      `);
+      `, { centered: true });
     }
 
     async function confirmPdfMode(includeProofs) {
@@ -1456,7 +1526,7 @@
             min-height: ${A4_H}px !important;
             max-width: ${A4_W}px !important;
             margin: 0 !important;
-            padding: 18px 22px !important;
+            padding: 20px 24px !important;
             border: none !important;
             border-radius: 0 !important;
             box-sizing: border-box !important;
@@ -1475,17 +1545,18 @@
           .pdf-stage-wrap .doc-grid-2 {
             display: grid !important;
             grid-template-columns: 1fr 1fr !important;
-            gap: 8px !important;
-            margin-top: 8px !important;
+            gap: 10px !important;
+            margin-top: 10px !important;
           }
-          .pdf-stage-wrap .doc-box { padding: 8px 10px !important; }
+          .pdf-stage-wrap .doc-box { padding: 9px 11px !important; }
           .pdf-stage-wrap .doc-tbl th,
           .pdf-stage-wrap .doc-tbl td { padding: 4px 4px !important; font-size: 11.5px !important; }
           .pdf-stage-wrap .doc-sign-grid {
-            margin-top: 28px !important;
-            padding-top: 8px !important;
+            margin-top: auto !important;
+            padding-top: 26px !important;
+            padding-bottom: 14px !important;
           }
-          .pdf-stage-wrap .doc-sign-line { height: 24px !important; }
+          .pdf-stage-wrap .doc-sign-line { height: 28px !important; }
         </style>
         <div class="pdf-stage-wrap">${docSheets}${proofSheets}</div>
       `;
@@ -1504,12 +1575,12 @@
 
           if (!isProof) {
             const inner = document.createElement('div');
-            inner.style.cssText = 'display:flex;flex-direction:column;transform-origin:top center;';
+            inner.style.cssText = 'display:flex;flex-direction:column;min-height:100%;flex:1;transform-origin:top center;';
             while (paper.firstChild) inner.appendChild(paper.firstChild);
             paper.appendChild(inner);
 
             await new Promise(r => requestAnimationFrame(r));
-            const availH = paper.clientHeight - 36;
+            const availH = paper.clientHeight - 44;
             const contentH = inner.scrollHeight;
             if (contentH > availH && availH > 0) {
               const ratio = Math.max(0.65, availH / contentH);
@@ -1763,7 +1834,9 @@
         refundMethod: c.refundMethod || 'ไม่คืนเงิน', refundDetail: c.refundDetail || '', refundAmount: Number(c.refundAmount) || 0,
         status: c.status || 'รออนุมัติ', proofs: [...(c.proofs || [])]
       };
-      saveDraft(); switchTab('create');
+      resetUndoHistory();
+      saveDraft(true);
+      switchTab('create');
     }
 
     function toggleSelectClaim(id, checked) { if (checked) selectedClaimIds.add(id); else selectedClaimIds.delete(id); renderCurrentView(); }
@@ -1877,8 +1950,16 @@
       } finally { setSaving(false); }
     }
 
-    function openModal(html) { document.getElementById('modalContent').innerHTML = html; document.getElementById('modalBackdrop').classList.add('open'); }
-    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    function openModal(html, opts = {}) {
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalContent').innerHTML = html;
+      backdrop.classList.toggle('center', !!opts.centered);
+      backdrop.classList.add('open');
+    }
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('open', 'center');
+    }
     function formatNum(n) { const v = Number(n) || 0; return v.toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(v) ? 0 : 1, maximumFractionDigits: 2 }); }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function escapeAttr(s) { return escapeHtml(s); }
