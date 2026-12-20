@@ -106,9 +106,7 @@
         padding-left: 28px;
         padding-right: 28px;
       }
-      .nav-inner {
-        max-width: 680px;
-      }
+      .nav-inner { max-width: 680px; }
     }
 
     .section-title {
@@ -124,10 +122,7 @@
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px;
-    }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .stat-card.hi { background: var(--primary-soft); border-color: var(--accent-border); }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
@@ -195,21 +190,12 @@
     }
     .check-pill input { width: auto; margin: 0; accent-color: var(--primary-dark); }
 
-    .split-box {
-      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
-      background: var(--surface-soft); margin-top: 8px;
-    }
-    .pick-row {
-      display: grid; grid-template-columns: 1fr 74px 34px; gap: 6px; align-items: center;
-      margin-bottom: 8px;
-    }
+    .split-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: var(--surface-soft); margin-top: 8px; }
+    .pick-row { display: grid; grid-template-columns: 1fr 64px 34px; gap: 6px; align-items: center; margin-bottom: 8px; }
     .pick-row:last-child { margin-bottom: 0; }
-    .pick-row input { padding: 7px 8px; text-align: center; font-size: 14px; }
+    .pick-row input { padding: 7px 6px; text-align: center; font-size: 14px; }
 
-    .menu-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 0; border-bottom: 1px dashed var(--border);
-    }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
     .menu-row:last-child { border-bottom: none; }
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
@@ -219,10 +205,7 @@
     .badge.done { background: #cfe8d5; color: #174929; }
     .badge.id { background: var(--primary-dark); color: #ffffff; }
 
-    .list-item {
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-      background: var(--surface); margin-bottom: 10px;
-    }
+    .list-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface); margin-bottom: 10px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
@@ -231,14 +214,10 @@
       display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
     }
     .nav-inner {
-      pointer-events: auto;
-      width: 100%; max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--accent-border);
-      border-radius: 999px;
+      pointer-events: auto; width: 100%; max-width: 520px; background: var(--surface);
+      border: 1px solid var(--accent-border); border-radius: 999px;
       box-shadow: 0 8px 22px rgba(28, 41, 30, 0.12);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
-      padding: 4px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 4px;
     }
     .nav-btn {
       border: none; background: transparent; color: var(--primary-dark); font-family: inherit;
@@ -249,18 +228,17 @@
     .nav-btn.active { background: var(--primary-dark); color: #ffffff; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 34, 22, 0.42); z-index: 60;
-      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+      position: fixed; inset: 0; background: rgba(20, 34, 22, 0.45); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center; padding: 8px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 820px; max-height: 90dvh; overflow-y: auto;
-      background: var(--surface); border-radius: 20px; padding: 16px; border: 1px solid var(--border);
+      width: 100%; max-width: 860px; max-height: 92dvh; overflow-y: auto; overflow-x: hidden;
+      background: var(--surface); border-radius: 20px; padding: 14px; border: 1px solid var(--border);
     }
 
     .saving-overlay {
-      position: fixed; inset: 0; z-index: 95;
-      background: rgba(28, 41, 30, 0.48);
+      position: fixed; inset: 0; z-index: 95; background: rgba(28, 41, 30, 0.48);
       display: none; align-items: center; justify-content: center;
     }
     .saving-overlay.show { display: flex; }
@@ -290,38 +268,46 @@
     .pdf-bar .btn { padding: 8px 4px; font-size: 11px; }
     .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
 
-    /* หน้าดูด่วน A4 ในแอป */
+    /* หน้าดูด่วน A4 พอดีจอ iPhone ไม่ต้องซูม + ไม่ตัดขอบ */
     .quick-a4-frame {
-      background: #eef2ef; border-radius: 14px; padding: 12px; overflow-x: auto;
+      background: #eef2ef; border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
     }
     .a4-paper {
-      width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff;
-      padding: 18mm; border: 1px solid #d5dfd7; color: #1c291e;
+      width: 100%; max-width: 794px; margin: 0 auto; background: #fff;
+      padding: 14px; border: 1px solid #d5dfd7; border-radius: 10px; color: #1c291e;
       display: flex; flex-direction: column;
     }
-    .doc-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #234932; padding-bottom: 12px; }
-    .doc-hd-left { display: flex; gap: 12px; align-items: flex-start; }
-    .doc-logo { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 1px solid #8eb798; flex-shrink: 0; }
-    .doc-co { font-size: 18px; font-weight: 700; }
-    .doc-addr { font-size: 12px; color: #4c5d50; margin-top: 3px; line-height: 1.45; max-width: 390px; }
-    .doc-hd-right { text-align: right; flex-shrink: 0; }
-    .doc-title { font-size: 21px; font-weight: 700; color: #234932; }
-    .doc-info { margin-top: 14px; border: 1px solid #dce6de; border-radius: 10px; padding: 10px 14px; background: #fafcfa; }
-    .doc-row { display: grid; grid-template-columns: 145px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2eae3; font-size: 13.5px; line-height: 1.45; }
+    .doc-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 2px solid #234932; padding-bottom: 10px; flex-wrap: wrap; }
+    .doc-hd-left { display: flex; gap: 10px; align-items: flex-start; min-width: 0; flex: 1 1 220px; }
+    .doc-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid #8eb798; flex-shrink: 0; }
+    .doc-co { font-size: 16px; font-weight: 700; }
+    .doc-addr { font-size: 11.5px; color: #4c5d50; margin-top: 2px; line-height: 1.4; }
+    .doc-hd-right { text-align: right; }
+    .doc-title { font-size: 18px; font-weight: 700; color: #234932; }
+    .doc-info { margin-top: 10px; border: 1px solid #dce6de; border-radius: 10px; padding: 8px 10px; background: #fafcfa; }
+    .doc-row { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-bottom: 1px dashed #e2eae3; font-size: 12.5px; line-height: 1.4; }
     .doc-row:last-child { border-bottom: none; }
     .doc-lbl { font-weight: 700; color: #234932; }
-    .doc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .doc-box { border: 1px solid #dce6de; border-radius: 10px; padding: 12px; background: #fff; }
-    .doc-box-title { font-size: 13.5px; font-weight: 700; color: #234932; margin-bottom: 8px; border-bottom: 1px solid #e6f0e8; padding-bottom: 5px; }
-    .doc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .doc-tbl th, .doc-tbl td { border-bottom: 1px solid #e5ece6; padding: 6px 4px; text-align: left; }
+    .doc-val { min-width: 0; word-break: break-word; overflow-wrap: anywhere; }
+    .doc-grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    @media (min-width: 720px) {
+      .a4-paper { padding: 22px; }
+      .doc-row { grid-template-columns: 145px minmax(0, 1fr); font-size: 13.5px; }
+      .doc-grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .doc-box { border: 1px solid #dce6de; border-radius: 10px; padding: 10px; background: #fff; min-width: 0; }
+    .doc-box-title { font-size: 13px; font-weight: 700; color: #234932; margin-bottom: 7px; border-bottom: 1px solid #e6f0e8; padding-bottom: 4px; }
+    .doc-tbl { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+    .doc-tbl th, .doc-tbl td { border-bottom: 1px solid #e5ece6; padding: 6px 4px; text-align: left; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
     .doc-tbl th { color: #234932; font-weight: 700; background: #f4f8f5; }
-    .doc-tbl .num { text-align: right; white-space: nowrap; }
-    .doc-sign-grid { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+    .doc-tbl .col-qty { width: 52px; text-align: center; white-space: nowrap; }
+    .doc-tbl .col-unit { width: 54px; text-align: center; white-space: nowrap; }
+    .doc-tbl .num { text-align: right; white-space: nowrap; width: 64px; }
+    .doc-sign-grid { margin-top: 18px; padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .doc-sign-box { text-align: center; }
-    .doc-sign-line { border-bottom: 1px solid #234932; height: 42px; margin: 0 18px 8px; }
-    .doc-sign-role { font-size: 13.5px; font-weight: 700; }
-    .doc-sign-date { font-size: 12px; color: #5b6c5f; margin-top: 4px; }
+    .doc-sign-line { border-bottom: 1px solid #234932; height: 34px; margin: 0 8px 6px; }
+    .doc-sign-role { font-size: 12.5px; font-weight: 700; }
+    .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
   </style>
 </head>
 <body>
@@ -390,8 +376,8 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzZw3a9ZJJJJG78-jjQWBLS4QArIVPTDp1DC0bYTuulF7deisgscLVV3LqbABkiv0hB/exec';
     const DEFAULT_ICON_URL = 'https://drive.google.com/thumbnail?id=17UlzNGzA9kOMqaPW28COB4AQdIdalJoM&sz=w512';
-    const CACHE_KEY = 'claim_dfn_cache_v3';
-    const DRAFT_KEY = 'claim_dfn_draft_v3';
+    const CACHE_KEY = 'claim_dfn_cache_v4';
+    const DRAFT_KEY = 'claim_dfn_draft_v4';
 
     const DEFAULT_DB = {
       company: {
@@ -500,9 +486,7 @@
       } catch { return createEmptyDraft(); }
     }
 
-    function saveDraft() {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState)); } catch {}
-    }
+    function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState)); } catch {} }
 
     function getNextClaimId() {
       const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -601,9 +585,33 @@
 
     function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {} }
 
+    function normalizeClaimRecord(cl, fallback) {
+      const base = Object.assign({}, fallback || {}, cl || {});
+      if (!Array.isArray(base.resendItems) || !base.resendItems.length) {
+        base.resendItems = Array.isArray(fallback?.resendItems) ? fallback.resendItems : [];
+      }
+      if (!Array.isArray(base.wrongItems) || !base.wrongItems.length) {
+        base.wrongItems = Array.isArray(fallback?.wrongItems) ? fallback.wrongItems : [];
+      }
+      if (!Array.isArray(base.staffDeductions) || !base.staffDeductions.length) {
+        base.staffDeductions = Array.isArray(fallback?.staffDeductions) ? fallback.staffDeductions : [];
+      }
+      return base;
+    }
+
     function mergeServerData(serverData) {
       const localLogo = db.company?.logoBase64 || '';
-      db = Object.assign({}, db, serverData);
+      const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
+      const mergedClaims = (Array.isArray(serverData.claims) ? serverData.claims : db.claims || [])
+        .map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId)));
+
+      // รักษาใบเคลมที่เพิ่งสร้างในเครื่องหากเซิร์ฟเวอร์ยังไม่ทันคืนกลับมา
+      const serverIds = new Set(mergedClaims.map(c => c.claimId));
+      (db.claims || []).forEach(lc => {
+        if (!serverIds.has(lc.claimId)) mergedClaims.unshift(lc);
+      });
+
+      db = Object.assign({}, db, serverData, { claims: mergedClaims });
       db.company = Object.assign({}, DEFAULT_DB.company, serverData.company || {});
       if (!db.company.logoBase64 && localLogo) db.company.logoBase64 = localLogo;
       saveCache();
@@ -640,6 +648,7 @@
         const json = await res.json();
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
+          renderCurrentView();
           setSyncState('', 'อัปเดตล่าสุด');
           return json;
         }
@@ -883,9 +892,7 @@
             <label>ช่องทางสั่งซื้อ<span class="req">*</span></label>
             ${renderDropdown('channel', channels, draftState.channel || channels[0])}
             <label>ประเภทการเคลม<span class="req">*</span> (เลือกได้หลายข้อ)</label>
-            <div class="check-grid">
-              ${(db.settings.claimTypes || []).map(t => `<label class="check-pill"><input type="checkbox" name="claimType" value="${escapeHtml(t)}" ${(draftState.claimTypes||[]).includes(t)?'checked':''}><span>${escapeHtml(t)}</span></label>`).join('')}
-            </div>
+            <div class="check-grid">${(db.settings.claimTypes || []).map(t => `<label class="check-pill"><input type="checkbox" name="claimType" value="${escapeHtml(t)}" ${(draftState.claimTypes||[]).includes(t)?'checked':''}><span>${escapeHtml(t)}</span></label>`).join('')}</div>
             <div class="grid-2">
               <div><label>ชื่อ Account ลูกค้า<span class="req">*</span></label><input id="fAccount" required value="${escapeAttr(draftState.accountName||'')}"></div>
               <div><label>ชื่อผู้รับ<span class="req">*</span></label><input id="fRecipient" required value="${escapeAttr(draftState.recipientName||'')}"></div>
@@ -947,9 +954,7 @@
     }
 
     function clearFormDraft() {
-      editingClaimId = null;
-      draftState = createEmptyDraft();
-      saveDraft(); renderCurrentView(); showToast('ล้างร่างเป็นหน้าเปล่าแล้ว');
+      editingClaimId = null; draftState = createEmptyDraft(); saveDraft(); renderCurrentView(); showToast('ล้างร่างเป็นหน้าเปล่าแล้ว');
     }
 
     function calcDamage() {
@@ -1124,7 +1129,7 @@
               <span class="badge ${c.status==='ปิดเคส'||c.status==='จัดส่งแล้ว'?'done':'warn'}">${escapeHtml(c.status)}</span>
             </div>
             <div class="muted" style="margin-top:6px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ออเดอร์ ${escapeHtml(c.orderCode||'-')}</div>
-            <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · หักรวม ${formatNum((c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0))}</div>
+            <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · ส่งใหม่ ${(c.resendItems||[]).length} · ผิด/เสีย ${(c.wrongItems||[]).length} · หักรวม ${formatNum((c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0))}</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
               <button type="button" class="btn btn-highlight btn-sm" onclick="openQuickA4Modal('${c.claimId}')">ดูด่วน A4</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="copyQuickClaimLink('${c.claimId}')">คัดลอกลิงก์ด่วน</button>
@@ -1139,16 +1144,8 @@
       `;
     }
 
-    function getQuickClaimLink(claimId) {
-      return `${location.origin}${location.pathname}#claim=${encodeURIComponent(claimId)}`;
-    }
-
-    function copyQuickClaimLink(claimId) {
-      const link = getQuickClaimLink(claimId);
-      navigator.clipboard?.writeText(link).catch(() => {});
-      showToast('คัดลอกลิงก์เปิดดูด่วนแล้ว');
-    }
-
+    function getQuickClaimLink(claimId) { return `${location.origin}${location.pathname}#claim=${encodeURIComponent(claimId)}`; }
+    function copyQuickClaimLink(claimId) { navigator.clipboard?.writeText(getQuickClaimLink(claimId)).catch(() => {}); showToast('คัดลอกลิงก์เปิดดูด่วนแล้ว'); }
     function openHashClaimIfPresent() {
       const m = (location.hash || '').match(/claim=([^&]+)/);
       if (!m) return;
@@ -1159,10 +1156,10 @@
     function buildSingleSheetHtml(cl) {
       const c = db.company || DEFAULT_DB.company;
       const resendRows = (cl.resendItems || []).length
-        ? cl.resendItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="doc-tbl num">${Number(i.qty) || 0}</td><td>${escapeHtml(i.unit || '-')}</td></tr>`).join('')
+        ? cl.resendItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
         : `<tr><td colspan="3" style="text-align:center;color:#7a8b7e">- ไม่มีรายการส่งใหม่ -</td></tr>`;
       const wrongRows = (cl.wrongItems || []).length
-        ? cl.wrongItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="num">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price)}</td><td class="num">${formatNum((Number(i.price) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
+        ? cl.wrongItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price)}</td><td class="num">${formatNum((Number(i.price) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
         : `<tr><td colspan="4" style="text-align:center;color:#7a8b7e">- ไม่มีรายการผิด/เสีย -</td></tr>`;
       const staffRows = (cl.staffDeductions || []).length
         ? cl.staffDeductions.map(s => `<tr><td>${escapeHtml(s.nickname || s.code)}</td><td class="num">${formatNum(s.amount)}</td></tr>`).join('')
@@ -1173,7 +1170,7 @@
           <div class="doc-hd">
             <div class="doc-hd-left">
               ${c.logoBase64 ? `<img src="${c.logoBase64}" class="doc-logo" alt="logo">` : ''}
-              <div>
+              <div style="min-width:0">
                 <div class="doc-co">${escapeHtml(c.companyName || "Definitely's Bakery")}</div>
                 <div class="doc-addr">${escapeHtml(c.address || 'ที่อยู่บริษัท (ตั้งค่าในหน้าตั้งค่า)')}</div>
                 ${c.taxId ? `<div class="doc-addr">เลขประจำตัวผู้เสียภาษี: ${escapeHtml(c.taxId)}</div>` : ''}
@@ -1181,42 +1178,42 @@
             </div>
             <div class="doc-hd-right">
               <div class="doc-title">ใบเคลมสินค้า</div>
-              <div style="font-size:13px;margin-top:4px">เลขที่: <strong>${escapeHtml(cl.claimId)}</strong></div>
-              <div style="font-size:12px;color:#526356;margin-top:2px">วันที่บันทึก: ${escapeHtml((cl.createdAt || '').slice(0, 10) || '-')}</div>
+              <div style="font-size:12.5px;margin-top:4px">เลขที่: <strong>${escapeHtml(cl.claimId)}</strong></div>
+              <div style="font-size:11.5px;color:#526356;margin-top:2px">วันที่บันทึก: ${escapeHtml((cl.createdAt || '').slice(0, 10) || '-')}</div>
             </div>
           </div>
 
           <div class="doc-info">
-            <div class="doc-row"><span class="doc-lbl">ช่องทาง</span><span>${escapeHtml(cl.channel || '-')}</span></div>
-            <div class="doc-row"><span class="doc-lbl">Account</span><span>${escapeHtml(cl.accountName || '-')}</span></div>
-            <div class="doc-row"><span class="doc-lbl">ผู้รับสินค้า</span><span>${escapeHtml(cl.recipientName || '-')} ${cl.phone ? `(${escapeHtml(cl.phone)})` : ''}</span></div>
-            <div class="doc-row"><span class="doc-lbl">ที่อยู่จัดส่งสินค้า</span><span>${escapeHtml(cl.newAddress || '-')}</span></div>
-            <div class="doc-row"><span class="doc-lbl">สถานะ</span><span><span class="badge">${escapeHtml(cl.status || '-')}</span></span></div>
-            <div class="doc-row"><span class="doc-lbl">เลขคำสั่งซื้อ</span><span>${escapeHtml(cl.orderCode || '-')}</span></div>
-            <div class="doc-row"><span class="doc-lbl">ประเภทเคลม</span><span>${escapeHtml((cl.claimTypes || []).join(', ') || '-')}</span></div>
-            <div class="doc-row"><span class="doc-lbl">รายละเอียด</span><span>${escapeHtml(cl.issueDetail || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ช่องทาง</span><span class="doc-val">${escapeHtml(cl.channel || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">Account</span><span class="doc-val">${escapeHtml(cl.accountName || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ผู้รับสินค้า</span><span class="doc-val">${escapeHtml(cl.recipientName || '-')} ${cl.phone ? `(${escapeHtml(cl.phone)})` : ''}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ที่อยู่จัดส่งสินค้า</span><span class="doc-val">${escapeHtml(cl.newAddress || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">สถานะ</span><span class="doc-val"><span class="badge">${escapeHtml(cl.status || '-')}</span></span></div>
+            <div class="doc-row"><span class="doc-lbl">เลขคำสั่งซื้อ</span><span class="doc-val">${escapeHtml(cl.orderCode || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ประเภทเคลม</span><span class="doc-val">${escapeHtml((cl.claimTypes || []).join(', ') || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">รายละเอียด</span><span class="doc-val">${escapeHtml(cl.issueDetail || '-')}</span></div>
           </div>
 
           <div class="doc-grid-2">
             <div class="doc-box">
               <div class="doc-box-title">รายการที่ต้องส่งใหม่ (ไม่หักเงิน)</div>
-              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th>หน่วย</th></tr></thead><tbody>${resendRows}</tbody></table>
+              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="col-qty">จำนวน</th><th class="col-unit">หน่วย</th></tr></thead><tbody>${resendRows}</tbody></table>
             </div>
             <div class="doc-box">
               <div class="doc-box-title">รายการที่ได้ผิด / เสีย (หักเงินเฉพาะส่วนนี้)</div>
-              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">หัก/หน่วย</th><th class="num">รวม</th></tr></thead><tbody>${wrongRows}</tbody></table>
+              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="col-qty">จำนวน</th><th class="num">หัก/หน่วย</th><th class="num">รวม</th></tr></thead><tbody>${wrongRows}</tbody></table>
             </div>
           </div>
 
           <div class="doc-grid-2">
             <div class="doc-box">
               <div class="doc-box-title">การหักเงินพนักงาน</div>
-              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>งวดหัก: <strong>${escapeHtml(cl.installment || '-')}</strong></span><span>ยอดหักรวม: <strong>${formatNum(cl.damageTotal)} บาท</strong></span></div>
-              <table class="doc-tbl"><thead><tr><th>พนักงาน</th><th class="num">ยอดหัก (บาท)</th></tr></thead><tbody>${staffRows}</tbody></table>
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:6px"><span>งวดหัก: <strong>${escapeHtml(cl.installment || '-')}</strong></span><span>ยอดหักรวม: <strong>${formatNum(cl.damageTotal)} บาท</strong></span></div>
+              <table class="doc-tbl"><thead><tr><th>พนักงาน</th><th class="num">ยอดหัก</th></tr></thead><tbody>${staffRows}</tbody></table>
             </div>
             <div class="doc-box">
               <div class="doc-box-title">การคืนเงิน / ค่าจัดส่ง</div>
-              <div style="font-size:13px;line-height:1.65">
+              <div style="font-size:12.5px;line-height:1.65">
                 <div>วิธีคืนเงิน: <strong>${escapeHtml(cl.refundMethod || 'ไม่คืนเงิน')}</strong></div>
                 <div>รายละเอียดบัญชี: <strong>${escapeHtml(cl.refundDetail || '-')}</strong></div>
                 <div>ยอดคืนเงิน: <strong>${formatNum(cl.refundAmount)} บาท</strong></div>
@@ -1240,7 +1237,7 @@
       openModal(`
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
           <strong>เปิดดูด่วน A4 · ${escapeHtml(cl.claimId)}</strong>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-soft btn-sm" onclick="copyQuickClaimLink('${cl.claimId}')">คัดลอกลิงก์</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openPrintWindow([db.claims.find(x=>x.claimId==='${cl.claimId}')])">พิมพ์ / บันทึก PDF</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
@@ -1272,14 +1269,17 @@
         .doc-row { display: grid; grid-template-columns: 145px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2eae3; font-size: 13.5px; }
         .doc-row:last-child { border-bottom: none; }
         .doc-lbl { font-weight: 700; color: #234932; }
+        .doc-val { word-break: break-word; }
         .badge { display: inline-block; background: #e6f0e8; color: #234932; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
         .doc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
         .doc-box { border: 1px solid #dce6de; border-radius: 10px; padding: 12px; }
         .doc-box-title { font-size: 13.5px; font-weight: 700; color: #234932; margin-bottom: 8px; border-bottom: 1px solid #e6f0e8; padding-bottom: 5px; }
-        .doc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-        .doc-tbl th, .doc-tbl td { border-bottom: 1px solid #e5ece6; padding: 6px 4px; text-align: left; }
+        .doc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+        .doc-tbl th, .doc-tbl td { border-bottom: 1px solid #e5ece6; padding: 6px 4px; text-align: left; vertical-align: top; word-break: break-word; }
         .doc-tbl th { background: #f4f8f5; color: #234932; }
-        .doc-tbl .num { text-align: right; white-space: nowrap; }
+        .doc-tbl .col-qty { width: 58px; text-align: center; }
+        .doc-tbl .col-unit { width: 62px; text-align: center; }
+        .doc-tbl .num { text-align: right; white-space: nowrap; width: 72px; }
         .doc-sign-grid { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
         .doc-sign-box { text-align: center; }
         .doc-sign-line { border-bottom: 1px solid #234932; height: 42px; margin: 0 18px 8px; }
