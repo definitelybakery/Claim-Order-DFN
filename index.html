@@ -95,49 +95,51 @@
       padding: calc(90px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
     }
     
-    @media (min-width: 1024px) {
+   @media (min-width: 1024px) {
       .fixed-header {
-        left: 248px;
-        padding-left: 28px;
-        padding-right: 28px;
+        left: 248px !important;
+        padding-left: 28px !important;
+        padding-right: 28px !important;
       }
       .topbar, .app-wrap {
-        max-width: 100%;
-        padding-left: 28px;
-        padding-right: 28px;
+        max-width: 100% !important;
+        padding-left: 28px !important;
+        padding-right: 28px !important;
       }
       .app-wrap {
-        margin-left: 248px;
-        width: calc(100% - 248px);
-        padding-top: calc(96px + env(safe-area-inset-top));
-        padding-bottom: 36px;
+        margin-left: 248px !important;
+        width: calc(100% - 248px) !important;
+        padding-top: calc(96px + env(safe-area-inset-top)) !important;
+        padding-bottom: 36px !important;
       }
       .bottom-nav {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        right: auto;
-        width: 248px;
-        padding: 0;
-        justify-content: flex-start;
-        pointer-events: auto;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        right: auto !important;
+        width: 248px !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
+        pointer-events: auto !important;
+        z-index: 50 !important;
       }
       .nav-inner {
-        max-width: 248px;
-        width: 100%;
-        height: 100dvh;
-        border-radius: 0;
-        border-top: none;
-        border-bottom: none;
-        border-left: none;
-        border-right: 1px solid var(--border);
-        background: #ffffff;
-        box-shadow: none;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 20px 12px;
+        max-width: 248px !important;
+        width: 100% !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+        border-top: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        border-right: 1px solid var(--border) !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        padding: 20px 12px !important;
       }
       .nav-inner::before {
         content: "Definitely's Bakery";
@@ -147,31 +149,32 @@
         padding: 6px 12px 14px;
         border-bottom: 1px solid var(--border);
         margin-bottom: 6px;
+        display: block;
       }
       .nav-btn {
-        width: 100%;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 10px;
-        padding: 11px 14px;
-        font-size: 14px;
-        border-radius: 12px;
+        width: 100% !important;
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        padding: 11px 14px !important;
+        font-size: 14px !important;
+        border-radius: 12px !important;
+        white-space: nowrap !important;
       }
       .nav-btn svg {
-        width: 19px;
-        height: 19px;
-        flex-shrink: 0;
+        width: 19px !important;
+        height: 19px !important;
+        flex-shrink: 0 !important;
       }
       .toast {
-        left: calc(248px + (100% - 248px) / 2);
-        bottom: 24px;
+        left: calc(248px + (100% - 248px) / 2) !important;
+        bottom: 24px !important;
       }
       body.doc-standalone .app-wrap,
       body.doc-standalone .bottom-nav {
         display: none !important;
       }
     }
-
     .section-title {
       font-size: 15px; font-weight: 700; margin: 16px 0 10px; padding: 8px 12px;
       border-left: 4px solid var(--primary-dark); background: var(--surface);
