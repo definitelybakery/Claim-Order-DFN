@@ -38,12 +38,22 @@
       overscroll-behavior: none;
       touch-action: pan-y;
       font-family: Arial, 'Noto Sans Thai', sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--ink);
       min-height: 100dvh;
     }
 
-    /* แถบด้านบนตรึงอยู่กับที่ เลื่อนได้เฉพาะเนื้อหาด้านล่าง */
+    /* เลเยอร์พื้นหลังลายดินสอโทนสีเดียว */
+    .bg-doodle-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%239bb8a3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 36l18-18 7 7-18 18-9 2z'/%3E%3Ccircle cx='88' cy='28' r='6'/%3E%3Cpath d='M78 82l14-14 5 5-14 14-7 2z'/%3E%3Cpath d='M26 88h14M33 81v14'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 120px 120px;
+    }
+
     .fixed-header {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -81,6 +91,8 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .app-wrap {
+      position: relative;
+      z-index: 1;
       max-width: 680px;
       margin: 0 auto;
       padding: calc(88px + env(safe-area-inset-top)) 14px calc(106px + env(safe-area-inset-bottom));
@@ -90,8 +102,9 @@
       font-size: 15px; font-weight: 700; margin: 16px 0 10px; padding: 7px 12px;
       border-left: 4px solid var(--primary-dark); background: var(--primary-soft);
       border-radius: 0 10px 10px 0;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
+    .req { color: var(--danger); font-weight: 700; margin-left: 2px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px; margin-bottom: 12px;
@@ -111,6 +124,7 @@
       font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary-dark); color: #ffffff; }
     .btn-highlight { background: var(--accent); color: var(--primary-dark); border-color: var(--accent-border); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--border); }
@@ -168,22 +182,29 @@
     }
     .check-pill input { width: auto; margin: 0; accent-color: var(--primary-dark); }
 
+    .split-box {
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      background: var(--surface-soft); margin-top: 8px;
+    }
+    .pick-row {
+      display: grid; grid-template-columns: 1fr 74px 34px; gap: 6px; align-items: center;
+      margin-bottom: 8px;
+    }
+    .pick-row:last-child { margin-bottom: 0; }
+    .pick-row input { padding: 7px 8px; text-align: center; font-size: 14px; }
+
     .menu-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 9px 0; border-bottom: 1px dashed var(--border);
     }
     .menu-row:last-child { border-bottom: none; }
-    .menu-row.selected-item { background: var(--primary-soft); margin: 0 -6px; padding: 9px 6px; border-radius: 10px; }
-    .qty-pair { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .qty-pair input { width: 62px; text-align: center; padding: 6px; font-size: 14px; }
-    .qty-tag { font-size: 11px; color: var(--muted); font-weight: 700; }
-
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 700; background: var(--primary-soft); color: var(--primary-dark);
     }
     .badge.warn { background: var(--accent); color: var(--primary-dark); }
     .badge.done { background: #cfe8d5; color: #174929; }
+    .badge.id { background: var(--primary-dark); color: #ffffff; }
 
     .list-item {
       border: 1px solid var(--border); border-radius: 14px; padding: 12px;
@@ -223,12 +244,24 @@
       width: 100%; max-width: 660px; max-height: 88dvh; overflow-y: auto;
       background: var(--surface); border-radius: 20px; padding: 16px; border: 1px solid var(--border);
     }
-    .range-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .range-btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      border-radius: 12px; padding: 11px 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+
+    /* Overlay กำลังบันทึกข้อมูล */
+    .saving-overlay {
+      position: fixed; inset: 0; z-index: 95;
+      background: rgba(28, 41, 30, 0.48);
+      display: none; align-items: center; justify-content: center;
     }
-    .range-btn.active { background: var(--primary-soft); border-color: var(--primary-dark); color: var(--primary-dark); }
+    .saving-overlay.show { display: flex; }
+    .saving-box {
+      background: var(--surface); border: 1.5px solid var(--accent-border);
+      border-radius: 18px; padding: 20px 26px; text-align: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    }
+    .spinner {
+      width: 34px; height: 34px; margin: 0 auto 10px;
+      border: 3.5px solid var(--primary-soft); border-top-color: var(--primary-dark);
+      border-radius: 50%; animation: spin .75s linear infinite;
+    }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
@@ -247,6 +280,8 @@
   </style>
 </head>
 <body>
+  <div class="bg-doodle-layer" aria-hidden="true"></div>
+
   <header class="fixed-header">
     <div class="topbar">
       <div class="brand">
@@ -267,6 +302,14 @@
 
   <div class="app-wrap">
     <main id="viewContainer"></main>
+  </div>
+
+  <div class="saving-overlay" id="savingOverlay">
+    <div class="saving-box">
+      <div class="spinner"></div>
+      <div style="font-weight:700;color:var(--primary-dark)">กำลังบันทึกข้อมูล...</div>
+      <div class="muted" style="margin-top:4px">ห้ามกดซ้ำ ระบบกำลังอัปเดต</div>
+    </div>
   </div>
 
   <nav class="bottom-nav">
@@ -302,8 +345,8 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzZw3a9ZJJJJG78-jjQWBLS4QArIVPTDp1DC0bYTuulF7deisgscLVV3LqbABkiv0hB/exec';
     const DEFAULT_ICON_URL = 'https://drive.google.com/thumbnail?id=17UlzNGzA9kOMqaPW28COB4AQdIdalJoM&sz=w512';
-    const CACHE_KEY = 'claim_dfn_cache_v1';
-    const DRAFT_KEY = 'claim_dfn_draft_v1';
+    const CACHE_KEY = 'claim_dfn_cache_v2';
+    const DRAFT_KEY = 'claim_dfn_draft_v2';
 
     const DEFAULT_DB = {
       company: {
@@ -376,13 +419,10 @@
     let homeDateFrom = '';
     let homeDateTo = '';
     let editingClaimId = null;
-    let menuExpanded = false;
-    let menuFilterUnit = 'ทั้งหมด';
-    let menuSearch = '';
     let isRefreshing = false;
+    let isSaving = false;
 
     let draftState = loadDraft();
-
     const ddValues = {};
     const ddCallbacks = {};
 
@@ -403,8 +443,8 @@
         orderCode: '',
         newAddress: '',
         issueDetail: '',
-        resendQty: {},
-        wrongQty: {},
+        resendLines: [{ menuId: '', qty: 1 }],
+        wrongLines: [{ menuId: '', qty: 1 }],
         boxColors: [],
         shippingFee: 0,
         shippingRetro: false,
@@ -423,16 +463,24 @@
       try {
         const raw = localStorage.getItem(DRAFT_KEY);
         if (!raw) return createEmptyDraft();
-        return Object.assign(createEmptyDraft(), JSON.parse(raw));
+        const d = Object.assign(createEmptyDraft(), JSON.parse(raw));
+        if (!Array.isArray(d.resendLines) || !d.resendLines.length) d.resendLines = [{ menuId: '', qty: 1 }];
+        if (!Array.isArray(d.wrongLines) || !d.wrongLines.length) d.wrongLines = [{ menuId: '', qty: 1 }];
+        return d;
       } catch {
         return createEmptyDraft();
       }
     }
 
     function saveDraft() {
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState));
-      } catch {}
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState)); } catch {}
+    }
+
+    function getNextClaimId() {
+      const now = new Date();
+      const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+      const seq = String((db.claims || []).filter(c => (c.claimId || '').includes(ymd)).length + 1).padStart(3, '0');
+      return `CLM-${ymd}${seq}`;
     }
 
     function captureFormDraft() {
@@ -534,7 +582,15 @@
     }
 
     function saveCache() {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {}
+    }
+
+    function mergeServerData(serverData) {
+      const localLogo = db.company?.logoBase64 || '';
+      db = Object.assign({}, db, serverData);
+      db.company = Object.assign({}, DEFAULT_DB.company, serverData.company || {});
+      if (!db.company.logoBase64 && localLogo) db.company.logoBase64 = localLogo;
+      saveCache();
     }
 
     function setSyncState(state, text) {
@@ -549,7 +605,14 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function setSaving(flag) {
+      isSaving = flag;
+      document.getElementById('savingOverlay')?.classList.toggle('show', flag);
+      const sub = document.getElementById('saveClaimBtn');
+      if (sub) sub.disabled = flag;
     }
 
     async function apiPost(payload) {
@@ -562,8 +625,7 @@
         });
         const json = await res.json();
         if (json && json.ok && json.data) {
-          db = Object.assign({}, db, json.data);
-          saveCache();
+          mergeServerData(json.data);
           setSyncState('', 'อัปเดตล่าสุด');
           return json;
         }
@@ -594,8 +656,7 @@
         clearTimeout(timer);
         const json = await res.json();
         if (json && json.ok && json.data) {
-          db = Object.assign({}, db, json.data);
-          saveCache();
+          mergeServerData(json.data);
           renderHeader();
           renderCurrentView();
           setSyncState('', 'อัปเดตล่าสุด');
@@ -703,12 +764,12 @@
         <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
         <div class="card">
           <div class="grid-3" style="margin-bottom:10px">
-            <div><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:18px">${inst1.toLocaleString()}</div></div>
-            <div><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:18px">${inst2.toLocaleString()}</div></div>
-            <div style="background:var(--primary-soft);padding:7px 10px;border-radius:10px"><div class="muted">รวมทั้งเดือน</div><div style="font-weight:700;font-size:18px;color:var(--primary-dark)">${monthTotal.toLocaleString()}</div></div>
+            <div><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:18px">${formatNum(inst1)}</div></div>
+            <div><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:18px">${formatNum(inst2)}</div></div>
+            <div style="background:var(--primary-soft);padding:7px 10px;border-radius:10px"><div class="muted">รวมทั้งเดือน</div><div style="font-weight:700;font-size:18px;color:var(--primary-dark)">${formatNum(monthTotal)}</div></div>
           </div>
           ${staffMap.size ? Array.from(staffMap.entries()).map(([name, amt]) => `
-            <div class="menu-row"><span>${escapeHtml(name)}</span><strong>${amt.toLocaleString()}</strong></div>
+            <div class="menu-row"><span>${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>
           `).join('') : '<div class="muted">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
         </div>
 
@@ -732,8 +793,8 @@
           <h3 style="margin:0">ช่วงวันที่</h3>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div class="range-grid">
-          ${presets.map(p => `<button type="button" class="range-btn ${homeDatePreset===p?'active':''}" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}
+        <div class="grid-3" style="margin-top:10px">
+          ${presets.map(p => `<button type="button" class="btn ${homeDatePreset===p?'btn-highlight':'btn-outline'} btn-sm" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}
         </div>
         <div class="grid-2" style="margin-top:12px">
           <div><label>ตั้งแต่วันที่</label><input type="date" id="mDateFrom" value="${homeDateFrom}"></div>
@@ -751,53 +812,84 @@
       const now = new Date();
       const today = now.toISOString().slice(0, 10);
       let from = today;
-      if (preset === '7 วันที่ผ่านมา' || preset === 'สัปดาห์') {
-        from = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-      } else if (preset === '28 วันที่ผ่านมา') {
-        from = new Date(now.getTime() - 28 * 86400000).toISOString().slice(0, 10);
-      } else if (preset === 'เดือน') {
-        from = today.slice(0, 7) + '-01';
-      }
+      if (preset === '7 วันที่ผ่านมา' || preset === 'สัปดาห์') from = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+      else if (preset === '28 วันที่ผ่านมา') from = new Date(now.getTime() - 28 * 86400000).toISOString().slice(0, 10);
+      else if (preset === 'เดือน') from = today.slice(0, 7) + '-01';
       document.getElementById('mDateFrom').value = from;
       document.getElementById('mDateTo').value = today;
-      document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      btn.parentElement.querySelectorAll('button').forEach(b => { b.classList.remove('btn-highlight'); b.classList.add('btn-outline'); });
+      btn.classList.remove('btn-outline'); btn.classList.add('btn-highlight');
+    }
+
+    function renderLinePicker(kind, lines) {
+      const menuOptions = ['เลือกเมนู...', ...(db.menus || []).filter(m => m.active !== false).map(m => `${m.id} | ${m.name} (${m.unit} · หัก ${m.deduction})`)];
+      return `
+        <div class="split-box">
+          ${lines.map((ln, idx) => {
+            const matched = (db.menus || []).find(m => m.id === ln.menuId);
+            const label = matched ? `${matched.id} | ${matched.name} (${matched.unit} · หัก ${matched.deduction})` : 'เลือกเมนู...';
+            return `
+              <div class="pick-row">
+                ${renderDropdown(`${kind}_menu_${idx}`, menuOptions, label, `onLineMenuPick('${kind}', ${idx}, value)`)}
+                <input type="number" min="1" step="1" value="${Number(ln.qty)||1}" oninput="onLineQtyPick('${kind}', ${idx}, this.value)">
+                <button type="button" class="btn btn-danger btn-sm" style="padding:7px" onclick="removeLine('${kind}', ${idx})">×</button>
+              </div>
+            `;
+          }).join('')}
+          <button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;width:100%" onclick="addLine('${kind}')">+ เพิ่มแถว${kind === 'resend' ? 'ส่งใหม่' : 'ผิด/เสีย'}</button>
+        </div>
+      `;
+    }
+
+    function onLineMenuPick(kind, idx, val) {
+      const code = (val || '').split(' | ')[0];
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      if (arr[idx]) arr[idx].menuId = (db.menus || []).some(m => m.id === code) ? code : '';
+      saveDraft();
+      calcDamage();
+    }
+
+    function onLineQtyPick(kind, idx, val) {
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      if (arr[idx]) arr[idx].qty = Math.max(1, Number(val) || 1);
+      saveDraft();
+      calcDamage();
+    }
+
+    function addLine(kind) {
+      captureFormDraft();
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      arr.push({ menuId: '', qty: 1 });
+      saveDraft();
+      renderCurrentView();
+    }
+
+    function removeLine(kind, idx) {
+      captureFormDraft();
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      arr.splice(idx, 1);
+      if (!arr.length) arr.push({ menuId: '', qty: 1 });
+      saveDraft();
+      renderCurrentView();
     }
 
     function renderCreateClaim() {
-      const existing = editingClaimId ? (db.claims || []).find(c => c.claimId === editingClaimId) : null;
+      const claimNo = editingClaimId || getNextClaimId();
       const staffSelSet = new Set(draftState.staffSelected || []);
-      const activeMenus = (db.menus || []).filter(m => m.active !== false);
-      const units = ['ทั้งหมด', 'ชิ้น', 'กล่อง', 'กระปุก', 'ถ้วย'];
-      const filteredMenus = activeMenus.filter(m => {
-        if (menuFilterUnit !== 'ทั้งหมด' && m.unit !== menuFilterUnit) return false;
-        if (menuSearch && !m.name.toLowerCase().includes(menuSearch.toLowerCase())) return false;
-        return true;
-      });
-
-      const selectedSummary = activeMenus
-        .map(m => {
-          const r = Number(draftState.resendQty[m.id]) || 0;
-          const w = Number(draftState.wrongQty[m.id]) || 0;
-          if (!r && !w) return null;
-          return `${m.name} (ส่งใหม่ ${r} / ผิด ${w})`;
-        })
-        .filter(Boolean);
-
       const channels = db.settings.channels || ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'];
       const statuses = db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส'];
 
       return `
         <div class="section-title">
-          <span>${existing ? 'แก้ไขใบเคลม ' + escapeHtml(existing.claimId) : 'ออกใบเคลมใหม่'}</span>
+          <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'} <span class="badge id">${escapeHtml(claimNo)}</span></span>
           <button type="button" class="btn btn-outline btn-sm" onclick="clearFormDraft()">ล้างร่าง</button>
         </div>
         <form id="claimForm" onsubmit="submitClaim(event)" oninput="captureFormDraft()">
           <div class="card">
-            <label>ช่องทางสั่งซื้อ</label>
+            <label>ช่องทางสั่งซื้อ<span class="req">*</span></label>
             ${renderDropdown('channel', channels, draftState.channel || channels[0])}
 
-            <label>ประเภทการเคลม (เลือกได้หลายข้อ)</label>
+            <label>ประเภทการเคลม<span class="req">*</span> (เลือกได้หลายข้อ)</label>
             <div class="check-grid">
               ${(db.settings.claimTypes || []).map(t => `
                 <label class="check-pill">
@@ -808,63 +900,31 @@
             </div>
 
             <div class="grid-2">
-              <div><label>ชื่อ Account ลูกค้า</label><input id="fAccount" required value="${escapeAttr(draftState.accountName||'')}"></div>
-              <div><label>ชื่อผู้รับ</label><input id="fRecipient" value="${escapeAttr(draftState.recipientName||'')}"></div>
+              <div><label>ชื่อ Account ลูกค้า<span class="req">*</span></label><input id="fAccount" required value="${escapeAttr(draftState.accountName||'')}"></div>
+              <div><label>ชื่อผู้รับ<span class="req">*</span></label><input id="fRecipient" required value="${escapeAttr(draftState.recipientName||'')}"></div>
             </div>
             <div class="grid-2">
-              <div><label>เบอร์โทร (ตัวเลขเท่านั้น)</label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="sanitizePhoneInput(this)" value="${escapeAttr(draftState.phone||'')}" placeholder="08xxxxxxxx"></div>
-              <div><label>เลขคำสั่งซื้อ</label><input id="fOrderCode" value="${escapeAttr(draftState.orderCode||'')}"></div>
+              <div><label>เบอร์โทร<span class="req">*</span></label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]*" required oninput="sanitizePhoneInput(this)" value="${escapeAttr(draftState.phone||'')}" placeholder="08xxxxxxxx"></div>
+              <div><label>เลขคำสั่งซื้อ<span class="req">*</span></label><input id="fOrderCode" required value="${escapeAttr(draftState.orderCode||'')}"></div>
             </div>
             <label>ที่อยู่จัดส่งใหม่ (กรณีส่งใหม่)</label>
             <textarea id="fAddress">${escapeHtml(draftState.newAddress||'')}</textarea>
-            <label>รายละเอียดปัญหา</label>
-            <textarea id="fIssue">${escapeHtml(draftState.issueDetail||'')}</textarea>
+            <label>รายละเอียดปัญหา<span class="req">*</span></label>
+            <textarea id="fIssue" required>${escapeHtml(draftState.issueDetail||'')}</textarea>
           </div>
 
           <div class="card">
-            <div class="row-between" style="margin-bottom:8px">
-              <div>
-                <strong>ตัวเลือกรายการเมนูขนม</strong>
-                <div class="muted">${selectedSummary.length ? selectedSummary.join(' · ') : 'ยังไม่ได้เลือกรายการ (ส่งใหม่ / ได้ไปไม่ถูกต้อง)'}</div>
-              </div>
-              <span class="badge warn" id="damagePreview">รวม 0</span>
+            <div class="row-between" style="margin-bottom:6px">
+              <strong>รายการที่ต้องส่งใหม่ (ไม่หักเงิน)</strong>
+              <span class="badge">ส่งใหม่</span>
             </div>
+            ${renderLinePicker('resend', draftState.resendLines || [])}
 
-            <div class="row-between" style="gap:8px;margin-bottom:8px">
-              <input placeholder="ค้นหาเมนูขนม..." value="${escapeAttr(menuSearch)}" oninput="menuSearch=this.value;menuExpanded=true;renderCurrentView()" style="padding:8px 10px;font-size:13px">
-              <button type="button" class="btn btn-soft btn-sm" onclick="menuExpanded=!menuExpanded;renderCurrentView()">${menuExpanded ? 'ซ่อนรายการ' : 'เลือกรายการ'}</button>
+            <div class="row-between" style="margin-top:14px;margin-bottom:6px">
+              <strong>รายการที่ได้ผิด / เสีย (หักเงินเฉพาะส่วนนี้)</strong>
+              <span class="badge warn" id="damagePreview">ยอดหัก 0</span>
             </div>
-
-            <div class="chips" style="margin-bottom:8px">
-              ${units.map(u => `<button type="button" class="chip ${menuFilterUnit===u?'active':''}" onclick="menuFilterUnit='${u}';menuExpanded=true;renderCurrentView()">${u}</button>`).join('')}
-            </div>
-
-            ${menuExpanded ? `
-              <div style="max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:6px 10px;background:var(--surface-soft)">
-                ${filteredMenus.map(m => {
-                  const r = Number(draftState.resendQty[m.id]) || 0;
-                  const w = Number(draftState.wrongQty[m.id]) || 0;
-                  return `
-                    <div class="menu-row ${(r > 0 || w > 0) ? 'selected-item' : ''}">
-                      <div style="min-width:0">
-                        <div style="font-weight:700;font-size:13px">${escapeHtml(m.name)}</div>
-                        <div class="muted">${escapeHtml(m.unit)} · หัก ${Number(m.deduction)||0}</div>
-                      </div>
-                      <div class="qty-pair">
-                        <div>
-                          <div class="qty-tag">ส่งใหม่</div>
-                          <input type="number" min="0" step="1" value="${r}" oninput="onMenuQtyChange('${escapeAttr(m.id)}','resend',this.value)">
-                        </div>
-                        <div>
-                          <div class="qty-tag">ผิด/เสีย</div>
-                          <input type="number" min="0" step="1" value="${w}" oninput="onMenuQtyChange('${escapeAttr(m.id)}','wrong',this.value)">
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
+            ${renderLinePicker('wrong', draftState.wrongLines || [])}
 
             <label>สีกล่อง (กรณีแบบกล่อง)</label>
             <div class="check-grid">
@@ -878,7 +938,7 @@
 
             <div class="grid-2">
               <div><label>ค่าจัดส่ง (แก้ไข/ย้อนหลังได้)</label><input type="number" id="fShipping" min="0" value="${Number(draftState.shippingFee)||0}"></div>
-              <div><label>งวดหักพนักงาน</label>
+              <div><label>งวดหักพนักงาน<span class="req">*</span></label>
                 ${renderDropdown('installment', ['งวดที่ 1', 'งวดที่ 2'], draftState.installment || 'งวดที่ 1')}
               </div>
             </div>
@@ -886,14 +946,14 @@
           </div>
 
           <div class="card">
-            <div class="row-between"><strong>เลือกพนักงานรับผิดชอบ & แบ่งหัก</strong><button type="button" class="btn btn-highlight btn-sm" onclick="splitStaffEvenly()">หารเท่ากัน</button></div>
+            <div class="row-between"><strong>เลือกพนักงานรับผิดชอบ & แบ่งหัก</strong><button type="button" class="btn btn-highlight btn-sm" onclick="splitStaffEvenly()">หารร่วม (ทศนิยมจริง)</button></div>
             ${(db.staff || []).filter(s => s.status === 'ใช้งาน').map(s => `
               <div class="menu-row">
                 <label class="check-pill" style="margin:0">
                   <input type="checkbox" class="staff-chk" data-code="${escapeAttr(s.code)}" data-nick="${escapeAttr(s.nickname)}" ${staffSelSet.has(s.code)?'checked':''}>
                   <span>${escapeHtml(s.nickname)} (${escapeHtml(s.department)})</span>
                 </label>
-                <input type="number" min="0" class="staff-amt" data-code="${escapeAttr(s.code)}" style="width:105px" value="${Number(draftState.staffAmounts?.[s.code]) || 0}" placeholder="ยอดหัก">
+                <input type="number" min="0" step="any" class="staff-amt" data-code="${escapeAttr(s.code)}" style="width:108px" value="${Number(draftState.staffAmounts?.[s.code]) || 0}" placeholder="ยอดหัก">
               </div>
             `).join('')}
           </div>
@@ -905,20 +965,20 @@
                 ${renderDropdown('refundMethod', ['ไม่คืนเงิน', 'พร้อมเพย์', 'บัญชีธนาคาร', 'QR'], draftState.refundMethod || 'ไม่คืนเงิน')}
               </div>
               <div><label>เลขบัญชี/รายละเอียด</label><input id="fRefundDetail" value="${escapeAttr(draftState.refundDetail||'')}"></div>
-              <div><label>ยอดคืน</label><input type="number" id="fRefundAmt" min="0" value="${Number(draftState.refundAmount)||0}"></div>
+              <div><label>ยอดคืน</label><input type="number" id="fRefundAmt" min="0" step="any" value="${Number(draftState.refundAmount)||0}"></div>
             </div>
 
-            <label>อัปโหลดหลักฐานรูปภาพ</label>
+            <label>อัปโหลดหลักฐานรูปภาพ<span class="req">*</span></label>
             <input type="file" accept="image/*" multiple onchange="handleProofFiles(this.files)">
             <div id="proofPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${renderProofThumbs()}</div>
 
-            <label>สถานะเคส</label>
+            <label>สถานะเคส<span class="req">*</span></label>
             ${renderDropdown('status', statuses, draftState.status || 'รออนุมัติ')}
           </div>
 
           <div class="grid-2">
             <button type="button" class="btn btn-outline" onclick="editingClaimId=null;switchTab('history')">ไปหน้าประวัติ</button>
-            <button type="submit" class="btn btn-highlight">บันทึกใบเคลม</button>
+            <button type="submit" id="saveClaimBtn" class="btn btn-highlight">บันทึกใบเคลม</button>
           </div>
         </form>
       `;
@@ -929,27 +989,19 @@
       draftState = createEmptyDraft();
       saveDraft();
       renderCurrentView();
-      showToast('ล้างร่างแบบฟอร์มแล้ว');
-    }
-
-    function onMenuQtyChange(menuId, kind, val) {
-      const n = Math.max(0, Number(val) || 0);
-      if (kind === 'resend') draftState.resendQty[menuId] = n;
-      else draftState.wrongQty[menuId] = n;
-      saveDraft();
-      calcDamage();
+      showToast('ล้างร่างเป็นหน้าเปล่าแล้ว');
     }
 
     function calcDamage() {
-      let sum = 0;
-      (db.menus || []).forEach(m => {
-        const w = Number(draftState.wrongQty?.[m.id]) || 0;
-        const r = Number(draftState.resendQty?.[m.id]) || 0;
-        sum += Math.max(w, r) * (Number(m.deduction) || 0);
+      const menuMap = new Map((db.menus || []).map(m => [m.id, Number(m.deduction) || 0]));
+      let wrongSum = 0;
+      (draftState.wrongLines || []).forEach(ln => {
+        if (!ln.menuId) return;
+        wrongSum += (menuMap.get(ln.menuId) || 0) * (Number(ln.qty) || 0);
       });
       const out = document.getElementById('damagePreview');
-      if (out) out.textContent = 'รวม ' + sum.toLocaleString();
-      return sum;
+      if (out) out.textContent = 'ยอดหัก ' + formatNum(wrongSum);
+      return wrongSum;
     }
 
     function splitStaffEvenly() {
@@ -957,28 +1009,43 @@
       const total = calcDamage() + (Number(document.getElementById('fShipping')?.value) || 0);
       const checked = Array.from(document.querySelectorAll('.staff-chk:checked'));
       if (!checked.length) return showToast('เลือกพนักงานอย่างน้อย 1 คนก่อน');
-      const each = Math.floor(total / checked.length);
+      const each = Number((total / checked.length).toFixed(2));
       document.querySelectorAll('.staff-amt').forEach(inp => inp.value = 0);
-      checked.forEach((chk, i) => {
-        const amt = i === checked.length - 1 ? total - each * (checked.length - 1) : each;
+      checked.forEach(chk => {
         const inp = document.querySelector(`.staff-amt[data-code="${chk.dataset.code}"]`);
-        inp.value = amt;
-        draftState.staffAmounts[chk.dataset.code] = amt;
+        inp.value = each;
+        draftState.staffAmounts[chk.dataset.code] = each;
       });
       saveDraft();
+      showToast(`หาร ${checked.length} คน = คนละ ${formatNum(each)}`);
     }
 
     function handleProofFiles(files) {
       Array.from(files || []).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          draftState.proofs.push(reader.result);
+        compressImageFile(file, 900, 0.72, dataUrl => {
+          draftState.proofs.push(dataUrl);
           saveDraft();
           const box = document.getElementById('proofPreview');
           if (box) box.innerHTML = renderProofThumbs();
-        };
-        reader.readAsDataURL(file);
+        });
       });
+    }
+
+    function compressImageFile(file, maxSide, quality, cb) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
     }
 
     function renderProofThumbs() {
@@ -987,64 +1054,92 @@
 
     async function submitClaim(e) {
       e.preventDefault();
+      if (isSaving) return;
       captureFormDraft();
 
-      const items = (db.menus || [])
-        .map(m => {
-          const resendQty = Number(draftState.resendQty?.[m.id]) || 0;
-          const wrongQty = Number(draftState.wrongQty?.[m.id]) || 0;
-          return { id: m.id, name: m.name, unit: m.unit, price: Number(m.deduction) || 0, resendQty, wrongQty, qty: Math.max(resendQty, wrongQty) };
-        })
-        .filter(i => i.qty > 0);
+      if (!(draftState.claimTypes || []).length) return showToast('กรุณาเลือกประเภทการเคลมอย่างน้อย 1 ข้อ');
+      if (!(draftState.proofs || []).length) return showToast('กรุณาอัปโหลดหลักฐานรูปภาพอย่างน้อย 1 รูป');
 
-      const staffDeductions = (draftState.staffSelected || []).map(code => {
-        const st = (db.staff || []).find(s => s.code === code);
-        return { code, nickname: st?.nickname || code, amount: Number(draftState.staffAmounts?.[code]) || 0 };
-      });
+      const claimId = editingClaimId || getNextClaimId();
+      const channel = draftState.channel || 'Tiktok';
+      const accountName = (draftState.accountName || '').trim();
+      const orderCode = (draftState.orderCode || '').trim();
 
-      const refundMethodVal = draftState.refundMethod || 'ไม่คืนเงิน';
-      const now = new Date();
-      const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
-      const seq = String((db.claims || []).filter(c => (c.claimId || '').includes(ymd)).length + 1).padStart(3, '0');
-      const claim = {
-        claimId: editingClaimId || `CLM-${ymd}${seq}`,
-        createdAt: editingClaimId ? ((db.claims.find(c => c.claimId === editingClaimId)?.createdAt) || now.toISOString()) : now.toISOString(),
-        monthKey: now.toISOString().slice(0, 7),
-        channel: draftState.channel || 'Tiktok',
-        claimTypes: draftState.claimTypes || [],
-        accountName: (draftState.accountName || '').trim(),
-        recipientName: (draftState.recipientName || '').trim(),
-        phone: (draftState.phone || '').replace(/[^0-9]/g, '').trim(),
-        newAddress: (draftState.newAddress || '').trim(),
-        orderCode: (draftState.orderCode || '').trim(),
-        issueDetail: (draftState.issueDetail || '').trim(),
-        items,
-        boxColors: draftState.boxColors || [],
-        damageTotal: calcDamage(),
-        shippingFee: Number(draftState.shippingFee) || 0,
-        shippingRetro: !!draftState.shippingRetro,
-        staffDeductions,
-        installment: draftState.installment || 'งวดที่ 1',
-        refundMethod: refundMethodVal === 'ไม่คืนเงิน' ? '' : refundMethodVal,
-        refundDetail: (draftState.refundDetail || '').trim(),
-        refundAmount: Number(draftState.refundAmount) || 0,
-        proofs: draftState.proofs || [],
-        status: draftState.status || 'รออนุมัติ'
-      };
+      if (!editingClaimId) {
+        const dup = (db.claims || []).some(c =>
+          String(c.channel || '').toLowerCase() === channel.toLowerCase() &&
+          String(c.accountName || '').trim().toLowerCase() === accountName.toLowerCase() &&
+          orderCode && String(c.orderCode || '').trim().toLowerCase() === orderCode.toLowerCase()
+        );
+        if (dup) {
+          alert('ข้อมูลใบเคลมนี้ (ช่องทาง + Account + เลขคำสั่งซื้อ) เคยบันทึกไปแล้ว ระบบไม่อนุญาตให้บันทึกซ้ำ');
+          return;
+        }
+      }
 
-      const idx = (db.claims || []).findIndex(c => c.claimId === claim.claimId);
-      if (idx >= 0) db.claims[idx] = claim;
-      else db.claims.unshift(claim);
-      rebuildLocalCustomers();
-      saveCache();
+      setSaving(true);
+      try {
+        const menuMap = new Map((db.menus || []).map(m => [m.id, m]));
+        const resendItems = (draftState.resendLines || []).filter(l => l.menuId).map(l => {
+          const m = menuMap.get(l.menuId);
+          return { id: l.menuId, name: m?.name || l.menuId, unit: m?.unit || '', qty: Number(l.qty) || 1 };
+        });
+        const wrongItems = (draftState.wrongLines || []).filter(l => l.menuId).map(l => {
+          const m = menuMap.get(l.menuId);
+          return { id: l.menuId, name: m?.name || l.menuId, unit: m?.unit || '', price: Number(m?.deduction) || 0, qty: Number(l.qty) || 1 };
+        });
 
-      editingClaimId = null;
-      draftState = createEmptyDraft();
-      saveDraft();
-      menuExpanded = false;
-      showToast('บันทึกใบเคลม ' + claim.claimId + ' แล้ว');
-      switchTab('history');
-      await apiPost({ action: 'upsertClaim', claim });
+        const staffDeductions = (draftState.staffSelected || []).map(code => {
+          const st = (db.staff || []).find(s => s.code === code);
+          return { code, nickname: st?.nickname || code, amount: Number(draftState.staffAmounts?.[code]) || 0 };
+        });
+
+        const refundMethodVal = draftState.refundMethod || 'ไม่คืนเงิน';
+        const now = new Date();
+        const claim = {
+          claimId,
+          createdAt: editingClaimId ? ((db.claims.find(c => c.claimId === editingClaimId)?.createdAt) || now.toISOString()) : now.toISOString(),
+          monthKey: now.toISOString().slice(0, 7),
+          channel,
+          claimTypes: draftState.claimTypes || [],
+          accountName,
+          recipientName: (draftState.recipientName || '').trim(),
+          phone: (draftState.phone || '').replace(/[^0-9]/g, '').trim(),
+          newAddress: (draftState.newAddress || '').trim(),
+          orderCode,
+          issueDetail: (draftState.issueDetail || '').trim(),
+          resendItems,
+          wrongItems,
+          items: wrongItems.length ? wrongItems : resendItems,
+          boxColors: draftState.boxColors || [],
+          damageTotal: calcDamage(),
+          shippingFee: Number(draftState.shippingFee) || 0,
+          shippingRetro: !!draftState.shippingRetro,
+          staffDeductions,
+          installment: draftState.installment || 'งวดที่ 1',
+          refundMethod: refundMethodVal === 'ไม่คืนเงิน' ? '' : refundMethodVal,
+          refundDetail: (draftState.refundDetail || '').trim(),
+          refundAmount: Number(draftState.refundAmount) || 0,
+          proofs: draftState.proofs || [],
+          status: draftState.status || 'รออนุมัติ'
+        };
+
+        const idx = (db.claims || []).findIndex(c => c.claimId === claim.claimId);
+        if (idx >= 0) db.claims[idx] = claim;
+        else db.claims.unshift(claim);
+        rebuildLocalCustomers();
+        saveCache();
+
+        // เคลียร์หน้าใบเคลมเป็นหน้าเปล่าใหม่ทันทีพร้อมเลข CLM ถัดไป
+        editingClaimId = null;
+        draftState = createEmptyDraft();
+        saveDraft();
+        renderCurrentView();
+        showToast('บันทึกใบเคลม ' + claim.claimId + ' เรียบร้อย');
+        await apiPost({ action: 'upsertClaim', claim });
+      } finally {
+        setSaving(false);
+      }
     }
 
     function rebuildLocalCustomers() {
@@ -1120,7 +1215,7 @@
               <span class="badge ${c.status==='ปิดเคส'||c.status==='จัดส่งแล้ว'?'done':'warn'}">${escapeHtml(c.status)}</span>
             </div>
             <div class="muted" style="margin-top:6px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ออเดอร์ ${escapeHtml(c.orderCode||'-')}</div>
-            <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · หักรวม ${(c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0).toLocaleString()}</div>
+            <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · หักรวม ${formatNum((c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0))}</div>
 
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
               ${c.status === 'รออนุมัติ' ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickStatus('${c.claimId}','กำลังเตรียมจัดส่ง')">อนุมัติ → เตรียมส่ง</button>` : ''}
@@ -1141,12 +1236,8 @@
       const c = (db.claims || []).find(x => x.claimId === claimId);
       if (!c) return;
       editingClaimId = c.claimId;
-      const resendQty = {};
-      const wrongQty = {};
-      (c.items || []).forEach(i => {
-        resendQty[i.id] = Number(i.resendQty ?? i.qty) || 0;
-        wrongQty[i.id] = Number(i.wrongQty ?? i.qty) || 0;
-      });
+      const resendLines = (c.resendItems || []).length ? c.resendItems.map(i => ({ menuId: i.id, qty: Number(i.qty) || 1 })) : [{ menuId: '', qty: 1 }];
+      const wrongLines = (c.wrongItems || []).length ? c.wrongItems.map(i => ({ menuId: i.id, qty: Number(i.qty) || 1 })) : [{ menuId: '', qty: 1 }];
       const staffSelected = (c.staffDeductions || []).map(s => s.code);
       const staffAmounts = {};
       (c.staffDeductions || []).forEach(s => { staffAmounts[s.code] = Number(s.amount) || 0; });
@@ -1159,8 +1250,8 @@
         orderCode: c.orderCode || '',
         newAddress: c.newAddress || '',
         issueDetail: c.issueDetail || '',
-        resendQty,
-        wrongQty,
+        resendLines,
+        wrongLines,
         boxColors: [...(c.boxColors || [])],
         shippingFee: Number(c.shippingFee) || 0,
         shippingRetro: !!c.shippingRetro,
@@ -1259,12 +1350,13 @@
         container.innerHTML = backBtn + `
           <div class="card">
             <strong>ข้อมูลบริษัท & หัวเว็บ</strong>
-            <label>ชื่อหัวเว็บ</label><input id="sTitle" value="${escapeAttr(c.siteTitle||'')}">
-            <label>ชื่อแบรนด์ย่อย</label><input id="sSub" value="${escapeAttr(c.brandSubtitle||'')}">
-            <label>ชื่อบริษัท (บนเอกสาร)</label><input id="sComp" value="${escapeAttr(c.companyName||'')}">
-            <label>เลขประจำตัวผู้เสียภาษี (ตัวเลขเท่านั้น)</label><input id="sTax" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="${escapeAttr(c.taxId||'')}">
+            <label>ชื่อหัวเว็บ<span class="req">*</span></label><input id="sTitle" value="${escapeAttr(c.siteTitle||'')}">
+            <label>ชื่อแบรนด์ย่อย<span class="req">*</span></label><input id="sSub" value="${escapeAttr(c.brandSubtitle||'')}">
+            <label>ชื่อบริษัท (บนเอกสาร)<span class="req">*</span></label><input id="sComp" value="${escapeAttr(c.companyName||'')}">
+            <label>เลขประจำตัวผู้เสียภาษี</label><input id="sTax" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="${escapeAttr(c.taxId||'')}">
             <label>ที่อยู่บริษัท (ใช้ในใบเคลมสินค้า)</label><textarea id="sAddr">${escapeHtml(c.address||'')}</textarea>
             <label>รูปโลโก้บริษัท</label><input type="file" accept="image/*" onchange="handleLogoUpload(this.files[0])">
+            ${c.logoBase64 ? `<div style="margin-top:8px"><img src="${c.logoBase64}" class="preview-img"></div>` : ''}
             <div style="margin-top:14px"><button type="button" class="btn btn-highlight" style="width:100%" onclick="saveCompanySettings()">บันทึกข้อมูลบริษัท & โลโก้</button></div>
           </div>
         `;
@@ -1293,12 +1385,12 @@
         container.innerHTML = backBtn + `
           <div class="card">
             <strong>เพิ่ม / แก้ไขข้อมูลพนักงาน</strong>
-            <label>รหัส</label><input id="stCode" placeholder="เช่น E26120109">
-            <label>ชื่อ-นามสกุล</label><input id="stName">
-            <label>ชื่อเล่น</label><input id="stNick">
-            <label>แผนก</label>${renderDropdown('stDept', ['ผู้จัดการ', 'ฝ่ายผลิต', 'ฝ่ายแพ็คสินค้า', 'เจ้าของร้าน'], 'ฝ่ายผลิต')}
-            <label>ประเภท</label>${renderDropdown('stType', ['ประจำ', 'พาร์ทไทม์'], 'ประจำ')}
-            <label>สถานะ</label>${renderDropdown('stStatus', ['ใช้งาน', 'พักงาน'], 'ใช้งาน')}
+            <label>รหัส<span class="req">*</span></label><input id="stCode" placeholder="เช่น E26120109">
+            <label>ชื่อ-นามสกุล<span class="req">*</span></label><input id="stName">
+            <label>ชื่อเล่น<span class="req">*</span></label><input id="stNick">
+            <label>แผนก<span class="req">*</span></label>${renderDropdown('stDept', ['ผู้จัดการ', 'ฝ่ายผลิต', 'ฝ่ายแพ็คสินค้า', 'เจ้าของร้าน'], 'ฝ่ายผลิต')}
+            <label>ประเภท<span class="req">*</span></label>${renderDropdown('stType', ['ประจำ', 'พาร์ทไทม์'], 'ประจำ')}
+            <label>สถานะ<span class="req">*</span></label>${renderDropdown('stStatus', ['ใช้งาน', 'พักงาน'], 'ใช้งาน')}
             <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="saveStaffFromForm()">บันทึกข้อมูลพนักงาน</button>
           </div>
         `;
@@ -1319,43 +1411,57 @@
 
     function handleLogoUpload(file) {
       if (!file) return;
-      const r = new FileReader();
-      r.onload = () => { db.company.logoBase64 = r.result; saveCache(); renderHeader(); showToast('โหลดโลโก้แล้ว กดบันทึกเพื่อยืนยัน'); };
-      r.readAsDataURL(file);
+      compressImageFile(file, 360, 0.82, dataUrl => {
+        db.company.logoBase64 = dataUrl;
+        saveCache();
+        renderHeader();
+        renderCurrentView();
+        showToast('โหลดโลโก้แล้ว กดบันทึกเพื่อยืนยัน');
+      });
     }
 
     async function saveCompanySettings() {
-      db.company.siteTitle = document.getElementById('sTitle').value.trim();
-      db.company.brandSubtitle = document.getElementById('sSub').value.trim();
-      db.company.companyName = document.getElementById('sComp').value.trim();
-      db.company.taxId = document.getElementById('sTax').value.replace(/[^0-9]/g, '').trim();
-      db.company.address = document.getElementById('sAddr').value.trim();
-      saveCache();
-      renderHeader();
-      showToast('บันทึกข้อมูลบริษัทแล้ว');
-      await apiPost({ action: 'saveCompany', company: db.company });
+      setSaving(true);
+      try {
+        db.company.siteTitle = document.getElementById('sTitle').value.trim();
+        db.company.brandSubtitle = document.getElementById('sSub').value.trim();
+        db.company.companyName = document.getElementById('sComp').value.trim();
+        db.company.taxId = document.getElementById('sTax').value.replace(/[^0-9]/g, '').trim();
+        db.company.address = document.getElementById('sAddr').value.trim();
+        saveCache();
+        renderHeader();
+        showToast('บันทึกข้อมูลบริษัทแล้ว');
+        await apiPost({ action: 'saveCompany', company: db.company });
+      } finally {
+        setSaving(false);
+      }
     }
 
     async function saveStaffFromForm() {
       const code = document.getElementById('stCode').value.trim();
       const fullName = document.getElementById('stName').value.trim();
       if (!code || !fullName) return showToast('กรอกรหัสและชื่อ-นามสกุลก่อน');
-      const rec = {
-        code,
-        fullName,
-        nickname: document.getElementById('stNick').value.trim(),
-        department: ddValues.stDept || 'ฝ่ายผลิต',
-        type: ddValues.stType || 'ประจำ',
-        status: ddValues.stStatus || 'ใช้งาน',
-        note: ''
-      };
-      const idx = (db.staff || []).findIndex(s => s.code === code);
-      if (idx >= 0) db.staff[idx] = rec; else db.staff.push(rec);
-      saveCache();
-      showToast('บันทึกพนักงานแล้ว');
-      settingsSubView = 'staffList';
-      renderCurrentView();
-      await apiPost({ action: 'saveStaff', staff: db.staff });
+      setSaving(true);
+      try {
+        const rec = {
+          code,
+          fullName,
+          nickname: document.getElementById('stNick').value.trim(),
+          department: ddValues.stDept || 'ฝ่ายผลิต',
+          type: ddValues.stType || 'ประจำ',
+          status: ddValues.stStatus || 'ใช้งาน',
+          note: ''
+        };
+        const idx = (db.staff || []).findIndex(s => s.code === code);
+        if (idx >= 0) db.staff[idx] = rec; else db.staff.push(rec);
+        saveCache();
+        showToast('บันทึกพนักงานแล้ว');
+        settingsSubView = 'staffList';
+        renderCurrentView();
+        await apiPost({ action: 'saveStaff', staff: db.staff });
+      } finally {
+        setSaving(false);
+      }
     }
 
     function buildPdfHtml(claims, mode) {
@@ -1364,11 +1470,12 @@
       const pageSize = isLandscapeCustomer ? 'A4 landscape' : 'A4 portrait';
 
       const cards = claims.map(cl => {
-        const itemsHtml = (cl.items || []).map(i => `<li>${escapeHtml(i.name)} · ส่งใหม่ ${i.resendQty ?? i.qty} · ผิด/เสีย ${i.wrongQty ?? i.qty} ${escapeHtml(i.unit)}</li>`).join('') || '<li>-</li>';
+        const resendText = (cl.resendItems || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(', ') || '-';
+        const wrongText = (cl.wrongItems || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(', ') || '-';
         const internalBlock = isLandscapeCustomer ? '' : `
           <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #999;font-size:12px">
-            <div><strong>งวดหัก:</strong> ${escapeHtml(cl.installment || '-')} · <strong>ค่าส่ง:</strong> ${Number(cl.shippingFee)||0} ${cl.shippingRetro?'(ย้อนหลัง)':''}</div>
-            <div><strong>ผู้รับผิดชอบ & ยอดหัก:</strong> ${(cl.staffDeductions||[]).map(s=>`${escapeHtml(s.nickname)} ${Number(s.amount)||0}`).join(', ') || '-'}</div>
+            <div><strong>งวดหัก:</strong> ${escapeHtml(cl.installment || '-')} · <strong>ค่าส่ง:</strong> ${formatNum(cl.shippingFee)} ${cl.shippingRetro?'(ย้อนหลัง)':''}</div>
+            <div><strong>ผู้รับผิดชอบ & ยอดหัก:</strong> ${(cl.staffDeductions||[]).map(s=>`${escapeHtml(s.nickname)} ${formatNum(s.amount)}`).join(', ') || '-'}</div>
           </div>
         `;
         return `
@@ -1390,8 +1497,9 @@
               <span><strong>สถานะ:</strong> ${escapeHtml(cl.status||'-')}</span>
             </div>
             <div style="margin-top:8px"><strong>ประเภทเคลม:</strong> ${(cl.claimTypes||[]).join(', ') || '-'}</div>
+            <div style="margin-top:4px"><strong>ส่งใหม่:</strong> ${resendText}</div>
+            <div style="margin-top:4px"><strong>ผิด/เสีย:</strong> ${wrongText}</div>
             <div style="margin-top:4px"><strong>รายละเอียด:</strong> ${escapeHtml(cl.issueDetail||'-')}</div>
-            <ul style="margin:6px 0 0;padding-left:18px">${itemsHtml}</ul>
             ${internalBlock}
           </section>
         `;
@@ -1464,8 +1572,10 @@
       document.getElementById('modalContent').innerHTML = html;
       document.getElementById('modalBackdrop').classList.add('open');
     }
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    function formatNum(n) {
+      const v = Number(n) || 0;
+      return v.toLocaleString(undefined, { minimumFractionDigits: Number.isInteger(v) ? 0 : 1, maximumFractionDigits: 2 });
     }
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
