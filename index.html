@@ -41,13 +41,12 @@
       overscroll-behavior: none;
       touch-action: pan-y;
       font-family: Arial, 'Noto Sans Thai', sans-serif;
-      background: linear-gradient(180deg, #f8faf9 0%, #eef3f0 55%, #f5f7f6 100%);
+      background: #f5f7f6;
+      background-image: radial-gradient(circle at top right, #e7efe9 0%, transparent 45%),
+                        linear-gradient(180deg, #f9fbfa 0%, #eef3f0 100%);
       color: var(--ink);
       min-height: 100dvh;
     }
-
-    /* พื้นหลังเรียบหรูทันสมัย (ไม่มีลายคุกกี้) */
-    .bg-cookie-layer { display: none; }
 
     .fixed-header {
       position: fixed;
@@ -305,7 +304,7 @@
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
 
-    /* โหมดเปิดหน้าเอกสารเต็มจอ (ใช้แทน blob: ที่เปิดข้ามแอปไม่ได้) */
+    /* โหมดเปิดหน้าเอกสารเต็มจอ */
     body.doc-standalone .fixed-header,
     body.doc-standalone .bottom-nav,
     body.doc-standalone .app-wrap,
@@ -330,7 +329,6 @@
   </style>
 </head>
 <body>
-  <div class="bg-cookie-layer" aria-hidden="true"></div>
 
   <div class="standalone-doc-layer" id="standaloneDocLayer">
     <div class="standalone-bar">
@@ -1178,6 +1176,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
               <button type="button" class="btn btn-highlight btn-sm" onclick="openQuickA4Modal('${c.claimId}')">ดูด่วน A4</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="shareClaimsPdf([db.claims.find(x=>x.claimId==='${c.claimId}')],'${c.claimId}.pdf')">แชร์ PDF</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="shareCustomerPdf('${c.claimId}')">PDF ลูกค้า</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="copyDocPageLink('${c.claimId}')">คัดลอกลิงก์หน้า A4</button>
               ${c.status === 'รออนุมัติ' ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickStatus('${c.claimId}','กำลังเตรียมจัดส่ง')">อนุมัติ → เตรียมส่ง</button>` : ''}
               <button type="button" class="btn btn-soft btn-sm" onclick="quickStatus('${c.claimId}','ปิดเคส')">ปิดเคส</button>
@@ -1262,7 +1261,7 @@
       await shareClaimsPdf(list, filename);
     }
 
-   async function buildPdfBlobFromClaims(claims) {
+    async function buildPdfBlobFromClaims(claims) {
       const valid = (claims || []).filter(Boolean);
       if (!valid.length) return null;
       if (!window.html2canvas || !window.jspdf?.jsPDF) return null;
@@ -1311,7 +1310,7 @@
           }
           .pdf-stage-wrap .doc-sign-line { height: 28px !important; }
         </style>
-        <div class="pdf-stage-wrap">${valid.map(buildSingleSheetHtml).join('')}</div>
+        <div class="pdf-stage-wrap">${valid.map(cl => window._useCustomerSheet ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('')}</div>
       `;
       document.body.appendChild(stage);
 
@@ -1377,7 +1376,6 @@
           showToast('แชร์ไฟล์ PDF เรียบร้อย');
           return;
         }
-        // Fallback ดาวน์โหลดไฟล์ PDF จริง (ไม่ส่ง blob: URL ออกไป)
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = dlUrl;
@@ -1480,6 +1478,100 @@
       `;
     }
 
+    function buildCustomerSheetHtml(cl) {
+      const c = db.company || DEFAULT_DB.company;
+      const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
+      const wrongList = parseItemArray(cl.wrongItems ?? cl.wrong_items ?? cl.wrongItemsJson ?? cl.wrong_items_json);
+
+      const resendRows = resendList.length
+        ? resendList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
+        : `<tr><td colspan="3" style="text-align:center;color:#7a8b7e">- ไม่มีรายการส่งใหม่ -</td></tr>`;
+      const wrongRows = wrongList.length
+        ? wrongList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
+        : `<tr><td colspan="3" style="text-align:center;color:#7a8b7e">- ไม่มีรายการผิด/เสีย -</td></tr>`;
+
+      return `
+        <section class="a4-paper">
+          <div class="doc-hd">
+            <div class="doc-hd-left">
+              ${c.logoBase64 ? `<img src="${c.logoBase64}" class="doc-logo" alt="logo">` : ''}
+              <div style="min-width:0">
+                <div class="doc-co">${escapeHtml(c.companyName || "Definitely's Bakery")}</div>
+                <div class="doc-addr">${escapeHtml(c.address || '')}</div>
+                ${c.taxId ? `<div class="doc-addr">เลขประจำตัวผู้เสียภาษี: ${escapeHtml(c.taxId)}</div>` : ''}
+              </div>
+            </div>
+            <div class="doc-hd-right">
+              <div class="doc-title">ใบยืนยันรายการเคลม</div>
+              <div style="font-size:12.5px;margin-top:4px">เลขที่: <strong>${escapeHtml(cl.claimId)}</strong></div>
+              <div style="font-size:11.5px;color:#526356;margin-top:2px">วันที่บันทึก: ${escapeHtml((cl.createdAt || '').slice(0, 10) || '-')}</div>
+            </div>
+          </div>
+
+          <div class="doc-info">
+            <div class="doc-row"><span class="doc-lbl">ช่องทาง</span><span class="doc-val">${escapeHtml(cl.channel || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">Account</span><span class="doc-val">${escapeHtml(cl.accountName || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ผู้รับสินค้า</span><span class="doc-val">${escapeHtml(cl.recipientName || '-')} ${cl.phone ? `(${escapeHtml(cl.phone)})` : ''}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ที่อยู่จัดส่งสินค้า</span><span class="doc-val">${escapeHtml(cl.newAddress || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">สถานะ</span><span class="doc-val"><span class="badge">${escapeHtml(cl.status || '-')}</span></span></div>
+            <div class="doc-row"><span class="doc-lbl">เลขคำสั่งซื้อ</span><span class="doc-val">${escapeHtml(cl.orderCode || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">ประเภทเคลม</span><span class="doc-val">${escapeHtml((cl.claimTypes || []).join(', ') || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">รายละเอียด</span><span class="doc-val">${escapeHtml(cl.issueDetail || '-')}</span></div>
+          </div>
+
+          <div class="doc-grid-2">
+            <div class="doc-box">
+              <div class="doc-box-title">รายการที่ต้องส่งใหม่</div>
+              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="col-qty">จำนวน</th><th class="col-unit">หน่วย</th></tr></thead><tbody>${resendRows}</tbody></table>
+            </div>
+            <div class="doc-box">
+              <div class="doc-box-title">รายการที่แจ้งปัญหา (ผิด/เสีย)</div>
+              <table class="doc-tbl"><thead><tr><th>รายการ</th><th class="col-qty">จำนวน</th><th class="col-unit">หน่วย</th></tr></thead><tbody>${wrongRows}</tbody></table>
+            </div>
+          </div>
+
+          <div class="doc-box" style="margin-top:14px;background:#fafcfa;text-align:center">
+            <div style="font-size:12.5px;color:#1d3f2c;font-weight:700">กรุณาตรวจสอบชื่อ ที่อยู่จัดส่ง และรายการสินค้าด้านบนให้ถูกต้อง</div>
+            <div style="font-size:11.5px;color:#526356;margin-top:4px">หากข้อมูลไม่ถูกต้อง กรุณาแจ้งทางร้านกลับก่อนจัดส่ง ขอบคุณที่ใช้บริการ Definitely's Bakery</div>
+          </div>
+        </section>
+      `;
+    }
+
+    async function shareCustomerPdf(claimId) {
+      const cl = (db.claims || []).find(x => x.claimId === claimId);
+      if (!cl) return showToast('ไม่พบใบเคลม');
+      setSaving(true, 'กำลังสร้าง PDF ลูกค้า...', 'ซ่อนข้อมูลพนักงานและยอดเงิน');
+      try {
+        window._useCustomerSheet = true;
+        const blob = await buildPdfBlobFromClaims([cl]);
+        window._useCustomerSheet = false;
+        if (!blob) {
+          openStandaloneDoc([cl], `ใบเคลมลูกค้า ${cl.claimId}`, `Customer-${cl.claimId}.pdf`);
+          return;
+        }
+        const filename = `Customer-${cl.claimId}.pdf`;
+        const file = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: filename, text: `ใบยืนยันรายการเคลม ${cl.claimId}`, files: [file] });
+          showToast('แชร์ PDF สำหรับลูกค้าเรียบร้อย');
+          return;
+        }
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+        showToast('ดาวน์โหลด PDF สำหรับลูกค้าแล้ว');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('ไม่สามารถแชร์ PDF ลูกค้าได้');
+      } finally {
+        window._useCustomerSheet = false;
+        setSaving(false);
+      }
+    }
+
     function openQuickA4Modal(claimId) {
       const cl = (db.claims || []).find(c => c.claimId === claimId);
       if (!cl) return;
@@ -1488,7 +1580,8 @@
           <strong>เปิดดูด่วน A4 · ${escapeHtml(cl.claimId)}</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-highlight btn-sm" onclick="closeModal();shareClaimsPdf([db.claims.find(x=>x.claimId==='${cl.claimId}')],'${cl.claimId}.pdf')">แชร์ PDF</button>
-            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal();openStandaloneDoc([db.claims.find(x=>x.claimId==='${cl.claimId}')],'ใบเคลม ${cl.claimId}','${cl.claimId}.pdf')">เต็มจอ A4</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="closeModal();shareCustomerPdf('${cl.claimId}')">PDF ลูกค้า</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal();openStandaloneDoc([db.claims.find(x=>x.claimId==='${cl.claimId}')],'ใบเคลม ${cl.claimId}','${cl.claimId}.pdf')">เต็มจอ A4</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
           </div>
         </div>
