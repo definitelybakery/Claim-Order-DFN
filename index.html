@@ -14,19 +14,19 @@
 
   <style>
     :root {
-      --bg: #f7f9f7;
+      --bg: #f5f7f6;
       --surface: #ffffff;
-      --surface-soft: #f2f6f2;
-      --ink: #1c291e;
-      --muted: #627265;
-      --primary: #3b6e4c;
-      --primary-dark: #234932;
-      --primary-soft: #e6f0e8;
-      --accent: #cfe4d3;
-      --accent-border: #8eb798;
+      --surface-soft: #f2f5f3;
+      --ink: #1b241e;
+      --muted: #647067;
+      --primary: #2d5a3f;
+      --primary-dark: #1d3f2b;
+      --primary-soft: #eaf1ec;
+      --accent: #d4e4d9;
+      --accent-border: #9ab9a4;
       --danger: #c62828;
       --danger-soft: #fde8e8;
-      --border: #dce6de;
+      --border: #e1e8e3;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -39,26 +39,18 @@
       touch-action: pan-y;
       font-family: Arial, 'Noto Sans Thai', sans-serif;
       background-color: var(--bg);
+      background-image: linear-gradient(180deg, #f9fbf9 0%, #eff3f0 100%);
+      background-attachment: fixed;
       color: var(--ink);
       min-height: 100dvh;
-    }
-
-    /* พื้นหลังลายคุกกี้โทนเดียวแบบเรียบ ๆ */
-    .bg-cookie-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.36;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='none' stroke='%2399b7a2' stroke-width='1.5'%3E%3Ccircle cx='34' cy='36' r='16'/%3E%3Ccircle cx='29' cy='32' r='1.7' fill='%2399b7a2'/%3E%3Ccircle cx='40' cy='33' r='1.7' fill='%2399b7a2'/%3E%3Ccircle cx='34' cy='42' r='1.7' fill='%2399b7a2'/%3E%3Ccircle cx='96' cy='94' r='16'/%3E%3Ccircle cx='91' cy='90' r='1.7' fill='%2399b7a2'/%3E%3Ccircle cx='102' cy='91' r='1.7' fill='%2399b7a2'/%3E%3Ccircle cx='96' cy='100' r='1.7' fill='%2399b7a2'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 132px 132px;
     }
 
     .fixed-header {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 40;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
     }
@@ -110,7 +102,7 @@
     }
 
     .section-title {
-      font-size: 15px; font-weight: 700; margin: 16px 0 10px; padding: 7px 12px;
+      font-size: 15px; font-weight: 700; margin: 16px 0 10px; padding: 8px 12px;
       border-left: 4px solid var(--primary-dark); background: var(--primary-soft);
       border-radius: 0 10px 10px 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -119,10 +111,14 @@
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(27, 36, 30, 0.035);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      box-shadow: 0 4px 14px rgba(27, 36, 30, 0.03);
+    }
     .stat-card.hi { background: var(--primary-soft); border-color: var(--accent-border); }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
@@ -205,7 +201,10 @@
     .badge.done { background: #cfe8d5; color: #174929; }
     .badge.id { background: var(--primary-dark); color: #ffffff; }
 
-    .list-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface); margin-bottom: 10px; }
+    .list-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface); margin-bottom: 10px;
+      box-shadow: 0 3px 12px rgba(27, 36, 30, 0.03);
+    }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
@@ -214,9 +213,10 @@
       display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
     }
     .nav-inner {
-      pointer-events: auto; width: 100%; max-width: 520px; background: var(--surface);
+      pointer-events: auto; width: 100%; max-width: 520px; background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--accent-border); border-radius: 999px;
-      box-shadow: 0 8px 22px rgba(28, 41, 30, 0.12);
+      box-shadow: 0 8px 24px rgba(28, 41, 30, 0.1);
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 4px;
     }
     .nav-btn {
@@ -260,26 +260,71 @@
       font-size: 13px; font-weight: 700; z-index: 80; transition: all .2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     .pdf-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
       background: var(--primary-soft); border: 1px solid var(--accent-border); border-radius: 14px;
       padding: 8px; margin-bottom: 10px;
     }
     .pdf-bar .btn { padding: 8px 4px; font-size: 11px; }
     .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
 
-    /* หน้าดูด่วน A4 พอดีจอ iPhone ไม่ต้องซูม + ไม่ตัดขอบ */
+    /* โหมดหน้าเอกสาร A4 เต็มแผ่น (สำหรับแชร์ลิงก์ให้พนักงาน & พิมพ์/บันทึก PDF) */
+    body.standalone-a4 {
+      background: #4e5356 !important;
+      background-image: none !important;
+      padding: 0;
+    }
+    body.standalone-a4 .fixed-header,
+    body.standalone-a4 .bottom-nav,
+    body.standalone-a4 .app-wrap {
+      display: none !important;
+    }
+    #standaloneA4View {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+    }
+    body.standalone-a4 #standaloneA4View {
+      display: block;
+    }
+    .standalone-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #1d3f2b;
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .standalone-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .standalone-bar button {
+      border: none; border-radius: 8px; padding: 8px 12px; font-family: inherit;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .s-btn-print { background: #d4e4d9; color: #1b241e; }
+    .s-btn-copy { background: rgba(255,255,255,0.18); color: #fff; }
+    .s-btn-back { background: rgba(255,255,255,0.12); color: #fff; }
+    .standalone-pages { padding: 14px 8px 28px; }
+
+    /* หน้าเอกสาร A4 */
     .quick-a4-frame {
       background: #eef2ef; border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
     }
     .a4-paper {
-      width: 100%; max-width: 794px; margin: 0 auto; background: #fff;
-      padding: 14px; border: 1px solid #d5dfd7; border-radius: 10px; color: #1c291e;
+      width: 100%; max-width: 210mm; margin: 0 auto 14px; background: #fff;
+      padding: 16px; border: 1px solid #d5dfd7; border-radius: 6px; color: #1c291e;
       display: flex; flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
     }
     .doc-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 2px solid #234932; padding-bottom: 10px; flex-wrap: wrap; }
     .doc-hd-left { display: flex; gap: 10px; align-items: flex-start; min-width: 0; flex: 1 1 220px; }
-    .doc-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid #8eb798; flex-shrink: 0; }
+    .doc-logo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #8eb798; flex-shrink: 0; }
     .doc-co { font-size: 16px; font-weight: 700; }
     .doc-addr { font-size: 11.5px; color: #4c5d50; margin-top: 2px; line-height: 1.4; }
     .doc-hd-right { text-align: right; }
@@ -291,7 +336,7 @@
     .doc-val { min-width: 0; word-break: break-word; overflow-wrap: anywhere; }
     .doc-grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
     @media (min-width: 720px) {
-      .a4-paper { padding: 22px; }
+      .a4-paper { padding: 18mm; min-height: 297mm; }
       .doc-row { grid-template-columns: 145px minmax(0, 1fr); font-size: 13.5px; }
       .doc-grid-2 { grid-template-columns: 1fr 1fr; }
     }
@@ -303,16 +348,35 @@
     .doc-tbl .col-qty { width: 52px; text-align: center; white-space: nowrap; }
     .doc-tbl .col-unit { width: 54px; text-align: center; white-space: nowrap; }
     .doc-tbl .num { text-align: right; white-space: nowrap; width: 64px; }
-    .doc-sign-grid { margin-top: 18px; padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .doc-sign-grid { margin-top: auto; padding-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .doc-sign-box { text-align: center; }
     .doc-sign-line { border-bottom: 1px solid #234932; height: 34px; margin: 0 8px 6px; }
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body, body.standalone-a4 { background: #fff !important; padding: 0 !important; }
+      .standalone-bar, .no-print { display: none !important; }
+      .standalone-pages { padding: 0 !important; }
+      .a4-paper {
+        max-width: none !important;
+        width: 100% !important;
+        min-height: 270mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+      }
+      .a4-paper:last-child { page-break-after: auto; }
+      .doc-grid-2 { grid-template-columns: 1fr 1fr !important; }
+      .doc-row { grid-template-columns: 145px 1fr !important; font-size: 13px !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="bg-cookie-layer" aria-hidden="true"></div>
-
   <header class="fixed-header">
     <div class="topbar">
       <div class="brand">
@@ -334,6 +398,9 @@
   <div class="app-wrap">
     <main id="viewContainer"></main>
   </div>
+
+  <!-- หน้าแสดงเอกสาร A4 เต็มแผ่น (สำหรับลิงก์แชร์ให้พนักงาน & บันทึก PDF) -->
+  <div id="standaloneA4View"></div>
 
   <div class="saving-overlay" id="savingOverlay">
     <div class="saving-box">
@@ -362,7 +429,7 @@
         ลูกค้า
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         ตั้งค่า
       </button>
     </div>
@@ -585,37 +652,17 @@
 
     function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {} }
 
-    function parseItemArray(v) {
-      if (Array.isArray(v)) return v;
-      if (typeof v === 'string' && v.trim()) {
-        try {
-          const parsed = JSON.parse(v);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
-      return [];
-    }
-
     function normalizeClaimRecord(cl, fallback) {
       const base = Object.assign({}, fallback || {}, cl || {});
-      const resend = parseItemArray(
-        base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json
-      );
-      const wrong = parseItemArray(
-        base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json
-      );
-      const staffDed = parseItemArray(
-        base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson
-      );
-      const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
-      const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
-      const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
-
-      base.resendItems = resend.length ? resend : fbResend;
-      base.wrongItems = wrong.length ? wrong : fbWrong;
-      base.staffDeductions = staffDed.length ? staffDed : fbStaff;
+      if (!Array.isArray(base.resendItems) || !base.resendItems.length) {
+        base.resendItems = Array.isArray(fallback?.resendItems) ? fallback.resendItems : [];
+      }
+      if (!Array.isArray(base.wrongItems) || !base.wrongItems.length) {
+        base.wrongItems = Array.isArray(fallback?.wrongItems) ? fallback.wrongItems : [];
+      }
+      if (!Array.isArray(base.staffDeductions) || !base.staffDeductions.length) {
+        base.staffDeductions = Array.isArray(fallback?.staffDeductions) ? fallback.staffDeductions : [];
+      }
       return base;
     }
 
@@ -625,7 +672,6 @@
       const mergedClaims = (Array.isArray(serverData.claims) ? serverData.claims : db.claims || [])
         .map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId)));
 
-      // รักษาใบเคลมที่เพิ่งสร้างในเครื่องหากเซิร์ฟเวอร์ยังไม่ทันคืนกลับมา
       const serverIds = new Set(mergedClaims.map(c => c.claimId));
       (db.claims || []).forEach(lc => {
         if (!serverIds.has(lc.claimId)) mergedClaims.unshift(lc);
@@ -702,7 +748,7 @@
           mergeServerData(json.data);
           renderHeader();
           renderCurrentView();
-          openHashClaimIfPresent();
+          handleUrlA4ModeIfPresent();
           setSyncState('', 'อัปเดตล่าสุด');
           if (notify) showToast('รีเฟรชข้อมูลสำเร็จ');
           return;
@@ -712,7 +758,7 @@
         setSyncState('offline', 'โหมดแคชในเครื่อง');
         renderHeader();
         renderCurrentView();
-        openHashClaimIfPresent();
+        handleUrlA4ModeIfPresent();
         if (notify) showToast('รีเฟรชจากแคชในเครื่องแล้ว');
       }
     }
@@ -1134,8 +1180,10 @@
         <div class="chips" style="margin-bottom:10px">${tabs.map(t => `<button type="button" class="chip ${historyFilterStatus===t?'active':''}" onclick="historyFilterStatus='${t}';renderCurrentView()">${t}</button>`).join('')}</div>
         <div class="pdf-bar">
           <button type="button" class="btn btn-soft" onclick="exportBatchPdf('today')">A4 วันนี้</button>
-          <button type="button" class="btn btn-soft" onclick="exportBatchPdf('week')">A4 สัปดาห์นี้</button>
+          <button type="button" class="btn btn-soft" onclick="exportBatchPdf('week')">A4 7 วันย้อนหลัง</button>
           <button type="button" class="btn btn-soft" onclick="exportBatchPdf('month')">A4 เดือนนี้</button>
+          <button type="button" class="btn btn-soft" onclick="exportBatchPdf('year')">A4 ปีนี้</button>
+          <button type="button" class="btn btn-soft" onclick="exportBatchPdf('filterMonth')">A4 ${historyFilterMonth || 'เดือนที่เลือก'}</button>
           <button type="button" class="btn btn-highlight" onclick="exportBatchPdf('selected')">A4 ที่เลือก (${selectedClaimIds.size})</button>
         </div>
         <div class="card">
@@ -1151,9 +1199,9 @@
             <div class="muted" style="margin-top:6px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ออเดอร์ ${escapeHtml(c.orderCode||'-')}</div>
             <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · ส่งใหม่ ${(c.resendItems||[]).length} · ผิด/เสีย ${(c.wrongItems||[]).length} · หักรวม ${formatNum((c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0))}</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-              <button type="button" class="btn btn-highlight btn-sm" onclick="openQuickA4Modal('${c.claimId}')">ดูด่วน A4</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyQuickClaimLink('${c.claimId}')">คัดลอกลิงก์ด่วน</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openPrintWindow([db.claims.find(x=>x.claimId==='${c.claimId}')])">พิมพ์ A4</button>
+              <button type="button" class="btn btn-highlight btn-sm" onclick="openStandaloneA4({ id: '${c.claimId}' })">ดูหน้า A4 เต็ม</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyDirectA4Link({ id: '${c.claimId}' })">คัดลอกลิงก์ A4</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openStandaloneA4({ id: '${c.claimId}' })">พิมพ์ / PDF</button>
               ${c.status === 'รออนุมัติ' ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickStatus('${c.claimId}','กำลังเตรียมจัดส่ง')">อนุมัติ → เตรียมส่ง</button>` : ''}
               <button type="button" class="btn btn-soft btn-sm" onclick="quickStatus('${c.claimId}','ปิดเคส')">ปิดเคส</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="loadClaimToDraft('${c.claimId}')">แก้ไข</button>
@@ -1164,29 +1212,119 @@
       `;
     }
 
-    function getQuickClaimLink(claimId) { return `${location.origin}${location.pathname}#claim=${encodeURIComponent(claimId)}`; }
-    function copyQuickClaimLink(claimId) { navigator.clipboard?.writeText(getQuickClaimLink(claimId)).catch(() => {}); showToast('คัดลอกลิงก์เปิดดูด่วนแล้ว'); }
-    function openHashClaimIfPresent() {
+    // สร้างลิงก์ URL จริงที่เปิดมาเจอหน้าเอกสาร A4 เต็มแผ่นทันที (ไม่ใช่ #claim= และไม่ใช่ blob:)
+    function getDirectA4Url(params) {
+      const base = `${location.origin}${location.pathname}`;
+      const qs = new URLSearchParams({ mode: 'a4', ...params });
+      return `${base}?${qs.toString()}`;
+    }
+
+    function copyDirectA4Link(params) {
+      const url = getDirectA4Url(params);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('คัดลอกลิงก์หน้า A4 เต็มแผ่นแล้ว');
+        }).catch(() => prompt('คัดลอกลิงก์นี้ส่งให้พนักงาน:', url));
+      } else {
+        prompt('คัดลอกลิงก์นี้ส่งให้พนักงาน:', url);
+      }
+    }
+
+    function getClaimsByParams(params) {
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const month = today.slice(0, 7);
+      const year = today.slice(0, 4);
+      const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+
+      if (params.id) {
+        return (db.claims || []).filter(c => c.claimId === params.id);
+      }
+      if (params.ids) {
+        const set = new Set(params.ids.split(',').filter(Boolean));
+        return (db.claims || []).filter(c => set.has(c.claimId));
+      }
+      if (params.range === 'today') {
+        return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) === today);
+      }
+      if (params.range === 'week') {
+        return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= weekAgo);
+      }
+      if (params.range === 'month') {
+        return (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === month);
+      }
+      if (params.range === 'year') {
+        return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 4) === year);
+      }
+      if (params.month) {
+        return (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === params.month);
+      }
+      return [];
+    }
+
+    // เปิดโหมดหน้า A4 เต็มแผ่นด้วย URL จริง (ไม่ใช้ blob:)
+    function openStandaloneA4(params) {
+      const list = getClaimsByParams(params);
+      if (!list.length) return showToast('ไม่มีรายการใบเคลมในช่วงที่เลือก');
+
+      const shareUrl = getDirectA4Url(params);
+      history.replaceState(null, '', shareUrl);
+
+      const box = document.getElementById('standaloneA4View');
+      const label = params.id ? params.id : (params.month ? `เดือน ${params.month}` : (params.range || 'รวมเอกสาร'));
+      box.innerHTML = `
+        <div class="standalone-bar no-print">
+          <div style="font-weight:700;font-size:13.5px">ใบเคลมสินค้า (${escapeHtml(label)}) · ${list.length} หน้า</div>
+          <div class="standalone-bar-actions">
+            <button type="button" class="s-btn-copy" onclick="copyDirectA4Link(${escapeAttr(JSON.stringify(params))})">คัดลอกลิงก์</button>
+            <button type="button" class="s-btn-print" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
+            <button type="button" class="s-btn-back" onclick="exitStandaloneA4()">กลับแอป</button>
+          </div>
+        </div>
+        <div class="standalone-pages">
+          ${list.map(buildSingleSheetHtml).join('')}
+        </div>
+      `;
+      document.body.classList.add('standalone-a4');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function exitStandaloneA4() {
+      document.body.classList.remove('standalone-a4');
+      history.replaceState(null, '', `${location.origin}${location.pathname}`);
+      renderCurrentView();
+    }
+
+    function handleUrlA4ModeIfPresent() {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('mode') === 'a4') {
+        const params = {};
+        if (qs.get('id')) params.id = qs.get('id');
+        if (qs.get('ids')) params.ids = qs.get('ids');
+        if (qs.get('range')) params.range = qs.get('range');
+        if (qs.get('month')) params.month = qs.get('month');
+        const list = getClaimsByParams(params);
+        if (list.length) openStandaloneA4(params);
+        return;
+      }
+      // รองรับลิงก์เก่า #claim=
       const m = (location.hash || '').match(/claim=([^&]+)/);
-      if (!m) return;
-      const id = decodeURIComponent(m[1]);
-      if ((db.claims || []).some(c => c.claimId === id)) openQuickA4Modal(id);
+      if (m) {
+        const id = decodeURIComponent(m[1]);
+        if ((db.claims || []).some(c => c.claimId === id)) openStandaloneA4({ id });
+      }
     }
 
     function buildSingleSheetHtml(cl) {
       const c = db.company || DEFAULT_DB.company;
-      const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
-      const wrongList = parseItemArray(cl.wrongItems ?? cl.wrong_items ?? cl.wrongItemsJson ?? cl.wrong_items_json);
-      const staffList = parseItemArray(cl.staffDeductions ?? cl.staff_deductions ?? cl.staffDeductionsJson);
-
-      const resendRows = resendList.length
-        ? resendList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
+      const resendRows = (cl.resendItems || []).length
+        ? cl.resendItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
         : `<tr><td colspan="3" style="text-align:center;color:#7a8b7e">- ไม่มีรายการส่งใหม่ -</td></tr>`;
-      const wrongRows = wrongList.length
-        ? wrongList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price ?? i.unit_cost)}</td><td class="num">${formatNum((Number(i.price ?? i.unit_cost) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
+      const wrongRows = (cl.wrongItems || []).length
+        ? cl.wrongItems.map(i => `<tr><td>${escapeHtml(i.name)}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="num">${formatNum(i.price)}</td><td class="num">${formatNum((Number(i.price) || 0) * (Number(i.qty) || 0))}</td></tr>`).join('')
         : `<tr><td colspan="4" style="text-align:center;color:#7a8b7e">- ไม่มีรายการผิด/เสีย -</td></tr>`;
-      const staffRows = staffList.length
-        ? staffList.map(s => `<tr><td>${escapeHtml(s.nickname || s.code)}</td><td class="num">${formatNum(s.amount)}</td></tr>`).join('')
+      const staffRows = (cl.staffDeductions || []).length
+        ? cl.staffDeductions.map(s => `<tr><td>${escapeHtml(s.nickname || s.code)}</td><td class="num">${formatNum(s.amount)}</td></tr>`).join('')
         : `<tr><td colspan="2" style="text-align:center;color:#7a8b7e">- ไม่มีการหักเงินพนักงาน -</td></tr>`;
 
       return `
@@ -1254,85 +1392,16 @@
       `;
     }
 
-    function openQuickA4Modal(claimId) {
-      const cl = (db.claims || []).find(c => c.claimId === claimId);
-      if (!cl) return;
-      location.hash = `claim=${encodeURIComponent(claimId)}`;
-      openModal(`
-        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
-          <strong>เปิดดูด่วน A4 · ${escapeHtml(cl.claimId)}</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-soft btn-sm" onclick="copyQuickClaimLink('${cl.claimId}')">คัดลอกลิงก์</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openPrintWindow([db.claims.find(x=>x.claimId==='${cl.claimId}')])">พิมพ์ / บันทึก PDF</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
-          </div>
-        </div>
-        <div class="quick-a4-frame">${buildSingleSheetHtml(cl)}</div>
-      `);
-    }
-
-    function openPrintWindow(claims) {
-      const valid = (claims || []).filter(Boolean);
-      if (!valid.length) return;
-      const html = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ใบเคลมสินค้า</title><style>
-        @page { size: A4 portrait; margin: 18mm; }
-        * { box-sizing: border-box; }
-        body { font-family: Arial, 'Noto Sans Thai', sans-serif; margin: 0; background: #eef2ef; color: #1c291e; }
-        .bar { position: sticky; top: 0; background: #234932; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
-        .bar button { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; background: #cfe4d3; color: #1c291e; cursor: pointer; }
-        .a4-paper { width: 210mm; min-height: 297mm; margin: 14px auto; background: #fff; padding: 18mm; border: 1px solid #d5dfd7; page-break-after: always; display: flex; flex-direction: column; }
-        .a4-paper:last-child { page-break-after: auto; }
-        .doc-hd { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #234932; padding-bottom: 12px; }
-        .doc-hd-left { display: flex; gap: 12px; }
-        .doc-logo { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 1px solid #8eb798; }
-        .doc-co { font-size: 18px; font-weight: 700; }
-        .doc-addr { font-size: 12px; color: #4c5d50; margin-top: 3px; max-width: 390px; }
-        .doc-hd-right { text-align: right; }
-        .doc-title { font-size: 21px; font-weight: 700; color: #234932; }
-        .doc-info { margin-top: 14px; border: 1px solid #dce6de; border-radius: 10px; padding: 10px 14px; background: #fafcfa; }
-        .doc-row { display: grid; grid-template-columns: 145px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2eae3; font-size: 13.5px; }
-        .doc-row:last-child { border-bottom: none; }
-        .doc-lbl { font-weight: 700; color: #234932; }
-        .doc-val { word-break: break-word; }
-        .badge { display: inline-block; background: #e6f0e8; color: #234932; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .doc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-        .doc-box { border: 1px solid #dce6de; border-radius: 10px; padding: 12px; }
-        .doc-box-title { font-size: 13.5px; font-weight: 700; color: #234932; margin-bottom: 8px; border-bottom: 1px solid #e6f0e8; padding-bottom: 5px; }
-        .doc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
-        .doc-tbl th, .doc-tbl td { border-bottom: 1px solid #e5ece6; padding: 6px 4px; text-align: left; vertical-align: top; word-break: break-word; }
-        .doc-tbl th { background: #f4f8f5; color: #234932; }
-        .doc-tbl .col-qty { width: 58px; text-align: center; }
-        .doc-tbl .col-unit { width: 62px; text-align: center; }
-        .doc-tbl .num { text-align: right; white-space: nowrap; width: 72px; }
-        .doc-sign-grid { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
-        .doc-sign-box { text-align: center; }
-        .doc-sign-line { border-bottom: 1px solid #234932; height: 42px; margin: 0 18px 8px; }
-        .doc-sign-role { font-size: 13.5px; font-weight: 700; }
-        .doc-sign-date { font-size: 12px; color: #5b6c5f; margin-top: 4px; }
-        @media print { .bar { display: none; } body { background: #fff; } .a4-paper { width: auto; min-height: auto; margin: 0; padding: 0; border: none; } }
-      </style></head><body>
-        <div class="bar"><span>ใบเคลมสินค้า · ${valid.length} รายการ</span><button onclick="window.print()">พิมพ์ / บันทึก PDF</button></div>
-        ${valid.map(buildSingleSheetHtml).join('')}
-      </body></html>`;
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const win = window.open(url, '_blank');
-      if (!win) openModal(`<iframe srcdoc="${escapeAttr(html)}" style="width:100%;height:72dvh;border:none"></iframe>`);
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-
     function exportBatchPdf(range) {
-      const now = new Date();
-      const today = now.toISOString().slice(0, 10);
-      const month = now.toISOString().slice(0, 7);
-      const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-      let list = [];
-      if (range === 'today') list = (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) === today);
-      else if (range === 'week') list = (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= weekAgo);
-      else if (range === 'month') list = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === month);
-      else list = (db.claims || []).filter(c => selectedClaimIds.has(c.claimId));
-      if (!list.length) return showToast('ไม่มีรายการใบเคลมในช่วงที่เลือก');
-      openPrintWindow(list);
+      if (range === 'filterMonth') {
+        if (!historyFilterMonth) return showToast('กรุณาเลือกเดือนในช่องตัวกรองด้านล่างก่อน');
+        openStandaloneA4({ month: historyFilterMonth });
+      } else if (range === 'selected') {
+        if (!selectedClaimIds.size) return showToast('กรุณาติ๊กเลือกใบเคลมอย่างน้อย 1 รายการ');
+        openStandaloneA4({ ids: Array.from(selectedClaimIds).join(',') });
+      } else {
+        openStandaloneA4({ range });
+      }
     }
 
     function loadClaimToDraft(claimId) {
@@ -1474,7 +1543,7 @@
 
     renderHeader();
     renderCurrentView();
-    openHashClaimIfPresent();
+    handleUrlA4ModeIfPresent();
     syncFromServer(false);
   </script>
 </body>
