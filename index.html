@@ -1267,35 +1267,88 @@
       if (!valid.length) return null;
       if (!window.html2canvas || !window.jspdf?.jsPDF) return null;
 
+      // สัดส่วน A4 จริง (96 DPI: 794 x 1123 px) + บังคับ 2 คอลัมน์เหมือน "แบบเดิม"
+      const A4_W = 794;
+      const A4_H = 1123;
+
       const stage = document.createElement('div');
-      stage.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;';
-      stage.innerHTML = valid.map(buildSingleSheetHtml).join('');
+      stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + A4_W + 'px;background:#ffffff;z-index:-1;';
+      stage.innerHTML = `
+        <style>
+          .pdf-stage-wrap .a4-paper {
+            width: ${A4_W}px !important;
+            height: ${A4_H}px !important;
+            min-height: ${A4_H}px !important;
+            max-width: ${A4_W}px !important;
+            margin: 0 !important;
+            padding: 36px 42px !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            background: #ffffff !important;
+          }
+          .pdf-stage-wrap .doc-grid-2 {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 12px !important;
+          }
+          .pdf-stage-wrap .doc-row {
+            grid-template-columns: 145px minmax(0, 1fr) !important;
+            font-size: 13.5px !important;
+          }
+          .pdf-stage-wrap .doc-sign-grid {
+            margin-top: auto !important;
+            padding-top: 20px !important;
+          }
+        </style>
+        <div class="pdf-stage-wrap">${valid.map(buildSingleSheetHtml).join('')}</div>
+      `;
       document.body.appendChild(stage);
 
       try {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
         const papers = Array.from(stage.querySelectorAll('.a4-paper'));
 
         for (let i = 0; i < papers.length; i++) {
-          const canvas = await window.html2canvas(papers[i], { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-          const imgData = canvas.toDataURL('image/jpeg', 0.92);
-          const pageW = pdf.internal.pageSize.getWidth();
-          const pageH = pdf.internal.pageSize.getHeight();
-          const imgH = (canvas.height * pageW) / canvas.width;
+          const paper = papers[i];
 
-          if (i > 0) pdf.addPage();
-          let heightLeft = imgH;
-          let position = 0;
-          pdf.addImage(imgData, 'JPEG', 0, position, pageW, imgH);
-          heightLeft -= pageH;
-          while (heightLeft > 2) {
-            position = heightLeft - imgH;
-            pdf.addPage();
-            pdf.addImage(imgData, 'JPEG', 0, position, pageW, imgH);
-            heightLeft -= pageH;
+          // ถ้าเนื้อหาภายในสูงเกินกรอบ A4 ให้ย่อเฉพาะชั้นในให้พอดี 1 หน้า (ไม่ตัดขอบ)
+          const inner = document.createElement('div');
+          inner.style.cssText = 'display:flex;flex-direction:column;flex:1;transform-origin:top center;';
+          while (paper.firstChild) inner.appendChild(paper.firstChild);
+          paper.appendChild(inner);
+
+          await new Promise(r => requestAnimationFrame(r));
+          const contentH = inner.scrollHeight;
+          const availH = paper.clientHeight - 72; // เผื่อ padding บน-ล่าง
+          if (contentH > availH && availH > 0) {
+            const ratio = Math.max(0.72, availH / contentH);
+            inner.style.transform = `scale(${ratio.toFixed(3)})`;
+            inner.style.width = `${(100 / ratio).toFixed(2)}%`;
+            inner.style.alignSelf = 'center';
           }
+
+          const canvas = await window.html2canvas(paper, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            width: A4_W,
+            height: A4_H,
+            windowWidth: A4_W,
+            windowHeight: A4_H
+          });
+
+          const imgData = canvas.toDataURL('image/jpeg', 0.94);
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
         }
+
         return pdf.output('blob');
       } finally {
         stage.remove();
