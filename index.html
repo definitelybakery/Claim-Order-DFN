@@ -10,27 +10,25 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Claim Order" />
-  <meta name="theme-color" content="#e9f1e4" />
+  <meta name="theme-color" content="#ffffff" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #e9f1e4;
-      --surface: #fcfdf9;
-      --surface-soft: #f3f7ec;
-      --ink: #1d2b1e;
-      --muted: #5d6f5e;
+      --bg-top: #ffffff;
+      --bg-mid: #f4f8f2;
+      --bg-bot: #dfece0;
+      --surface: #ffffff;
+      --surface-soft: #f5f9f4;
+      --ink: #1d2b20;
+      --muted: #5d6f61;
       --primary: #3b6e4c;
       --primary-dark: #254b33;
-      --primary-soft: #dcebd6;
-      --highlight: #f7e17d;
-      --highlight-ink: #382d00;
-      --highlight-soft: #fcf4c7;
+      --primary-soft: #e3efe5;
+      --highlight: #cfe4d3;
+      --highlight-border: #8eb798;
       --danger: #c62828;
       --danger-soft: #fde8e8;
-      --border: #c9d9c2;
+      --border: #d2e0d5;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,72 +39,76 @@
       overflow-x: hidden;
       overscroll-behavior: none;
       touch-action: pan-y;
-      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: Arial, 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-attachment: fixed;
       color: var(--ink);
       min-height: 100dvh;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
-    .app-wrap { max-width: 680px; margin: 0 auto; padding: 10px 14px 24px; }
+    .app-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 14px 28px;
+    }
 
-    /* หัวเว็บแบบเรียบเนียน ไม่ครอบกรอบขาวเบลอทับข้อความ */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 4px 12px;
-      border-bottom: 1.5px solid var(--border);
-      margin-bottom: 10px;
-      background: var(--bg);
+      padding: 8px 4px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      background: transparent;
     }
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .logo-box {
-      width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--primary);
+      width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--primary);
       background: var(--primary-soft); display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
       font-weight: 700; color: var(--primary-dark);
     }
     .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--ink); }
-    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .brand-title { font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
     .sync-status { font-size: 11px; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; margin-top: 2px; font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; display: inline-block; }
-    .dot.syncing { background: #d4a100; }
+    .dot.syncing { background: #6b9e78; }
     .dot.offline { background: var(--danger); }
 
     .icon-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--primary);
-      background: var(--highlight-soft); color: var(--primary-dark);
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--highlight-border);
+      background: var(--primary-soft); color: var(--primary-dark);
       display: grid; place-items: center; flex-shrink: 0; cursor: pointer;
     }
-    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn svg { width: 19px; height: 19px; }
     .icon-btn.spinning svg { animation: spin .75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .section-title {
-      font-size: 15px; font-weight: 700; margin: 14px 0 8px; padding: 4px 10px;
-      border-left: 4px solid var(--primary); background: var(--highlight-soft);
-      border-radius: 0 8px 8px 0;
+      font-size: 15px; font-weight: 700; margin: 18px 0 10px; padding: 6px 12px;
+      border-left: 4px solid var(--primary-dark); background: var(--primary-soft);
+      border-radius: 0 10px 10px 0;
       display: flex; align-items: center; justify-content: space-between;
     }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px; margin-bottom: 12px;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .stat-card {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px;
     }
-    .stat-card.hi { background: var(--highlight-soft); border-color: #dec03b; }
+    .stat-card.hi { background: var(--primary-soft); border-color: var(--highlight-border); }
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
 
     .btn {
       border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-family: inherit;
-      font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex;
+      font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-highlight { background: var(--highlight); color: var(--highlight-ink); border-color: #d6b62c; }
+    .btn-primary { background: var(--primary-dark); color: #ffffff; }
+    .btn-highlight { background: var(--highlight); color: var(--primary-dark); border-color: var(--highlight-border); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--border); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
@@ -116,17 +118,42 @@
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600;
+      border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700;
       white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: var(--primary-dark); color: var(--highlight); border-color: var(--primary-dark); }
+    .chip.active { background: var(--primary-dark); color: #ffffff; border-color: var(--primary-dark); }
 
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 5px; }
-    input, select, textarea {
+    label { display: block; font-size: 13px; font-weight: 700; margin: 11px 0 5px; }
+    input, textarea {
       width: 100%; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 12px; font-family: inherit; font-size: 15px; background: #fff; color: var(--ink);
     }
     textarea { min-height: 76px; resize: vertical; }
+
+    /* ดรอปดาวน์แบบกำหนดเองเข้ากับธีม */
+    .dd-wrap { position: relative; }
+    .dd-trigger {
+      width: 100%; border: 1px solid var(--highlight-border); border-radius: 12px;
+      padding: 10px 12px; font-family: inherit; font-size: 15px; font-weight: 600;
+      background: var(--surface-soft); color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left;
+    }
+    .dd-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45;
+      background: #ffffff; border: 1px solid var(--highlight-border); border-radius: 14px;
+      padding: 6px; box-shadow: 0 12px 28px rgba(29, 43, 32, 0.14);
+      display: none; max-height: 240px; overflow-y: auto;
+    }
+    .dd-wrap.open .dd-menu { display: block; }
+    .dd-item {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      padding: 9px 12px; border-radius: 10px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dd-item:hover { background: var(--primary-soft); }
+    .dd-item.active { background: var(--primary-dark); color: #ffffff; }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .check-pill {
@@ -134,7 +161,7 @@
       border-radius: 999px; padding: 6px 12px; font-size: 13px; background: var(--surface-soft); cursor: pointer;
     }
     .check-pill:has(input:checked) {
-      background: var(--highlight-soft); border-color: #cca91b; color: var(--highlight-ink); font-weight: 700;
+      background: var(--primary-soft); border-color: var(--primary-dark); color: var(--primary-dark); font-weight: 700;
     }
     .check-pill input { width: auto; margin: 0; accent-color: var(--primary-dark); }
 
@@ -143,14 +170,14 @@
       padding: 10px 0; border-bottom: 1px dashed var(--border);
     }
     .menu-row:last-child { border-bottom: none; }
-    .menu-row.selected-item { background: var(--highlight-soft); margin: 0 -6px; padding: 10px 6px; border-radius: 10px; }
+    .menu-row.selected-item { background: var(--primary-soft); margin: 0 -6px; padding: 10px 6px; border-radius: 10px; }
     .qty-box input { width: 72px; text-align: center; padding: 6px; }
 
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 700; background: var(--primary-soft); color: var(--primary-dark);
     }
-    .badge.warn { background: var(--highlight); color: var(--highlight-ink); }
+    .badge.warn { background: var(--highlight); color: var(--primary-dark); }
     .badge.done { background: #cfe8d5; color: #174929; }
 
     .list-item {
@@ -160,43 +187,48 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* แถบล่างแบบไอคอนสีเดียว */
+    /* แถบนำทางด้านล่างแบบแคบกระชับ ไม่เต็มพื้น */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: var(--surface);
-      border-top: 1.5px solid var(--border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
+      display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
     }
     .nav-inner {
-      max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      pointer-events: auto;
+      width: 100%; max-width: 520px;
+      background: #ffffff;
+      border: 1px solid var(--highlight-border);
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(29, 43, 32, 0.12);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+      padding: 4px;
     }
     .nav-btn {
       border: none; background: transparent; color: var(--primary-dark); font-family: inherit;
-      font-size: 11px; font-weight: 600; padding: 6px 2px; border-radius: 12px;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 999px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .nav-btn.active { background: var(--primary-dark); color: var(--highlight); }
+    .nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-btn.active { background: var(--primary-dark); color: #ffffff; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 34, 22, 0.45); z-index: 60;
+      position: fixed; inset: 0; background: rgba(20, 34, 22, 0.42); z-index: 60;
       display: none; align-items: flex-end; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 660px; max-height: 88dvh; overflow-y: auto;
-      background: var(--surface); border-radius: 20px; padding: 16px; border: 1.5px solid var(--border);
+      background: var(--surface); border-radius: 20px; padding: 16px; border: 1px solid var(--border);
     }
     .toast {
-      position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+      position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-      background: var(--primary-dark); color: var(--highlight); padding: 10px 16px; border-radius: 999px;
+      background: var(--primary-dark); color: #ffffff; padding: 10px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 700; z-index: 80; transition: all .2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .pdf-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--highlight-soft); border: 1.5px solid #e0c33e; border-radius: 14px;
+      background: var(--primary-soft); border: 1px solid var(--highlight-border); border-radius: 14px;
       padding: 8px; margin-bottom: 10px;
     }
     .pdf-bar .btn { padding: 8px 4px; font-size: 11px; }
@@ -336,8 +368,68 @@
     let draftQtyMap = new Map();
     let isRefreshing = false;
 
-    // ป้องกันการซูมด้วย 2 นิ้วบน iOS Safari
+    const ddValues = {};
+    const ddCallbacks = {};
+
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.dd-wrap')) {
+        document.querySelectorAll('.dd-wrap.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    function renderDropdown(id, options, selectedValue, onSelectExpr) {
+      const val = selectedValue || (options[0] ?? '');
+      ddValues[id] = val;
+      if (onSelectExpr) ddCallbacks[id] = onSelectExpr;
+      return `
+        <div class="dd-wrap" id="dd_${id}">
+          <button type="button" class="dd-trigger" onclick="toggleDropdown('${id}', event)">
+            <span id="dd_label_${id}">${escapeHtml(val || 'เลือก...')}</span>
+            <span>▾</span>
+          </button>
+          <div class="dd-menu">
+            ${options.map(opt => `
+              <button type="button" class="dd-item ${opt === val ? 'active' : ''}" onclick="selectDropdown('${id}', '${escapeAttr(opt)}', event)">
+                <span>${escapeHtml(opt)}</span>
+                <span>${opt === val ? '✓' : ''}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById('dd_' + id);
+      const willOpen = !wrap.classList.contains('open');
+      document.querySelectorAll('.dd-wrap.open').forEach(el => el.classList.remove('open'));
+      if (willOpen) wrap.classList.add('open');
+    }
+
+    function selectDropdown(id, value, e) {
+      if (e) e.stopPropagation();
+      ddValues[id] = value;
+      const lbl = document.getElementById('dd_label_' + id);
+      if (lbl) lbl.textContent = value;
+      const wrap = document.getElementById('dd_' + id);
+      if (wrap) {
+        wrap.classList.remove('open');
+        wrap.querySelectorAll('.dd-item').forEach(btn => {
+          const isMatch = btn.firstElementChild?.textContent === value;
+          btn.classList.toggle('active', isMatch);
+          if (btn.children[1]) btn.children[1].textContent = isMatch ? '✓' : '';
+        });
+      }
+      if (ddCallbacks[id]) {
+        new Function('value', ddCallbacks[id])(value);
+      }
+    }
+
+    function sanitizePhoneInput(el) {
+      el.value = el.value.replace(/[^0-9]/g, '');
+    }
 
     function loadCache() {
       try {
@@ -392,7 +484,7 @@
           return json;
         }
         throw new Error(json.error || 'Sync failed');
-      } catch (err) {
+      } catch {
         setSyncState('offline', 'แคชในเครื่อง');
         return null;
       }
@@ -532,7 +624,7 @@
           <div class="grid-3" style="margin-bottom:10px">
             <div><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:17px">฿${inst1.toLocaleString()}</div></div>
             <div><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:17px">฿${inst2.toLocaleString()}</div></div>
-            <div style="background:var(--highlight-soft);padding:6px 8px;border-radius:10px"><div class="muted">รวมทั้งเดือน</div><div style="font-weight:700;font-size:17px;color:var(--primary-dark)">฿${monthTotal.toLocaleString()}</div></div>
+            <div style="background:var(--primary-soft);padding:6px 8px;border-radius:10px"><div class="muted">รวมทั้งเดือน</div><div style="font-weight:700;font-size:17px;color:var(--primary-dark)">฿${monthTotal.toLocaleString()}</div></div>
           </div>
           ${staffMap.size ? Array.from(staffMap.entries()).map(([name, amt]) => `
             <div class="menu-row"><span>${escapeHtml(name)}</span><strong>฿${amt.toLocaleString()}</strong></div>
@@ -584,14 +676,15 @@
         .filter(m => (draftQtyMap.get(m.id) || 0) > 0)
         .map(m => `${m.name} × ${draftQtyMap.get(m.id)}`);
 
+      const channels = db.settings.channels || ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'];
+      const statuses = db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส'];
+
       return `
         <div class="section-title"><span>${existing ? 'แก้ไขใบเคลม ' + escapeHtml(existing.claimId) : 'ออกใบเคลมใหม่'}</span></div>
         <form id="claimForm" onsubmit="submitClaim(event)">
           <div class="card">
             <label>ช่องทางสั่งซื้อ</label>
-            <select id="fChannel" required>
-              ${(db.settings.channels || []).map(ch => `<option ${existing?.channel===ch?'selected':''}>${escapeHtml(ch)}</option>`).join('')}
-            </select>
+            ${renderDropdown('channel', channels, existing?.channel || channels[0])}
 
             <label>ประเภทการเคลม (เลือกได้หลายข้อ)</label>
             <div class="check-grid">
@@ -608,7 +701,7 @@
               <div><label>ชื่อผู้รับ</label><input id="fRecipient" value="${escapeAttr(existing?.recipientName||'')}"></div>
             </div>
             <div class="grid-2">
-              <div><label>เบอร์โทร</label><input id="fPhone" value="${escapeAttr(existing?.phone||'')}"></div>
+              <div><label>เบอร์โทร (ตัวเลขเท่านั้น)</label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]*" oninput="sanitizePhoneInput(this)" value="${escapeAttr(existing?.phone||'')}" placeholder="08xxxxxxxx"></div>
               <div><label>เลขคำสั่งซื้อ</label><input id="fOrderCode" value="${escapeAttr(existing?.orderCode||'')}"></div>
             </div>
             <label>ที่อยู่จัดส่งใหม่ (กรณีส่งใหม่)</label>
@@ -642,7 +735,7 @@
                   return `
                     <div class="menu-row ${q > 0 ? 'selected-item' : ''}">
                       <div>
-                        <div style="font-weight:600;font-size:13px">${escapeHtml(m.name)}</div>
+                        <div style="font-weight:700;font-size:13px">${escapeHtml(m.name)}</div>
                         <div class="muted">หน่วย: ${escapeHtml(m.unit)} · หัก ฿${Number(m.deduction)||0}</div>
                       </div>
                       <div class="qty-box">
@@ -667,10 +760,7 @@
             <div class="grid-2">
               <div><label>ค่าจัดส่ง (แก้ไข/ย้อนหลังได้)</label><input type="number" id="fShipping" min="0" value="${Number(existing?.shippingFee)||0}"></div>
               <div><label>งวดหักพนักงาน</label>
-                <select id="fInstallment">
-                  <option ${existing?.installment==='งวดที่ 1'?'selected':''}>งวดที่ 1</option>
-                  <option ${existing?.installment==='งวดที่ 2'?'selected':''}>งวดที่ 2</option>
-                </select>
+                ${renderDropdown('installment', ['งวดที่ 1', 'งวดที่ 2'], existing?.installment || 'งวดที่ 1')}
               </div>
             </div>
             <label class="check-pill" style="margin-top:8px"><input type="checkbox" id="fRetro" ${existing?.shippingRetro?'checked':''}><span>ค่าส่งย้อนหลัง</span></label>
@@ -693,12 +783,7 @@
             <strong>การคืนเงิน & หลักฐาน</strong>
             <div class="grid-3">
               <div><label>วิธีคืนเงิน</label>
-                <select id="fRefundMethod">
-                  <option value="">ไม่คืนเงิน</option>
-                  <option ${existing?.refundMethod==='พร้อมเพย์'?'selected':''}>พร้อมเพย์</option>
-                  <option ${existing?.refundMethod==='บัญชีธนาคาร'?'selected':''}>บัญชีธนาคาร</option>
-                  <option ${existing?.refundMethod==='QR'?'selected':''}>QR</option>
-                </select>
+                ${renderDropdown('refundMethod', ['ไม่คืนเงิน', 'พร้อมเพย์', 'บัญชีธนาคาร', 'QR'], existing?.refundMethod || 'ไม่คืนเงิน')}
               </div>
               <div><label>เลขบัญชี/รายละเอียด</label><input id="fRefundDetail" value="${escapeAttr(existing?.refundDetail||'')}"></div>
               <div><label>ยอดคืน (บาท)</label><input type="number" id="fRefundAmt" min="0" value="${Number(existing?.refundAmount)||0}"></div>
@@ -709,11 +794,7 @@
             <div id="proofPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${renderProofThumbs()}</div>
 
             <label>สถานะเคส</label>
-            <select id="fStatus">
-              ${(db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส']).map(st => `
-                <option ${(existing?.status||'รออนุมัติ')===st?'selected':''}>${escapeHtml(st)}</option>
-              `).join('')}
-            </select>
+            ${renderDropdown('status', statuses, existing?.status || 'รออนุมัติ')}
           </div>
 
           <div class="grid-2">
@@ -782,6 +863,7 @@
         staffDeductions.push({ code: chk.dataset.code, nickname: chk.dataset.nick, amount: amt });
       });
 
+      const refundMethodVal = ddValues.refundMethod || 'ไม่คืนเงิน';
       const now = new Date();
       const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
       const seq = String((db.claims || []).filter(c => (c.claimId || '').includes(ymd)).length + 1).padStart(3, '0');
@@ -789,11 +871,11 @@
         claimId: editingClaimId || `CLM-${ymd}${seq}`,
         createdAt: editingClaimId ? ((db.claims.find(c => c.claimId === editingClaimId)?.createdAt) || now.toISOString()) : now.toISOString(),
         monthKey: now.toISOString().slice(0, 7),
-        channel: document.getElementById('fChannel').value,
+        channel: ddValues.channel || 'Tiktok',
         claimTypes: Array.from(document.querySelectorAll('input[name="claimType"]:checked')).map(x => x.value),
         accountName: document.getElementById('fAccount').value.trim(),
         recipientName: document.getElementById('fRecipient').value.trim(),
-        phone: document.getElementById('fPhone').value.trim(),
+        phone: document.getElementById('fPhone').value.replace(/[^0-9]/g, '').trim(),
         newAddress: document.getElementById('fAddress').value.trim(),
         orderCode: document.getElementById('fOrderCode').value.trim(),
         issueDetail: document.getElementById('fIssue').value.trim(),
@@ -803,12 +885,12 @@
         shippingFee: Number(document.getElementById('fShipping').value) || 0,
         shippingRetro: document.getElementById('fRetro').checked,
         staffDeductions,
-        installment: document.getElementById('fInstallment').value,
-        refundMethod: document.getElementById('fRefundMethod').value,
+        installment: ddValues.installment || 'งวดที่ 1',
+        refundMethod: refundMethodVal === 'ไม่คืนเงิน' ? '' : refundMethodVal,
         refundDetail: document.getElementById('fRefundDetail').value.trim(),
         refundAmount: Number(document.getElementById('fRefundAmt').value) || 0,
         proofs: draftProofs,
-        status: document.getElementById('fStatus').value
+        status: ddValues.status || 'รออนุมัติ'
       };
 
       const idx = (db.claims || []).findIndex(c => c.claimId === claim.claimId);
@@ -853,6 +935,7 @@
     function renderHistory() {
       const tabs = ['ทั้งหมด', 'รออนุมัติ', 'กำลังจัดส่งใหม่', 'โอนคืนแล้ว', 'ปิดเคส'];
       const months = Array.from(new Set((db.claims || []).map(c => c.monthKey || (c.createdAt || '').slice(0, 7)).filter(Boolean))).sort().reverse();
+      const monthOptions = ['ทุกเดือน', ...months];
       const rows = (db.claims || []).filter(c => {
         if (historyFilterStatus !== 'ทั้งหมด') {
           if (historyFilterStatus === 'กำลังจัดส่งใหม่') {
@@ -882,10 +965,9 @@
 
         <div class="card">
           <input placeholder="ค้นหา รหัสเคลม / Account / ชื่อผู้รับ / เลขออเดอร์..." value="${escapeAttr(historySearch)}" oninput="historySearch=this.value;renderCurrentView()">
-          <select style="margin-top:8px" onchange="historyFilterMonth=this.value;renderCurrentView()">
-            <option value="">ทุกเดือน</option>
-            ${months.map(m => `<option value="${m}" ${historyFilterMonth===m?'selected':''}>${m}</option>`).join('')}
-          </select>
+          <div style="margin-top:8px">
+            ${renderDropdown('historyMonth', monthOptions, historyFilterMonth || 'ทุกเดือน', "historyFilterMonth = (value === 'ทุกเดือน' ? '' : value); renderCurrentView();")}
+          </div>
         </div>
 
         ${rows.length ? rows.map(c => `
@@ -1000,7 +1082,7 @@
             <label>ชื่อหัวเว็บ</label><input id="sTitle" value="${escapeAttr(c.siteTitle||'')}">
             <label>ชื่อแบรนด์ย่อย</label><input id="sSub" value="${escapeAttr(c.brandSubtitle||'')}">
             <label>ชื่อบริษัท (บนเอกสาร)</label><input id="sComp" value="${escapeAttr(c.companyName||'')}">
-            <label>เลขประจำตัวผู้เสียภาษี</label><input id="sTax" value="${escapeAttr(c.taxId||'')}">
+            <label>เลขประจำตัวผู้เสียภาษี (ตัวเลขเท่านั้น)</label><input id="sTax" type="tel" inputmode="numeric" oninput="sanitizePhoneInput(this)" value="${escapeAttr(c.taxId||'')}">
             <label>ที่อยู่บริษัท (ใช้ในใบเคลมสินค้า)</label><textarea id="sAddr">${escapeHtml(c.address||'')}</textarea>
             <label>รูปโลโก้บริษัท</label><input type="file" accept="image/*" onchange="handleLogoUpload(this.files[0])">
             <div style="margin-top:14px"><button type="button" class="btn btn-highlight" style="width:100%" onclick="saveCompanySettings()">บันทึกข้อมูลบริษัท & โลโก้</button></div>
@@ -1034,9 +1116,9 @@
             <label>รหัส</label><input id="stCode" placeholder="เช่น E26120109">
             <label>ชื่อ-นามสกุล</label><input id="stName">
             <label>ชื่อเล่น</label><input id="stNick">
-            <label>แผนก</label><input id="stDept" value="ฝ่ายผลิต">
-            <label>ประเภท</label><input id="stType" value="ประจำ">
-            <label>สถานะ</label><input id="stStatus" value="ใช้งาน">
+            <label>แผนก</label>${renderDropdown('stDept', ['ผู้จัดการ', 'ฝ่ายผลิต', 'ฝ่ายแพ็คสินค้า', 'เจ้าของร้าน'], 'ฝ่ายผลิต')}
+            <label>ประเภท</label>${renderDropdown('stType', ['ประจำ', 'พาร์ทไทม์'], 'ประจำ')}
+            <label>สถานะ</label>${renderDropdown('stStatus', ['ใช้งาน', 'พักงาน'], 'ใช้งาน')}
             <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="saveStaffFromForm()">บันทึกข้อมูลพนักงาน</button>
           </div>
         `;
@@ -1066,7 +1148,7 @@
       db.company.siteTitle = document.getElementById('sTitle').value.trim();
       db.company.brandSubtitle = document.getElementById('sSub').value.trim();
       db.company.companyName = document.getElementById('sComp').value.trim();
-      db.company.taxId = document.getElementById('sTax').value.trim();
+      db.company.taxId = document.getElementById('sTax').value.replace(/[^0-9]/g, '').trim();
       db.company.address = document.getElementById('sAddr').value.trim();
       saveCache();
       renderHeader();
@@ -1082,9 +1164,9 @@
         code,
         fullName,
         nickname: document.getElementById('stNick').value.trim(),
-        department: document.getElementById('stDept').value.trim(),
-        type: document.getElementById('stType').value.trim() || 'ประจำ',
-        status: document.getElementById('stStatus').value.trim() || 'ใช้งาน',
+        department: ddValues.stDept || 'ฝ่ายผลิต',
+        type: ddValues.stType || 'ประจำ',
+        status: ddValues.stStatus || 'ใช้งาน',
         note: ''
       };
       const idx = (db.staff || []).findIndex(s => s.code === code);
@@ -1137,9 +1219,9 @@
 
       return `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>PDF</title><style>
         @page { size: ${pageSize}; margin: 10mm; }
-        body { font-family: 'Noto Sans Thai', sans-serif; margin: 0; color: #111; background: #f3f4f6; }
+        body { font-family: Arial, 'Noto Sans Thai', sans-serif; margin: 0; color: #111; background: #f3f4f6; }
         .toolbar { position: sticky; top: 0; background: #254b33; color: #fff; padding: 10px 14px; display: flex; gap: 8px; justify-content: space-between; align-items: center; }
-        .toolbar button { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; background: #f7e17d; color: #1d2b1e; }
+        .toolbar button { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; background: #cfe4d3; color: #1d2b20; }
         .sheet { background: #fff; padding: 16px; margin: 12px auto; max-width: ${isLandscapeCustomer?'1050px':'740px'}; border: 1px solid #d1d5db; page-break-after: always; }
         .hd { display: flex; justify-content: space-between; border-bottom: 2px solid #254b33; padding-bottom: 8px; }
         .co { font-size: 18px; font-weight: 700; }
