@@ -1262,12 +1262,11 @@
       await shareClaimsPdf(list, filename);
     }
 
-    async function buildPdfBlobFromClaims(claims) {
+   async function buildPdfBlobFromClaims(claims) {
       const valid = (claims || []).filter(Boolean);
       if (!valid.length) return null;
       if (!window.html2canvas || !window.jspdf?.jsPDF) return null;
 
-      // สัดส่วน A4 จริง (96 DPI: 794 x 1123 px) + บังคับ 2 คอลัมน์เหมือน "แบบเดิม"
       const A4_W = 794;
       const A4_H = 1123;
 
@@ -1281,7 +1280,7 @@
             min-height: ${A4_H}px !important;
             max-width: ${A4_W}px !important;
             margin: 0 !important;
-            padding: 36px 42px !important;
+            padding: 18px 22px !important;
             border: none !important;
             border-radius: 0 !important;
             box-sizing: border-box !important;
@@ -1290,19 +1289,27 @@
             overflow: hidden !important;
             background: #ffffff !important;
           }
+          .pdf-stage-wrap .doc-hd { padding-bottom: 8px !important; }
+          .pdf-stage-wrap .doc-info { margin-top: 8px !important; padding: 7px 10px !important; }
+          .pdf-stage-wrap .doc-row {
+            grid-template-columns: 132px minmax(0, 1fr) !important;
+            padding: 3.5px 0 !important;
+            font-size: 12.5px !important;
+          }
           .pdf-stage-wrap .doc-grid-2 {
             display: grid !important;
             grid-template-columns: 1fr 1fr !important;
-            gap: 12px !important;
+            gap: 8px !important;
+            margin-top: 8px !important;
           }
-          .pdf-stage-wrap .doc-row {
-            grid-template-columns: 145px minmax(0, 1fr) !important;
-            font-size: 13.5px !important;
-          }
+          .pdf-stage-wrap .doc-box { padding: 8px 10px !important; }
+          .pdf-stage-wrap .doc-tbl th,
+          .pdf-stage-wrap .doc-tbl td { padding: 4px 4px !important; font-size: 11.5px !important; }
           .pdf-stage-wrap .doc-sign-grid {
             margin-top: auto !important;
-            padding-top: 20px !important;
+            padding-top: 12px !important;
           }
+          .pdf-stage-wrap .doc-sign-line { height: 28px !important; }
         </style>
         <div class="pdf-stage-wrap">${valid.map(buildSingleSheetHtml).join('')}</div>
       `;
@@ -1317,18 +1324,16 @@
 
         for (let i = 0; i < papers.length; i++) {
           const paper = papers[i];
-
-          // ถ้าเนื้อหาภายในสูงเกินกรอบ A4 ให้ย่อเฉพาะชั้นในให้พอดี 1 หน้า (ไม่ตัดขอบ)
           const inner = document.createElement('div');
           inner.style.cssText = 'display:flex;flex-direction:column;flex:1;transform-origin:top center;';
           while (paper.firstChild) inner.appendChild(paper.firstChild);
           paper.appendChild(inner);
 
           await new Promise(r => requestAnimationFrame(r));
+          const availH = paper.clientHeight - 36;
           const contentH = inner.scrollHeight;
-          const availH = paper.clientHeight - 72; // เผื่อ padding บน-ล่าง
           if (contentH > availH && availH > 0) {
-            const ratio = Math.max(0.72, availH / contentH);
+            const ratio = Math.max(0.65, availH / contentH);
             inner.style.transform = `scale(${ratio.toFixed(3)})`;
             inner.style.width = `${(100 / ratio).toFixed(2)}%`;
             inner.style.alignSelf = 'center';
