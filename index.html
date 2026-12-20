@@ -298,9 +298,10 @@
     .doc-tbl .col-qty { width: 52px; text-align: center; white-space: nowrap; }
     .doc-tbl .col-unit { width: 54px; text-align: center; white-space: nowrap; }
     .doc-tbl .num { text-align: right; white-space: nowrap; width: 64px; }
-    .doc-sign-grid { margin-top: auto; padding-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    /* ขยับช่องเซ็นขึ้นมาประมาณ 3-4 บรรทัด */
+    .doc-sign-grid { margin-top: 28px; padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .doc-sign-box { text-align: center; }
-    .doc-sign-line { border-bottom: 1px solid #1d3f2c; height: 34px; margin: 0 10px 6px; }
+    .doc-sign-line { border-bottom: 1px solid #1d3f2c; height: 26px; margin: 0 10px 6px; }
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
 
@@ -483,6 +484,7 @@
     let isSaving = false;
     let standaloneClaims = [];
     let standaloneFilename = 'ใบเคลมสินค้า.pdf';
+    let pendingPdfAction = null;
 
     let draftState = loadDraft();
     const ddValues = {};
@@ -1204,7 +1206,7 @@
       standaloneClaims = valid;
       standaloneFilename = filename || 'ใบเคลมสินค้า.pdf';
       document.getElementById('standaloneTitle').textContent = `${title} · ${valid.length} รายการ`;
-      document.getElementById('standaloneSheets').innerHTML = valid.map(buildSingleSheetHtml).join('');
+      document.getElementById('standaloneSheets').innerHTML = valid.map(buildSingleSheetHtml).join('') + buildProofPagesHtml(valid);
       document.body.classList.add('doc-standalone');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -1258,16 +1260,106 @@
       const labels = { day: 'วันนี้', '7days': '7วันย้อนหลัง', week: 'สัปดาห์นี้', month: `เดือน-${monthLabel}`, year: 'ปีนี้', selected: 'ที่เลือก' };
       const filename = `Claim-${labels[range] || range}.pdf`;
       if (mode === 'view') { openStandaloneDoc(list, labels[range] || range, filename); return; }
-      await shareClaimsPdf(list, filename);
+      openPdfModeModal(list, filename, 'staff');
     }
 
-    async function buildPdfBlobFromClaims(claims) {
+    function openPdfModeModal(claims, filename, mode = 'staff') {
+      const valid = (claims || []).filter(Boolean);
+      if (!valid.length) return showToast('ไม่มีใบเคลม');
+      const proofCount = valid.reduce((sum, c) => sum + (Array.isArray(c.proofs) ? c.proofs.length : 0), 0);
+      pendingPdfAction = { claims: valid, filename: filename || 'ใบเคลมสินค้า.pdf', mode };
+      openModal(`
+        <div class="row-between" style="margin-bottom:8px">
+          <strong>เลือกรูปแบบไฟล์ PDF</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="muted" style="margin-bottom:12px">
+          ${mode === 'customer' ? 'ใบยืนยันสำหรับลูกค้า (ซ่อนข้อมูลพนักงาน/ยอดหัก/คืนเงิน)' : 'ใบเคลมสำหรับบริษัท/พนักงาน'} · ${valid.length} รายการ · รูปอ้างอิง ${proofCount} รูป
+        </div>
+        <div style="display:grid;gap:8px">
+          <button type="button" class="btn btn-primary" onclick="confirmPdfMode(false)">เอกสารอย่างเดียว (A4)</button>
+          <button type="button" class="btn btn-highlight" onclick="confirmPdfMode(true)">
+            เอกสาร + รูปภาพอ้างอิง${proofCount ? ` (หน้า 2 · ${proofCount} รูป)` : ' (ไม่มีรูปแนบ)'}
+          </button>
+        </div>
+      `);
+    }
+
+    async function confirmPdfMode(includeProofs) {
+      const act = pendingPdfAction;
+      closeModal();
+      if (!act) return;
+      await executeSharePdf(act.claims, act.filename, {
+        customer: act.mode === 'customer',
+        includeProofs
+      });
+    }
+
+    function buildProofPagesHtml(claims) {
+      const c = db.company || DEFAULT_DB.company;
+      const pages = [];
+
+      (claims || []).forEach(cl => {
+        const proofs = Array.isArray(cl.proofs) ? cl.proofs.filter(Boolean) : [];
+        if (!proofs.length) return;
+
+        let layoutStyle = 'display:grid;grid-template-columns:minmax(0,380px);justify-content:center;gap:14px;';
+        if (proofs.length === 2) {
+          layoutStyle = 'display:grid;grid-template-columns:repeat(2,minmax(0,250px));justify-content:center;gap:14px;';
+        } else if (proofs.length === 3) {
+          layoutStyle = 'display:grid;grid-template-columns:repeat(2,minmax(0,240px));justify-content:center;gap:12px;';
+        } else if (proofs.length >= 4) {
+          layoutStyle = 'display:grid;grid-template-columns:repeat(2,minmax(0,235px));justify-content:center;gap:12px;';
+        }
+
+        const imgsHtml = proofs.map((src, idx) => {
+          const span3 = (proofs.length === 3 && idx === 2) ? 'grid-column:1 / -1;justify-self:center;width:240px;' : '';
+          const maxH = proofs.length === 1 ? '560px' : proofs.length === 2 ? '430px' : '285px';
+          return `
+            <div style="border:1px solid #dce6de;border-radius:10px;padding:8px;background:#fafcfa;text-align:center;${span3}">
+              <img src="${src}" alt="proof ${idx + 1}" style="width:100%;max-height:${maxH};object-fit:contain;border-radius:6px;display:block;margin:0 auto;">
+              <div style="font-size:11px;color:#526356;margin-top:5px">รูปอ้างอิงที่ ${idx + 1}</div>
+            </div>
+          `;
+        }).join('');
+
+        pages.push(`
+          <section class="a4-paper proof-page">
+            <div class="doc-hd">
+              <div class="doc-hd-left">
+                ${c.logoBase64 ? `<img src="${c.logoBase64}" class="doc-logo" alt="logo">` : ''}
+                <div style="min-width:0">
+                  <div class="doc-co">${escapeHtml(c.companyName || "Definitely's Bakery")}</div>
+                  <div class="doc-addr">รูปภาพอ้างอิงประกอบใบเคลม · ${proofs.length} รูป</div>
+                </div>
+              </div>
+              <div class="doc-hd-right">
+                <div class="doc-title" style="font-size:16px">ไฟล์รูปภาพอ้างอิง</div>
+                <div style="font-size:12px;margin-top:3px">เลขที่: <strong>${escapeHtml(cl.claimId)}</strong></div>
+              </div>
+            </div>
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:14px 0;">
+              <div style="width:100%;${layoutStyle}">${imgsHtml}</div>
+            </div>
+          </section>
+        `);
+      });
+
+      return pages.join('');
+    }
+
+    async function buildPdfBlobFromClaims(claims, opts = {}) {
       const valid = (claims || []).filter(Boolean);
       if (!valid.length) return null;
       if (!window.html2canvas || !window.jspdf?.jsPDF) return null;
 
+      const isCustomer = !!opts.customer;
+      const includeProofs = !!opts.includeProofs;
       const A4_W = 794;
       const A4_H = 1123;
+
+      const docSheets = valid.map(cl => isCustomer ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('');
+      const proofSheets = includeProofs ? buildProofPagesHtml(valid) : '';
 
       const stage = document.createElement('div');
       stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + A4_W + 'px;background:#ffffff;z-index:-1;';
@@ -1305,12 +1397,12 @@
           .pdf-stage-wrap .doc-tbl th,
           .pdf-stage-wrap .doc-tbl td { padding: 4px 4px !important; font-size: 11.5px !important; }
           .pdf-stage-wrap .doc-sign-grid {
-            margin-top: auto !important;
-            padding-top: 12px !important;
+            margin-top: 28px !important;
+            padding-top: 8px !important;
           }
-          .pdf-stage-wrap .doc-sign-line { height: 28px !important; }
+          .pdf-stage-wrap .doc-sign-line { height: 24px !important; }
         </style>
-        <div class="pdf-stage-wrap">${valid.map(cl => window._useCustomerSheet ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('')}</div>
+        <div class="pdf-stage-wrap">${docSheets}${proofSheets}</div>
       `;
       document.body.appendChild(stage);
 
@@ -1323,19 +1415,23 @@
 
         for (let i = 0; i < papers.length; i++) {
           const paper = papers[i];
-          const inner = document.createElement('div');
-          inner.style.cssText = 'display:flex;flex-direction:column;flex:1;transform-origin:top center;';
-          while (paper.firstChild) inner.appendChild(paper.firstChild);
-          paper.appendChild(inner);
+          const isProof = paper.classList.contains('proof-page');
 
-          await new Promise(r => requestAnimationFrame(r));
-          const availH = paper.clientHeight - 36;
-          const contentH = inner.scrollHeight;
-          if (contentH > availH && availH > 0) {
-            const ratio = Math.max(0.65, availH / contentH);
-            inner.style.transform = `scale(${ratio.toFixed(3)})`;
-            inner.style.width = `${(100 / ratio).toFixed(2)}%`;
-            inner.style.alignSelf = 'center';
+          if (!isProof) {
+            const inner = document.createElement('div');
+            inner.style.cssText = 'display:flex;flex-direction:column;transform-origin:top center;';
+            while (paper.firstChild) inner.appendChild(paper.firstChild);
+            paper.appendChild(inner);
+
+            await new Promise(r => requestAnimationFrame(r));
+            const availH = paper.clientHeight - 36;
+            const contentH = inner.scrollHeight;
+            if (contentH > availH && availH > 0) {
+              const ratio = Math.max(0.65, availH / contentH);
+              inner.style.transform = `scale(${ratio.toFixed(3)})`;
+              inner.style.width = `${(100 / ratio).toFixed(2)}%`;
+              inner.style.alignSelf = 'center';
+            }
           }
 
           const canvas = await window.html2canvas(paper, {
@@ -1359,20 +1455,20 @@
       }
     }
 
-    async function shareClaimsPdf(claims, filename = 'ใบเคลมสินค้า.pdf') {
+    async function executeSharePdf(claims, filename, opts = {}) {
       const valid = (claims || []).filter(Boolean);
       if (!valid.length) return showToast('ไม่มีใบเคลม');
-      setSaving(true, 'กำลังสร้างไฟล์ PDF...', 'รวมหน้า A4 พร้อมแชร์');
+      setSaving(true, 'กำลังสร้างไฟล์ PDF...', opts.includeProofs ? 'รวมหน้า A4 + รูปภาพอ้างอิง' : 'เอกสารอย่างเดียว (A4)');
       try {
-        const blob = await buildPdfBlobFromClaims(valid);
+        const blob = await buildPdfBlobFromClaims(valid, opts);
         if (!blob) {
-          openStandaloneDoc(valid, 'ใบเคลมสินค้า', filename);
+          openStandaloneDoc(valid, opts.customer ? 'ใบเคลมลูกค้า' : 'ใบเคลมสินค้า', filename);
           showToast('เปิดหน้า A4 เพื่อกดพิมพ์/บันทึก PDF');
           return;
         }
         const file = new File([blob], filename, { type: 'application/pdf' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: filename, text: `ใบเคลมสินค้า (${valid.length} รายการ)`, files: [file] });
+          await navigator.share({ title: filename, text: `${opts.customer ? 'ใบยืนยันรายการเคลม' : 'ใบเคลมสินค้า'} (${valid.length} รายการ)`, files: [file] });
           showToast('แชร์ไฟล์ PDF เรียบร้อย');
           return;
         }
@@ -1393,8 +1489,12 @@
       }
     }
 
+    async function shareClaimsPdf(claims, filename = 'ใบเคลมสินค้า.pdf') {
+      openPdfModeModal(claims, filename, 'staff');
+    }
+
     function shareStandalonePdf() {
-      shareClaimsPdf(standaloneClaims, standaloneFilename);
+      openPdfModeModal(standaloneClaims, standaloneFilename, 'staff');
     }
 
     function buildSingleSheetHtml(cl) {
@@ -1541,35 +1641,7 @@
     async function shareCustomerPdf(claimId) {
       const cl = (db.claims || []).find(x => x.claimId === claimId);
       if (!cl) return showToast('ไม่พบใบเคลม');
-      setSaving(true, 'กำลังสร้าง PDF ลูกค้า...', 'ซ่อนข้อมูลพนักงานและยอดเงิน');
-      try {
-        window._useCustomerSheet = true;
-        const blob = await buildPdfBlobFromClaims([cl]);
-        window._useCustomerSheet = false;
-        if (!blob) {
-          openStandaloneDoc([cl], `ใบเคลมลูกค้า ${cl.claimId}`, `Customer-${cl.claimId}.pdf`);
-          return;
-        }
-        const filename = `Customer-${cl.claimId}.pdf`;
-        const file = new File([blob], filename, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: filename, text: `ใบยืนยันรายการเคลม ${cl.claimId}`, files: [file] });
-          showToast('แชร์ PDF สำหรับลูกค้าเรียบร้อย');
-          return;
-        }
-        const dlUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = dlUrl; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-        showToast('ดาวน์โหลด PDF สำหรับลูกค้าแล้ว');
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        showToast('ไม่สามารถแชร์ PDF ลูกค้าได้');
-      } finally {
-        window._useCustomerSheet = false;
-        setSaving(false);
-      }
+      openPdfModeModal([cl], `Customer-${cl.claimId}.pdf`, 'customer');
     }
 
     function openQuickA4Modal(claimId) {
@@ -1579,7 +1651,7 @@
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
           <strong>เปิดดูด่วน A4 · ${escapeHtml(cl.claimId)}</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-highlight btn-sm" onclick="closeModal();shareClaimsPdf([db.claims.find(x=>x.claimId==='${cl.claimId}')],'${cl.claimId}.pdf')">แชร์ PDF</button>
+            <button type="button" class="btn btn-highlight btn-sm" onclick="closeModal();openPdfModeModal([db.claims.find(x=>x.claimId==='${cl.claimId}')],'${cl.claimId}.pdf','staff')">แชร์ PDF</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="closeModal();shareCustomerPdf('${cl.claimId}')">PDF ลูกค้า</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal();openStandaloneDoc([db.claims.find(x=>x.claimId==='${cl.claimId}')],'ใบเคลม ${cl.claimId}','${cl.claimId}.pdf')">เต็มจอ A4</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
