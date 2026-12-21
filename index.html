@@ -17,19 +17,28 @@
 
   <style>
     :root {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --surface-soft: #f7faf8;
-      --ink: #18221b;
-      --muted: #5c6d62;
-      --primary: #2f5d42;
-      --primary-dark: #1d3f2c;
-      --primary-soft: #e9f1ec;
-      --accent: #d7e7dd;
-      --accent-border: #9cb9a7;
-      --danger: #b42318;
-      --danger-soft: #fef3f2;
-      --border: #e1e8e4;
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --card: #f5f6f8;
+      --surface-soft: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --primary: #007aff;
+      --primary-dark: #0062cc;
+      --primary-soft: #eaf3ff;
+      --accent: #e5f1ff;
+      --accent-border: #bfd9ff;
+      --ios-green: #34c759;
+      --ios-green-soft: #e9f9ee;
+      --ios-orange: #ff9500;
+      --ios-orange-soft: #fff4e5;
+      --ios-yellow: #f5b400;
+      --ios-yellow-soft: #fff9e6;
+      --ios-purple: #8b5cf6;
+      --ios-purple-soft: #f3efff;
+      --danger: #ff3b30;
+      --danger-soft: #ffeceb;
+      --border: #e5e7eb;
       --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,10 +49,8 @@
       overflow-x: hidden;
       overscroll-behavior: none;
       touch-action: pan-y;
-      font-family: Arial, 'Noto Sans Thai', sans-serif;
-      background: #f5f7f6;
-      background-image: radial-gradient(circle at top right, #e7efe9 0%, transparent 45%),
-                        linear-gradient(180deg, #f9fbfa 0%, #eef3f0 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Noto Sans Thai', Arial, sans-serif;
+      background: #ffffff;
       color: var(--ink);
       min-height: 100dvh;
     }
@@ -52,10 +59,11 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
     }
     .topbar {
       width: 100%;
@@ -65,24 +73,27 @@
     }
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .logo-box {
-      width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--primary);
-      background: var(--primary-soft); display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
-      font-weight: 700; color: var(--primary-dark);
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+      background: #ffffff; display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+      font-weight: 700; color: var(--ink);
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
     }
     .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-size: 17px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+    .brand-title { font-size: 16.5px; font-weight: 700; line-height: 1.25; color: var(--ink); letter-spacing: -0.01em; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-    .sync-status { font-size: 11px; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; margin-top: 2px; font-weight: 600; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; display: inline-block; }
-    .dot.syncing { background: #6b9e78; }
+    .sync-status { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; font-weight: 500; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ios-green); display: inline-block; }
+    .dot.syncing { background: var(--ios-orange); }
     .dot.offline { background: var(--danger); }
 
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--accent-border);
-      background: var(--primary-soft); color: var(--primary-dark);
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+      background: #f3f4f6; color: var(--ink);
       display: grid; place-items: center; flex-shrink: 0; cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
     }
-    .icon-btn svg { width: 18px; height: 18px; }
+    .icon-btn:active { transform: scale(0.94); background: #e5e7eb; }
+    .icon-btn svg { width: 17px; height: 17px; }
     .icon-btn.spinning svg { animation: spin .75s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -92,9 +103,10 @@
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: calc(90px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+      background: #ffffff;
+      padding: calc(88px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
     }
-    
+
     @media (min-width: 1024px) {
       html, body {
         overflow-x: hidden !important;
@@ -102,6 +114,7 @@
         height: auto !important;
         min-height: 100dvh !important;
         touch-action: auto !important;
+        background: #ffffff !important;
       }
       .fixed-header {
         left: 248px !important;
@@ -142,7 +155,7 @@
         border-bottom: none !important;
         border-left: none !important;
         border-right: 1px solid var(--border) !important;
-        background: #ffffff !important;
+        background: #fafafa !important;
         box-shadow: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -154,7 +167,7 @@
         content: "Definitely's Bakery";
         font-size: 15px;
         font-weight: 700;
-        color: var(--primary-dark);
+        color: var(--ink);
         padding: 6px 12px 14px;
         border-bottom: 1px solid var(--border);
         margin-bottom: 6px;
@@ -184,105 +197,181 @@
         display: none !important;
       }
     }
-    
+
     .section-title {
-      font-size: 15px; font-weight: 700; margin: 16px 0 10px; padding: 8px 12px;
-      border-left: 4px solid var(--primary-dark); background: var(--surface);
-      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      border-radius: 0 12px 12px 0;
+      font-size: 16px; font-weight: 700; margin: 18px 0 10px; padding: 0 2px;
+      background: transparent; border: none; color: var(--ink); letter-spacing: -0.01em;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .req { color: var(--danger); font-weight: 700; margin-left: 2px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(24, 34, 27, 0.03);
+      background: var(--card); border: 1px solid #eef0f3; border-radius: var(--radius);
+      padding: 14px; margin-bottom: 12px; box-shadow: none;
+    }
+    .card.white-list {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 14px;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .stat-card.hi { background: var(--primary-soft); border-color: var(--accent-border); }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--primary-dark); }
+
+    .stat-card {
+      background: var(--card); border: 1px solid #eef0f3; border-radius: 16px; padding: 12px;
+      position: relative; overflow: hidden;
+    }
+    .stat-card.hi { background: var(--ios-orange-soft); border-color: #fde1b8; }
+    .stat-card.blue { background: var(--primary-soft); border-color: #cde2ff; }
+    .stat-card.green { background: var(--ios-green-soft); border-color: #c8f0d3; }
+    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--ink); letter-spacing: -0.02em; }
+    .stat-card.hi .stat-val { color: #c76b00; }
+    .stat-card.blue .stat-val { color: var(--primary); }
+    .stat-card.green .stat-val { color: #1b8a3b; }
 
     .btn {
       border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-family: inherit;
-      font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
+      font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex;
       align-items: center; justify-content: center; gap: 6px;
+      transition: transform .12s ease, opacity .12s ease;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary-dark); color: #ffffff; }
-    .btn-highlight { background: var(--accent); color: var(--primary-dark); border-color: var(--accent-border); }
-    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: var(--border); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-highlight { background: #111827; color: #ffffff; border-color: #111827; }
+    .btn-soft { background: #ffffff; color: var(--primary); border-color: var(--border); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
-    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--ink); }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
 
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .undo-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: #ffffff; color: var(--ink);
+      border-radius: 10px; padding: 6px 10px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s ease;
+    }
+    .undo-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .undo-btn:disabled { color: #9ca3af; background: #f3f4f6; border-color: #e5e7eb; cursor: not-allowed; }
+    .undo-btn:active:not(:disabled) { background: #f3f4f6; transform: scale(0.97); }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: #f3f4f6; color: var(--ink);
+      border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600;
       white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: var(--primary-dark); color: #ffffff; border-color: var(--primary-dark); }
+    .chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
-    label { display: block; font-size: 13px; font-weight: 700; margin: 11px 0 5px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
     input, textarea {
       width: 100%; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; font-family: inherit; font-size: 15px; background: #fff; color: var(--ink);
+      padding: 10px 12px; font-family: inherit; font-size: 15px; background: #ffffff; color: var(--ink);
     }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12); }
     textarea { min-height: 74px; resize: vertical; }
 
     .dd-wrap { position: relative; }
     .dd-trigger {
-      width: 100%; border: 1px solid var(--accent-border); border-radius: 12px;
-      padding: 10px 12px; font-family: inherit; font-size: 15px; font-weight: 600;
-      background: var(--surface-soft); color: var(--ink);
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-family: inherit; font-size: 15px; font-weight: 500;
+      background: #ffffff; color: var(--ink);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; text-align: left;
     }
     .dd-menu {
       position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45;
-      background: #ffffff; border: 1px solid var(--accent-border); border-radius: 14px;
-      padding: 6px; box-shadow: 0 12px 28px rgba(24, 34, 27, 0.14);
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 6px; box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
       display: none; max-height: 240px; overflow-y: auto;
     }
     .dd-wrap.open .dd-menu { display: block; }
     .dd-item {
       width: 100%; border: none; background: transparent; color: var(--ink);
-      font-family: inherit; font-size: 14px; font-weight: 600;
+      font-family: inherit; font-size: 14px; font-weight: 500;
       padding: 9px 12px; border-radius: 10px; text-align: left; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .dd-item:hover { background: var(--primary-soft); }
-    .dd-item.active { background: var(--primary-dark); color: #ffffff; }
+    .dd-item:hover { background: #f3f4f6; }
+    .dd-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+
+    /* ตัวเลือกประเภทการเคลมแบบกดเปิด Modal */
+    .picker-trigger {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .picker-trigger:active { background: #f9fafb; }
+    .picker-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .picker-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--primary-soft); color: var(--primary);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .ios-option-list {
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #ffffff;
+    }
+    .ios-option-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+      background: #ffffff; width: 100%; border-left: none; border-right: none; border-top: none;
+      font-family: inherit; font-size: 15px; color: var(--ink); text-align: left;
+    }
+    .ios-option-row:last-child { border-bottom: none; }
+    .ios-option-row:active { background: #f3f4f6; }
+    .ios-check-circle {
+      width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #d1d5db;
+      display: grid; place-items: center; flex-shrink: 0; color: transparent;
+      font-size: 13px; font-weight: 700;
+    }
+    .ios-option-row.selected .ios-check-circle {
+      background: var(--primary); border-color: var(--primary); color: #ffffff;
+    }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .check-pill {
       display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 12px; font-size: 13px; background: var(--surface-soft); cursor: pointer;
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; background: #ffffff; cursor: pointer;
     }
     .check-pill:has(input:checked) {
-      background: var(--primary-soft); border-color: var(--primary-dark); color: var(--primary-dark); font-weight: 700;
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600;
     }
-    .check-pill input { width: auto; margin: 0; accent-color: var(--primary-dark); }
+    .check-pill input { width: auto; margin: 0; accent-color: var(--primary); }
 
-    .split-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: var(--surface-soft); margin-top: 8px; }
+    .split-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #ffffff; margin-top: 8px; }
     .pick-row { display: grid; grid-template-columns: 1fr 64px 34px; gap: 6px; align-items: center; margin-bottom: 8px; }
     .pick-row:last-child { margin-bottom: 0; }
     .pick-row input { padding: 7px 6px; text-align: center; font-size: 14px; }
 
-    .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2f5; }
     .menu-row:last-child { border-bottom: none; }
+    .set-icon {
+      width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+      color: #ffffff; flex-shrink: 0;
+    }
+    .set-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; background: var(--primary-soft); color: var(--primary-dark);
+      font-size: 11px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
     }
-    .badge.warn { background: var(--accent); color: var(--primary-dark); }
-    .badge.done { background: #cfe8d5; color: #174929; }
-    .badge.id { background: var(--primary-dark); color: #ffffff; }
+    .badge.warn { background: var(--ios-orange-soft); color: #c76b00; }
+    .badge.done { background: var(--ios-green-soft); color: #1b8a3b; }
+    .badge.red { background: var(--danger-soft); color: var(--danger); }
+    .badge.id { background: #111827; color: #ffffff; font-weight: 600; letter-spacing: 0.01em; }
 
-    .list-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface); margin-bottom: 10px; }
+    .list-item { border: 1px solid #eef0f3; border-radius: 14px; padding: 12px; background: var(--card); margin-bottom: 10px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
@@ -291,23 +380,26 @@
       display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
     }
     .nav-inner {
-      pointer-events: auto; width: 100%; max-width: 520px; background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--accent-border); border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(24, 34, 27, 0.12);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 4px;
+      pointer-events: auto; width: 100%; max-width: 520px; background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(17, 24, 39, 0.1);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px;
     }
     .nav-btn {
-      border: none; background: transparent; color: var(--primary-dark); font-family: inherit;
-      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 999px;
+      border: none; background: transparent; color: #6b7280; font-family: inherit;
+      font-size: 10.5px; font-weight: 600; padding: 6px 2px; border-radius: 999px;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: background .15s ease, color .15s ease;
     }
-    .nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .nav-btn.active { background: var(--primary-dark); color: #ffffff; }
+    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(16, 26, 19, 0.52); z-index: 60;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); z-index: 60;
       display: none; align-items: flex-end; justify-content: center; padding: 8px;
+      backdrop-filter: blur(2px);
     }
     .modal-backdrop.open { display: flex; }
     .modal-backdrop.center {
@@ -317,48 +409,48 @@
     }
     .modal {
       width: 100%; max-width: 860px; max-height: 92dvh; overflow-y: auto; overflow-x: hidden;
-      background: var(--surface); border-radius: 20px; padding: 14px; border: 1px solid var(--border);
+      background: #ffffff; border-radius: 22px; padding: 16px; border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
     .modal-backdrop.center .modal {
       max-width: 420px;
       border-radius: 22px;
       padding: 18px;
-      box-shadow: 0 18px 44px rgba(16, 26, 19, 0.24);
     }
 
     .saving-overlay {
-      position: fixed; inset: 0; z-index: 95; background: rgba(24, 34, 27, 0.48);
+      position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.32);
       display: none; align-items: center; justify-content: center;
     }
     .saving-overlay.show { display: flex; }
     .saving-box {
-      background: var(--surface); border: 1.5px solid var(--accent-border);
-      border-radius: 18px; padding: 20px 26px; text-align: center;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+      background: #ffffff; border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px 26px; text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
     }
     .spinner {
-      width: 34px; height: 34px; margin: 0 auto 10px;
-      border: 3.5px solid var(--primary-soft); border-top-color: var(--primary-dark);
+      width: 32px; height: 32px; margin: 0 auto 10px;
+      border: 3px solid #e5e7eb; border-top-color: var(--primary);
       border-radius: 50%; animation: spin .75s linear infinite;
     }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-      background: var(--primary-dark); color: #ffffff; padding: 10px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; z-index: 80; transition: all .2s ease;
+      background: #111827; color: #ffffff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 80; transition: all .2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .pdf-bar {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      background: var(--card); border: 1px solid #eef0f3; border-radius: 14px;
       padding: 8px; margin-bottom: 10px;
     }
     .pdf-bar .btn { padding: 8px 6px; font-size: 11.5px; }
-    .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+    .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; }
 
-    /* เอกสาร A4 */
+    /* เอกสาร A4 (คงรูปแบบเดิมเป๊ะ 100%) */
     .quick-a4-frame {
       background: #eef2ef; border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
     }
@@ -430,7 +522,7 @@
     <div class="standalone-bar">
       <div style="font-size:13px;font-weight:700" id="standaloneTitle">ใบเคลมสินค้า</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn btn-highlight btn-sm" onclick="shareStandalonePdf()">แชร์ไฟล์ PDF</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="shareStandalonePdf()">แชร์ไฟล์ PDF</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="exitStandaloneDoc()">กลับแอป</button>
       </div>
@@ -463,7 +555,7 @@
   <div class="saving-overlay" id="savingOverlay">
     <div class="saving-box">
       <div class="spinner"></div>
-      <div style="font-weight:700;color:var(--primary-dark)" id="savingTitle">กำลังบันทึกข้อมูล...</div>
+      <div style="font-weight:700;color:var(--ink)" id="savingTitle">กำลังบันทึกข้อมูล...</div>
       <div class="muted" style="margin-top:4px" id="savingSub">ห้ามกดซ้ำ ระบบกำลังอัปเดต</div>
     </div>
   </div>
@@ -643,7 +735,8 @@
       const btn = document.getElementById('undoDraftBtn');
       if (!btn) return;
       btn.disabled = draftUndoStack.length === 0;
-      btn.textContent = draftUndoStack.length ? `↩ ย้อนกลับ (${draftUndoStack.length})` : '↩ ย้อนกลับ';
+      const lbl = document.getElementById('undoDraftLabel');
+      if (lbl) lbl.textContent = draftUndoStack.length ? `ย้อนกลับ (${draftUndoStack.length})` : 'ย้อนกลับ';
     }
 
     function undoDraftStep() {
@@ -671,7 +764,6 @@
       const g = id => document.getElementById(id);
       if (!g('fAccount')) return;
       draftState.channel = ddValues.channel || draftState.channel;
-      draftState.claimTypes = Array.from(document.querySelectorAll('input[name="claimType"]:checked')).map(x => x.value);
       draftState.accountName = g('fAccount').value;
       draftState.recipientName = g('fRecipient').value;
       draftState.phone = g('fPhone').value.replace(/[^0-9]/g, '');
@@ -691,6 +783,54 @@
       saveDraft();
     }
 
+    function openClaimTypesModal() {
+      const types = db.settings.claimTypes || [];
+      const selected = new Set(draftState.claimTypes || []);
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px">
+          <strong style="font-size:16px">เลือกประเภทการเคลม</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px">แตะเพื่อเลือกได้หลายข้อ</div>
+        <div class="ios-option-list" id="claimTypesList">
+          ${types.map(t => `
+            <button type="button" class="ios-option-row ${selected.has(t) ? 'selected' : ''}" onclick="toggleClaimTypeOption('${escapeAttr(t)}', this)">
+              <span>${escapeHtml(t)}</span>
+              <span class="ios-check-circle">✓</span>
+            </button>
+          `).join('')}
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" onclick="closeModal()">เสร็จสิ้น</button>
+      `, { centered: true });
+    }
+
+    function toggleClaimTypeOption(val, btn) {
+      const set = new Set(draftState.claimTypes || []);
+      if (set.has(val)) {
+        set.delete(val);
+        btn.classList.remove('selected');
+      } else {
+        set.add(val);
+        btn.classList.add('selected');
+      }
+      draftState.claimTypes = Array.from(set);
+      saveDraft();
+      updateClaimTypeSummaryUI();
+    }
+
+    function updateClaimTypeSummaryUI() {
+      const selected = draftState.claimTypes || [];
+      const label = document.getElementById('claimTypeTriggerText');
+      const tagsBox = document.getElementById('claimTypeTags');
+      if (label) {
+        label.textContent = selected.length ? `เลือกแล้ว ${selected.length} รายการ` : 'กดเพื่อเลือกประเภทการเคลม';
+        label.style.color = selected.length ? 'var(--ink)' : 'var(--muted)';
+      }
+      if (tagsBox) {
+        tagsBox.innerHTML = selected.map(t => `<span class="picker-tag">${escapeHtml(t)}</span>`).join('');
+      }
+    }
+
     function renderDropdown(id, options, selectedValue, onSelectExpr) {
       const val = selectedValue || (options[0] ?? '');
       ddValues[id] = val;
@@ -698,7 +838,7 @@
       return `
         <div class="dd-wrap" id="dd_${id}">
           <button type="button" class="dd-trigger" onclick="toggleDropdown('${id}', event)">
-            <span id="dd_label_${id}">${escapeHtml(val || 'เลือก...')}</span><span>▾</span>
+            <span id="dd_label_${id}">${escapeHtml(val || 'เลือก...')}</span><span style="color:var(--muted)">▾</span>
           </button>
           <div class="dd-menu">
             ${options.map(opt => `
@@ -946,29 +1086,29 @@
       return `
         <div class="card row-between">
           <div>
-            <div style="font-weight:700">ภาพรวมรายวัน / ช่วงเวลา</div>
+            <div style="font-weight:700;font-size:15px">ภาพรวมรายวัน / ช่วงเวลา</div>
             <div class="muted">${homeDateFrom || homeDateTo ? `${homeDatePreset} (${homeDateFrom || '-'} ถึง ${homeDateTo || '-'})` : 'แสดงทั้งหมด (กดเพื่อเลือกวัน)'}</div>
           </div>
-          <button type="button" class="btn btn-highlight btn-sm" onclick="openDateModal()">เลือกวัน</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openDateModal()">เลือกวัน</button>
         </div>
         <div class="grid-3">
-          <div class="stat-card hi"><div class="stat-label">เคสที่รออนุมัติ</div><div class="stat-val">${pendingCount}</div></div>
-          <div class="stat-card"><div class="stat-label">กำลังจัดส่งใหม่</div><div class="stat-val">${reshipCount}</div></div>
-          <div class="stat-card"><div class="stat-label">ปิดเคส / สำเร็จ</div><div class="stat-val">${doneCount}</div></div>
+          <div class="stat-card hi"><div class="stat-label">รออนุมัติ</div><div class="stat-val">${pendingCount}</div></div>
+          <div class="stat-card blue"><div class="stat-label">กำลังจัดส่งใหม่</div><div class="stat-val">${reshipCount}</div></div>
+          <div class="stat-card green"><div class="stat-label">ปิดเคส / สำเร็จ</div><div class="stat-val">${doneCount}</div></div>
         </div>
         <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
         <div class="card">
           <div class="grid-3" style="margin-bottom:10px">
-            <div><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:18px">${formatNum(inst1)}</div></div>
-            <div><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:18px">${formatNum(inst2)}</div></div>
-            <div style="background:var(--primary-soft);padding:7px 10px;border-radius:10px"><div class="muted">รวมทั้งเดือน</div><div style="font-weight:700;font-size:18px;color:var(--primary-dark)">${formatNum(monthTotal)}</div></div>
+            <div style="background:#ffffff;padding:9px 10px;border-radius:12px;border:1px solid var(--border)"><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:18px;margin-top:2px">${formatNum(inst1)}</div></div>
+            <div style="background:#ffffff;padding:9px 10px;border-radius:12px;border:1px solid var(--border)"><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:18px;margin-top:2px">${formatNum(inst2)}</div></div>
+            <div style="background:var(--primary-soft);padding:9px 10px;border-radius:12px;border:1px solid #cde2ff"><div class="muted" style="color:var(--primary)">รวมทั้งเดือน</div><div style="font-weight:700;font-size:18px;color:var(--primary);margin-top:2px">${formatNum(monthTotal)}</div></div>
           </div>
           ${staffMap.size ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="menu-row"><span>${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('') : '<div class="muted">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
         </div>
-        <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge warn">${issueList.length} เคส</span></div>
+        <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge red">${issueList.length} เคส</span></div>
         <div class="card">
           ${issueList.length ? issueList.slice(0, 6).map(c => `
-            <div class="list-item" style="margin-bottom:8px">
+            <div class="list-item" style="background:#ffffff;margin-bottom:8px">
               <div class="row-between"><strong>${escapeHtml(c.claimId)}</strong><span class="badge warn">${escapeHtml(c.status)}</span></div>
               <div class="muted">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
               <div style="font-size:13px;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
@@ -981,8 +1121,8 @@
     function openDateModal() {
       const presets = ['วันนี้', '7 วันที่ผ่านมา', '28 วันที่ผ่านมา', 'วัน', 'สัปดาห์', 'เดือน'];
       openModal(`
-        <div class="row-between" style="margin-bottom:6px"><h3 style="margin:0">ช่วงวันที่</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button></div>
-        <div class="grid-3" style="margin-top:10px">${presets.map(p => `<button type="button" class="btn ${homeDatePreset===p?'btn-highlight':'btn-outline'} btn-sm" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}</div>
+        <div class="row-between" style="margin-bottom:6px"><h3 style="margin:0;font-size:16px">ช่วงวันที่</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="grid-3" style="margin-top:10px">${presets.map(p => `<button type="button" class="btn ${homeDatePreset===p?'btn-primary':'btn-outline'} btn-sm" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}</div>
         <div class="grid-2" style="margin-top:12px">
           <div><label>ตั้งแต่วันที่</label><input type="date" id="mDateFrom" value="${homeDateFrom}"></div>
           <div><label>ถึงวันที่</label><input type="date" id="mDateTo" value="${homeDateTo}"></div>
@@ -991,7 +1131,7 @@
           <button type="button" class="btn btn-outline" onclick="homeDatePreset='ทั้งหมด';homeDateFrom='';homeDateTo='';closeModal();renderCurrentView();">ล้างตัวกรอง</button>
           <button type="button" class="btn btn-primary" onclick="homeDateFrom=document.getElementById('mDateFrom').value;homeDateTo=document.getElementById('mDateTo').value;closeModal();renderCurrentView();">บันทึก</button>
         </div>
-      `);
+      `, { centered: true });
     }
 
     function applyPresetRange(preset, btn) {
@@ -1004,8 +1144,8 @@
       else if (preset === 'เดือน') from = today.slice(0, 7) + '-01';
       document.getElementById('mDateFrom').value = from;
       document.getElementById('mDateTo').value = today;
-      btn.parentElement.querySelectorAll('button').forEach(b => { b.classList.remove('btn-highlight'); b.classList.add('btn-outline'); });
-      btn.classList.remove('btn-outline'); btn.classList.add('btn-highlight');
+      btn.parentElement.querySelectorAll('button').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline'); });
+      btn.classList.remove('btn-outline'); btn.classList.add('btn-primary');
     }
 
     function renderLinePicker(kind, lines) {
@@ -1060,12 +1200,19 @@
       const staffSelSet = new Set(draftState.staffSelected || []);
       const channels = db.settings.channels || ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'];
       const statuses = db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส'];
+      const selectedTypes = draftState.claimTypes || [];
 
       return `
         <div class="section-title">
-          <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'} <span class="badge id">${escapeHtml(claimNo)}</span></span>
+          <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'}</span>
+            <span class="badge id">${escapeHtml(claimNo)}</span>
+          </span>
           <div style="display:flex;gap:6px;align-items:center">
-            <button type="button" id="undoDraftBtn" class="btn btn-soft btn-sm" onclick="undoDraftStep()" ${draftUndoStack.length?'':'disabled'}>${draftUndoStack.length ? `↩ ย้อนกลับ (${draftUndoStack.length})` : '↩ ย้อนกลับ'}</button>
+            <button type="button" id="undoDraftBtn" class="undo-btn" onclick="undoDraftStep()" ${draftUndoStack.length?'':'disabled'}>
+              <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              <span id="undoDraftLabel">${draftUndoStack.length ? `ย้อนกลับ (${draftUndoStack.length})` : 'ย้อนกลับ'}</span>
+            </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="clearFormDraft()">ล้างร่าง</button>
           </div>
         </div>
@@ -1073,8 +1220,18 @@
           <div class="card">
             <label>ช่องทางสั่งซื้อ<span class="req">*</span></label>
             ${renderDropdown('channel', channels, draftState.channel || channels[0])}
+
             <label>ประเภทการเคลม<span class="req">*</span> (เลือกได้หลายข้อ)</label>
-            <div class="check-grid">${(db.settings.claimTypes || []).map(t => `<label class="check-pill"><input type="checkbox" name="claimType" value="${escapeHtml(t)}" ${(draftState.claimTypes||[]).includes(t)?'checked':''}><span>${escapeHtml(t)}</span></label>`).join('')}</div>
+            <button type="button" class="picker-trigger" onclick="openClaimTypesModal()">
+              <span id="claimTypeTriggerText" style="color:${selectedTypes.length ? 'var(--ink)' : 'var(--muted)'}">
+                ${selectedTypes.length ? `เลือกแล้ว ${selectedTypes.length} รายการ` : 'กดเพื่อเลือกประเภทการเคลม'}
+              </span>
+              <span style="color:var(--muted);font-size:16px">›</span>
+            </button>
+            <div class="picker-tags" id="claimTypeTags">
+              ${selectedTypes.map(t => `<span class="picker-tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+
             <div class="grid-2">
               <div><label>ชื่อ Account ลูกค้า<span class="req">*</span></label><input id="fAccount" required value="${escapeAttr(draftState.accountName||'')}"></div>
               <div><label>ชื่อผู้รับ<span class="req">*</span></label><input id="fRecipient" required value="${escapeAttr(draftState.recipientName||'')}"></div>
@@ -1104,7 +1261,7 @@
           </div>
 
           <div class="card">
-            <div class="row-between"><strong>เลือกพนักงานรับผิดชอบ & แบ่งหัก</strong><button type="button" class="btn btn-highlight btn-sm" onclick="splitStaffEvenly()">หารร่วม (ทศนิยมจริง)</button></div>
+            <div class="row-between" style="margin-bottom:4px"><strong>เลือกพนักงานรับผิดชอบ & แบ่งหัก</strong><button type="button" class="btn btn-primary btn-sm" onclick="splitStaffEvenly()">หารร่วม (ทศนิยมจริง)</button></div>
             ${(db.staff || []).filter(s => s.status === 'ใช้งาน').map(s => `
               <div class="menu-row">
                 <label class="check-pill" style="margin:0"><input type="checkbox" class="staff-chk" data-code="${escapeAttr(s.code)}" data-nick="${escapeAttr(s.nickname)}" ${staffSelSet.has(s.code)?'checked':''}><span>${escapeHtml(s.nickname)} (${escapeHtml(s.department)})</span></label>
@@ -1129,7 +1286,7 @@
 
           <div class="grid-2">
             <button type="button" class="btn btn-outline" onclick="editingClaimId=null;switchTab('history')">ไปหน้าประวัติ</button>
-            <button type="submit" id="saveClaimBtn" class="btn btn-highlight">บันทึกใบเคลม</button>
+            <button type="submit" id="saveClaimBtn" class="btn btn-primary">บันทึกใบเคลม</button>
           </div>
         </form>
       `;
@@ -1183,7 +1340,7 @@
       saveDraft();
       const box = document.getElementById('proofPreview');
       if (box) box.innerHTML = renderProofThumbs();
-      showToast('ลบรูปแล้ว (กด ↩ ย้อนกลับได้)');
+      showToast('ลบรูปแล้ว (กด ย้อนกลับ ได้)');
     }
 
     function compressImageFile(file, maxSide, quality, cb) {
@@ -1316,7 +1473,7 @@
           <button type="button" class="btn btn-soft" onclick="exportRangePdf('week','share')">PDF สัปดาห์นี้</button>
           <button type="button" class="btn btn-soft" onclick="exportRangePdf('month','share')">PDF เดือน ${escapeHtml(activeMonthLabel)}</button>
           <button type="button" class="btn btn-soft" onclick="exportRangePdf('year','share')">PDF ปีนี้</button>
-          <button type="button" class="btn btn-highlight" onclick="exportRangePdf('selected','share')">PDF ที่เลือก (${selectedClaimIds.size})</button>
+          <button type="button" class="btn btn-primary" onclick="exportRangePdf('selected','share')">PDF ที่เลือก (${selectedClaimIds.size})</button>
         </div>
         <div class="card">
           <input placeholder="ค้นหา รหัสเคลม / Account / ชื่อผู้รับ / เลขออเดอร์..." value="${escapeAttr(historySearch)}" oninput="historySearch=this.value;renderCurrentView()">
@@ -1807,7 +1964,7 @@
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
           <strong>เปิดดูด่วน A4 · ${escapeHtml(cl.claimId)}</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-highlight btn-sm" onclick="closeModal();openPdfModeModal([db.claims.find(x=>x.claimId==='${cl.claimId}')],'${cl.claimId}.pdf','staff')">แชร์ PDF</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal();openPdfModeModal([db.claims.find(x=>x.claimId==='${cl.claimId}')],'${cl.claimId}.pdf','staff')">แชร์ PDF</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="closeModal();shareCustomerPdf('${cl.claimId}')">PDF ลูกค้า</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal();openStandaloneDoc([db.claims.find(x=>x.claimId==='${cl.claimId}')],'ใบเคลม ${cl.claimId}','${cl.claimId}.pdf')">เต็มจอ A4</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
@@ -1881,15 +2038,45 @@
     function renderSettingsView(container) {
       const menuCards = `
         <div class="section-title"><span>การตั้งค่าระบบ</span></div>
-        <div class="card">
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='company';renderCurrentView()"><div><strong>ข้อมูลบริษัท & ชื่อหัวเว็บ / โลโก้</strong><div class="muted">รวมที่อยู่บริษัท เลขภาษี และโลโก้</div></div><span>›</span></div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='menus';renderCurrentView()"><div><strong>จัดการเมนูขนม & สีกล่อง</strong><div class="muted">เมนู ${(db.menus||[]).length} รายการ · สีกล่อง ${(db.settings.boxColors||[]).length} สี</div></div><span>›</span></div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='claims';renderCurrentView()"><div><strong>รายละเอียดการเคลม</strong><div class="muted">ช่องทางสั่งซื้อ & ประเภทการเคลม</div></div><span>›</span></div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffForm';renderCurrentView()"><div><strong>เพิ่ม / แก้ไขข้อมูลพนักงาน</strong><div class="muted">จัดการรหัส แผนก สถานะ</div></div><span>›</span></div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffList';renderCurrentView()"><div><strong>รายชื่อพนักงาน</strong><div class="muted">ทั้งหมด ${(db.staff||[]).length} คน</div></div><span>›</span></div>
+        <div class="card white-list">
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='company';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:var(--primary)"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div>
+              <div><strong style="font-size:14.5px">ข้อมูลบริษัท & ชื่อหัวเว็บ / โลโก้</strong><div class="muted">รวมที่อยู่บริษัท เลขภาษี และโลโก้</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='menus';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:var(--ios-orange)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+              <div><strong style="font-size:14.5px">จัดการเมนูขนม & สีกล่อง</strong><div class="muted">เมนู ${(db.menus||[]).length} รายการ · สีกล่อง ${(db.settings.boxColors||[]).length} สี</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='claims';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:var(--ios-purple)"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+              <div><strong style="font-size:14.5px">รายละเอียดการเคลม</strong><div class="muted">ช่องทางสั่งซื้อ & ประเภทการเคลม</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffForm';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:var(--ios-green)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></div>
+              <div><strong style="font-size:14.5px">เพิ่ม / แก้ไขข้อมูลพนักงาน</strong><div class="muted">จัดการรหัส แผนก สถานะ</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffList';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:#111827"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div><strong style="font-size:14.5px">รายชื่อพนักงาน</strong><div class="muted">ทั้งหมด ${(db.staff||[]).length} คน</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
         </div>
       `;
-      const backBtn = `<button type="button" class="chip active" style="margin-bottom:10px" onclick="settingsSubView='menu';renderCurrentView()">‹ ย้อนกลับ</button>`;
+      const backBtn = `<button type="button" class="undo-btn" style="margin-bottom:10px" onclick="settingsSubView='menu';renderCurrentView()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>ย้อนกลับ</span></button>`;
       const c = db.company || DEFAULT_DB.company;
 
       if (settingsSubView === 'menu') { container.innerHTML = menuCards; return; }
@@ -1904,7 +2091,7 @@
             <label>ที่อยู่บริษัท (ใช้ในใบเคลมสินค้า)</label><textarea id="sAddr">${escapeHtml(c.address||'')}</textarea>
             <label>รูปโลโก้บริษัท</label><input type="file" accept="image/*" onchange="handleLogoUpload(this.files[0])">
             ${c.logoBase64 ? `<div style="margin-top:8px"><img src="${c.logoBase64}" class="preview-img"></div>` : ''}
-            <div style="margin-top:14px"><button type="button" class="btn btn-highlight" style="width:100%" onclick="saveCompanySettings()">บันทึกข้อมูลบริษัท & โลโก้</button></div>
+            <div style="margin-top:14px"><button type="button" class="btn btn-primary" style="width:100%" onclick="saveCompanySettings()">บันทึกข้อมูลบริษัท & โลโก้</button></div>
           </div>
         `;
       } else if (settingsSubView === 'menus') {
