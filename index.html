@@ -216,6 +216,109 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
+    /* หน้าแรกสไตล์การ์ดโมเดิร์น (อิงแนวคิดจัดวางแบบ Apple Fitness) */
+    .home-hero-card {
+      background: #141416;
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.14);
+    }
+    .home-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .home-hero-title { font-size: 15px; font-weight: 700; color: #ffffff; }
+    .home-hero-sub { font-size: 11.5px; color: #a1a1aa; margin-top: 2px; }
+    .home-date-btn {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .home-date-btn:active { opacity: 0.8; }
+    .home-rings-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .home-rings-svg { width: 104px; height: 104px; flex-shrink: 0; }
+    .home-metrics-col { flex: 1; min-width: 0; display: grid; gap: 10px; }
+    .home-metric-lbl { font-size: 11.5px; color: #a1a1aa; font-weight: 600; }
+    .home-metric-val { font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .home-metric-val.orange { color: #ff9f0a; }
+    .home-metric-val.blue { color: #0a84ff; }
+    .home-metric-val.green { color: #30d158; }
+
+    .home-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .home-bento-card {
+      background: #1c1c1e;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 108px;
+    }
+    .home-bento-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+    .home-bento-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+    .home-bento-val.purple { color: #bf5af2; }
+    .home-bento-val.cyan { color: #64d2ff; }
+    .home-bento-sub { font-size: 11px; color: #8e8e93; margin-top: 2px; }
+    .home-dark-panel {
+      background: #1c1c1e;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+    }
+    .home-dark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 13.5px;
+    }
+    .home-dark-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .home-issue-item {
+      background: #2c2c2e;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .home-issue-item:last-child { margin-bottom: 0; }
+
     .stat-card {
       background: var(--card); border: 1px solid #eef0f3; border-radius: 16px; padding: 12px;
       position: relative; overflow: hidden;
@@ -265,8 +368,17 @@
 
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
     input, textarea {
-      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 12px; font-family: inherit; font-size: 15px; background: #ffffff; color: var(--ink);
+    }
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      -webkit-appearance: none;
+      appearance: none;
     }
     input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12); }
     textarea { min-height: 74px; resize: vertical; }
@@ -1064,6 +1176,14 @@
       const pendingCount = list.filter(c => c.status === 'รออนุมัติ').length;
       const reshipCount = list.filter(c => ['กำลังเตรียมจัดส่ง', 'กำลังจัดส่งใหม่'].includes(c.status)).length;
       const doneCount = list.filter(c => ['จัดส่งแล้ว', 'โอนคืนแล้ว', 'ปิดเคส'].includes(c.status)).length;
+      const totalActive = Math.max(1, pendingCount + reshipCount + doneCount);
+
+      const c1 = 2 * Math.PI * 44;
+      const c2 = 2 * Math.PI * 32;
+      const c3 = 2 * Math.PI * 20;
+      const off1 = c1 * (1 - (pendingCount / totalActive));
+      const off2 = c2 * (1 - (reshipCount / totalActive));
+      const off3 = c3 * (1 - (doneCount / totalActive));
 
       const monthKey = new Date().toISOString().slice(0, 7);
       const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === monthKey);
@@ -1084,36 +1204,83 @@
       const issueList = list.filter(c => (c.claimTypes || []).some(t => t.includes('ส่งของผิด') || t.includes('ไม่ครบ') || t.includes('เสียหาย')));
 
       return `
-        <div class="card row-between">
-          <div>
-            <div style="font-weight:700;font-size:15px">ภาพรวมรายวัน / ช่วงเวลา</div>
-            <div class="muted">${homeDateFrom || homeDateTo ? `${homeDatePreset} (${homeDateFrom || '-'} ถึง ${homeDateTo || '-'})` : 'แสดงทั้งหมด (กดเพื่อเลือกวัน)'}</div>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openDateModal()">เลือกวัน</button>
-        </div>
-        <div class="grid-3">
-          <div class="stat-card hi"><div class="stat-label">รออนุมัติ</div><div class="stat-val">${pendingCount}</div></div>
-          <div class="stat-card blue"><div class="stat-label">กำลังจัดส่งใหม่</div><div class="stat-val">${reshipCount}</div></div>
-          <div class="stat-card green"><div class="stat-label">ปิดเคส / สำเร็จ</div><div class="stat-val">${doneCount}</div></div>
-        </div>
-        <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
-        <div class="card">
-          <div class="grid-3" style="margin-bottom:10px">
-            <div style="background:#ffffff;padding:9px 10px;border-radius:12px;border:1px solid var(--border)"><div class="muted">งวดที่ 1</div><div style="font-weight:700;font-size:18px;margin-top:2px">${formatNum(inst1)}</div></div>
-            <div style="background:#ffffff;padding:9px 10px;border-radius:12px;border:1px solid var(--border)"><div class="muted">งวดที่ 2</div><div style="font-weight:700;font-size:18px;margin-top:2px">${formatNum(inst2)}</div></div>
-            <div style="background:var(--primary-soft);padding:9px 10px;border-radius:12px;border:1px solid #cde2ff"><div class="muted" style="color:var(--primary)">รวมทั้งเดือน</div><div style="font-weight:700;font-size:18px;color:var(--primary);margin-top:2px">${formatNum(monthTotal)}</div></div>
-          </div>
-          ${staffMap.size ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="menu-row"><span>${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('') : '<div class="muted">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
-        </div>
-        <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge red">${issueList.length} เคส</span></div>
-        <div class="card">
-          ${issueList.length ? issueList.slice(0, 6).map(c => `
-            <div class="list-item" style="background:#ffffff;margin-bottom:8px">
-              <div class="row-between"><strong>${escapeHtml(c.claimId)}</strong><span class="badge warn">${escapeHtml(c.status)}</span></div>
-              <div class="muted">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
-              <div style="font-size:13px;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
+        <div class="home-hero-card">
+          <div class="home-hero-top">
+            <div style="min-width:0">
+              <div class="home-hero-title">ภาพรวมรายวัน / ช่วงเวลา</div>
+              <div class="home-hero-sub">${homeDateFrom || homeDateTo ? `${escapeHtml(homeDatePreset)} (${escapeHtml(homeDateFrom || '-')} ถึง ${escapeHtml(homeDateTo || '-')})` : 'แสดงทั้งหมด (กดเพื่อเลือกวัน)'}</div>
             </div>
-          `).join('') : '<div class="muted">ไม่มีปัญหาค้างแก้ไข</div>'}
+            <button type="button" class="home-date-btn" onclick="openDateModal()">เลือกวัน</button>
+          </div>
+          <div class="home-rings-row">
+            <svg class="home-rings-svg" viewBox="0 0 108 108">
+              <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(255,159,10,0.22)" stroke-width="10" />
+              <circle cx="54" cy="54" r="44" fill="none" stroke="#ff9f0a" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="${c1.toFixed(1)}" stroke-dashoffset="${off1.toFixed(1)}" transform="rotate(-90 54 54)" />
+              <circle cx="54" cy="54" r="32" fill="none" stroke="rgba(10,132,255,0.22)" stroke-width="10" />
+              <circle cx="54" cy="54" r="32" fill="none" stroke="#0a84ff" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="${c2.toFixed(1)}" stroke-dashoffset="${off2.toFixed(1)}" transform="rotate(-90 54 54)" />
+              <circle cx="54" cy="54" r="20" fill="none" stroke="rgba(48,209,88,0.22)" stroke-width="10" />
+              <circle cx="54" cy="54" r="20" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="${c3.toFixed(1)}" stroke-dashoffset="${off3.toFixed(1)}" transform="rotate(-90 54 54)" />
+            </svg>
+            <div class="home-metrics-col">
+              <div>
+                <div class="home-metric-lbl">รออนุมัติ</div>
+                <div class="home-metric-val orange">${pendingCount} เคส</div>
+              </div>
+              <div>
+                <div class="home-metric-lbl">กำลังจัดส่งใหม่</div>
+                <div class="home-metric-val blue">${reshipCount} เคส</div>
+              </div>
+              <div>
+                <div class="home-metric-lbl">ปิดเคส / สำเร็จ</div>
+                <div class="home-metric-val green">${doneCount} เคส</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
+        <div class="home-bento-grid">
+          <div class="home-bento-card">
+            <div class="home-bento-head"><span>งวดที่ 1</span><span style="color:#8e8e93">›</span></div>
+            <div>
+              <div class="home-bento-val purple">${formatNum(inst1)}</div>
+              <div class="home-bento-sub">บาท</div>
+            </div>
+          </div>
+          <div class="home-bento-card">
+            <div class="home-bento-head"><span>งวดที่ 2</span><span style="color:#8e8e93">›</span></div>
+            <div>
+              <div class="home-bento-val cyan">${formatNum(inst2)}</div>
+              <div class="home-bento-sub">บาท</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-dark-panel">
+          <div class="row-between" style="margin-bottom:${staffMap.size ? '6px' : '0'}">
+            <span style="font-size:13px;color:#d1d5db;font-weight:600">รวมทั้งเดือน</span>
+            <strong style="font-size:20px;color:#30d158">${formatNum(monthTotal)} <span style="font-size:12px;color:#a1a1aa;font-weight:500">บาท</span></strong>
+          </div>
+          ${staffMap.size
+            ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="home-dark-row"><span style="color:#e5e7eb">${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('')
+            : '<div style="font-size:12px;color:#8e8e93;margin-top:6px">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
+        </div>
+
+        <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge red">${issueList.length} เคส</span></div>
+        <div class="home-dark-panel">
+          ${issueList.length ? issueList.slice(0, 6).map(c => `
+            <div class="home-issue-item">
+              <div class="row-between">
+                <strong style="color:#ffffff">${escapeHtml(c.claimId)}</strong>
+                <span class="badge warn">${escapeHtml(c.status)}</span>
+              </div>
+              <div style="font-size:11.5px;color:#a1a1aa;margin-top:3px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
+              <div style="font-size:13px;color:#f3f4f6;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
+            </div>
+          `).join('') : '<div style="font-size:12.5px;color:#8e8e93">ไม่มีปัญหาค้างแก้ไข</div>'}
         </div>
       `;
     }
@@ -1121,11 +1288,17 @@
     function openDateModal() {
       const presets = ['วันนี้', '7 วันที่ผ่านมา', '28 วันที่ผ่านมา', 'วัน', 'สัปดาห์', 'เดือน'];
       openModal(`
-        <div class="row-between" style="margin-bottom:6px"><h3 style="margin:0;font-size:16px">ช่วงวันที่</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button></div>
-        <div class="grid-3" style="margin-top:10px">${presets.map(p => `<button type="button" class="btn ${homeDatePreset===p?'btn-primary':'btn-outline'} btn-sm" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}</div>
-        <div class="grid-2" style="margin-top:12px">
-          <div><label>ตั้งแต่วันที่</label><input type="date" id="mDateFrom" value="${homeDateFrom}"></div>
-          <div><label>ถึงวันที่</label><input type="date" id="mDateTo" value="${homeDateTo}"></div>
+        <div class="row-between" style="margin-bottom:8px"><h3 style="margin:0;font-size:16px">ช่วงวันที่</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="grid-3" style="margin-top:10px">${presets.map(p => `<button type="button" class="btn ${homeDatePreset===p?'btn-primary':'btn-outline'} btn-sm" style="white-space:nowrap;padding:8px 6px" onclick="applyPresetRange('${p}', this)">${p}</button>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px">
+            <label style="margin:0 0 6px">ตั้งแต่วันที่</label>
+            <input type="date" id="mDateFrom" value="${homeDateFrom}">
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px">
+            <label style="margin:0 0 6px">ถึงวันที่</label>
+            <input type="date" id="mDateTo" value="${homeDateTo}">
+          </div>
         </div>
         <div class="grid-2" style="margin-top:14px">
           <button type="button" class="btn btn-outline" onclick="homeDatePreset='ทั้งหมด';homeDateFrom='';homeDateTo='';closeModal();renderCurrentView();">ล้างตัวกรอง</button>
