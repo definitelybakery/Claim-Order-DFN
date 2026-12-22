@@ -1148,16 +1148,20 @@
       btn.classList.remove('btn-outline'); btn.classList.add('btn-primary');
     }
 
+    let menuPickerState = { kind: 'resend', idx: 0, category: 'ทั้งหมด', search: '' };
+
     function renderLinePicker(kind, lines) {
-      const menuOptions = ['เลือกเมนู...', ...(db.menus || []).filter(m => m.active !== false).map(m => `${m.id} | ${m.name} (${m.unit} · หัก ${m.deduction})`)];
       return `
         <div class="split-box">
           ${lines.map((ln, idx) => {
             const matched = (db.menus || []).find(m => m.id === ln.menuId);
-            const label = matched ? `${matched.id} | ${matched.name} (${matched.unit} · หัก ${matched.deduction})` : 'เลือกเมนู...';
+            const label = matched ? matched.name : 'เลือกเมนู...';
             return `
               <div class="pick-row">
-                ${renderDropdown(`${kind}_menu_${idx}`, menuOptions, label, `onLineMenuPick('${kind}', ${idx}, value)`)}
+                <button type="button" class="picker-trigger" style="padding:8px 10px;font-size:14px;border-radius:10px" onclick="openMenuPickerModal('${kind}', ${idx})">
+                  <span style="color:${matched ? 'var(--ink)' : 'var(--muted)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(label)}</span>
+                  <span style="color:var(--muted);flex-shrink:0">▾</span>
+                </button>
                 <input type="number" min="1" step="1" value="${Number(ln.qty)||1}" oninput="onLineQtyPick('${kind}', ${idx}, this.value)">
                 <button type="button" class="btn btn-danger btn-sm" style="padding:7px" onclick="removeLine('${kind}', ${idx})">×</button>
               </div>
@@ -1166,6 +1170,77 @@
           <button type="button" class="btn btn-soft btn-sm" style="margin-top:8px;width:100%" onclick="addLine('${kind}')">+ เพิ่มแถว${kind === 'resend' ? 'ส่งใหม่' : 'ผิด/เสีย'}</button>
         </div>
       `;
+    }
+
+    function openMenuPickerModal(kind, idx) {
+      menuPickerState = { kind, idx, category: 'ทั้งหมด', search: '' };
+      renderMenuPickerModalContent();
+    }
+
+    function renderMenuPickerModalContent() {
+      const { kind, idx, category, search } = menuPickerState;
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      const currentMenuId = arr[idx]?.menuId || '';
+      const categories = ['ทั้งหมด', 'กล่อง', 'ชิ้น', 'กระปุก', 'ถ้วย'];
+
+      const filtered = (db.menus || []).filter(m => {
+        if (m.active === false) return false;
+        if (category !== 'ทั้งหมด' && m.unit !== category) return false;
+        if (search && !String(m.name || '').toLowerCase().includes(search.toLowerCase())) return false;
+        return true;
+      });
+
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px">
+          <strong style="font-size:16px">เลือกเมนูรายการ</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="chips" style="margin-bottom:10px">
+          ${categories.map(cat => `
+            <button type="button" class="chip ${category === cat ? 'active' : ''}" onclick="menuPickerState.category='${cat}';renderMenuPickerModalContent()">${cat}</button>
+          `).join('')}
+        </div>
+        <input placeholder="ค้นหาชื่อเมนู..." value="${escapeAttr(search)}" oninput="menuPickerState.search=this.value;renderMenuPickerListOnly()" style="margin-bottom:10px">
+        <div class="ios-option-list" id="menuPickerList" style="max-height:50dvh;overflow-y:auto">
+          ${buildMenuPickerRows(filtered, currentMenuId)}
+        </div>
+      `, { centered: true });
+    }
+
+    function renderMenuPickerListOnly() {
+      const { kind, idx, category, search } = menuPickerState;
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      const currentMenuId = arr[idx]?.menuId || '';
+      const filtered = (db.menus || []).filter(m => {
+        if (m.active === false) return false;
+        if (category !== 'ทั้งหมด' && m.unit !== category) return false;
+        if (search && !String(m.name || '').toLowerCase().includes(search.toLowerCase())) return false;
+        return true;
+      });
+      const box = document.getElementById('menuPickerList');
+      if (box) box.innerHTML = buildMenuPickerRows(filtered, currentMenuId);
+    }
+
+    function buildMenuPickerRows(list, currentMenuId) {
+      if (!list.length) {
+        return `<div class="muted" style="padding:18px;text-align:center">ไม่พบเมนูในหมวดนี้</div>`;
+      }
+      return list.map(m => `
+        <button type="button" class="ios-option-row ${m.id === currentMenuId ? 'selected' : ''}" onclick="selectMenuFromModal('${escapeAttr(m.id)}')">
+          <span>${escapeHtml(m.name)}</span>
+          <span class="ios-check-circle">✓</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMenuFromModal(menuId) {
+      const { kind, idx } = menuPickerState;
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      if (arr[idx]) arr[idx].menuId = menuId;
+      saveDraft();
+      calcDamage();
+      closeModal();
+      renderCurrentView();
     }
 
     function onLineMenuPick(kind, idx, val) {
