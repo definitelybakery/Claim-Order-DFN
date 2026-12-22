@@ -59,11 +59,11 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      padding: calc(28px + env(safe-area-inset-top)) 16px 14px;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
     .topbar {
       width: 100%;
@@ -104,7 +104,7 @@
       max-width: 720px;
       margin: 0 auto;
       background: #ffffff;
-      padding: calc(88px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+      padding: calc(118px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 1024px) {
@@ -118,6 +118,7 @@
       }
       .fixed-header {
         left: 248px !important;
+        padding-top: calc(20px + env(safe-area-inset-top)) !important;
         padding-left: 28px !important;
         padding-right: 28px !important;
       }
@@ -131,7 +132,7 @@
         width: calc(100% - 248px) !important;
         min-height: 100dvh !important;
         overflow: visible !important;
-        padding-top: calc(96px + env(safe-area-inset-top)) !important;
+        padding-top: calc(110px + env(safe-area-inset-top)) !important;
         padding-bottom: 140px !important;
       }
       .bottom-nav {
@@ -142,6 +143,7 @@
         right: auto !important;
         width: 248px !important;
         padding: 0 !important;
+        background: transparent !important;
         justify-content: flex-start !important;
         pointer-events: auto !important;
         z-index: 50 !important;
@@ -216,7 +218,6 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
-    /* หน้าแรกสไตล์การ์ดโมเดิร์นสีขาว (อิงแนวคิดจัดวางแบบ Apple Fitness) */
     .home-hero-card {
       background: #ffffff;
       color: var(--ink);
@@ -322,19 +323,6 @@
       margin-bottom: 8px;
     }
     .home-issue-item:last-child { margin-bottom: 0; }
-
-    .stat-card {
-      background: var(--card); border: 1px solid #eef0f3; border-radius: 16px; padding: 12px;
-      position: relative; overflow: hidden;
-    }
-    .stat-card.hi { background: var(--ios-orange-soft); border-color: #fde1b8; }
-    .stat-card.blue { background: var(--primary-soft); border-color: #cde2ff; }
-    .stat-card.green { background: var(--ios-green-soft); border-color: #c8f0d3; }
-    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--ink); letter-spacing: -0.02em; }
-    .stat-card.hi .stat-val { color: #c76b00; }
-    .stat-card.blue .stat-val { color: var(--primary); }
-    .stat-card.green .stat-val { color: #1b8a3b; }
 
     .btn {
       border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-family: inherit;
@@ -491,14 +479,22 @@
     .muted { color: var(--muted); font-size: 12px; }
 
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
-      display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 30;
+      display: flex; justify-content: center;
+      padding: 6px 14px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 72%, rgba(255, 255, 255, 0));
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      isolation: isolate;
     }
     .nav-inner {
-      pointer-events: auto; width: 100%; max-width: 520px; background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 999px;
+      pointer-events: auto; width: 100%; max-width: 520px; background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 999px;
       box-shadow: 0 8px 28px rgba(17, 24, 39, 0.1);
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px;
     }
@@ -565,7 +561,7 @@
     .pdf-bar .btn { padding: 8px 6px; font-size: 11.5px; }
     .preview-img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; }
 
-    /* เอกสาร A4 (คงรูปแบบเดิมเป๊ะ 100%) */
+    /* เอกสาร A4 */
     .quick-a4-frame {
       background: #eef2ef; border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
     }
@@ -679,23 +675,23 @@
     <div class="nav-inner">
       <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        หน้าแรก
+        <span data-i18n="navHome">หน้าแรก</span>
       </button>
       <button type="button" class="nav-btn" data-tab="create" onclick="switchTab('create')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-        ออกใบเคลม
+        <span data-i18n="navCreate">ออกใบเคลม</span>
       </button>
       <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        ประวัติ
+        <span data-i18n="navHistory">ประวัติ</span>
       </button>
       <button type="button" class="nav-btn" data-tab="customers" onclick="switchTab('customers')">
         <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        ลูกค้า
+        <span data-i18n="navCustomers">ลูกค้า</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        ตั้งค่า
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="navSettings">ตั้งค่า</span>
       </button>
     </div>
   </nav>
@@ -710,6 +706,108 @@
     const DEFAULT_ICON_URL = 'https://drive.google.com/thumbnail?id=17UlzNGzA9kOMqaPW28COB4AQdIdalJoM&sz=w512';
     const CACHE_KEY = 'claim_dfn_cache_v4';
     const DRAFT_KEY = 'claim_dfn_draft_v4';
+    const LANG_KEY = 'claim_dfn_lang_v1';
+
+    let appLang = localStorage.getItem(LANG_KEY) || 'th';
+    const I18N = {
+      th: {
+        siteTitleDefault: 'แบบบันทึกการออกใบเคลม',
+        syncUpdated: 'อัปเดตล่าสุด',
+        syncing: 'กำลังซิงก์...',
+        refreshing: 'กำลังรีเฟรช...',
+        offline: 'แคชในเครื่อง',
+        navHome: 'หน้าแรก',
+        navCreate: 'ออกใบเคลม',
+        navHistory: 'ประวัติ',
+        navCustomers: 'ลูกค้า',
+        navSettings: 'ตั้งค่า',
+        overviewTitle: 'ภาพรวมรายวัน / ช่วงเวลา',
+        showAllDate: 'แสดงทั้งหมด (กดเพื่อเลือกวัน)',
+        pickDate: 'เลือกวัน',
+        pending: 'รออนุมัติ',
+        reshipping: 'กำลังจัดส่งใหม่',
+        closed: 'ปิดเคส / สำเร็จ',
+        caseUnit: 'เคส',
+        deductSummary: 'สรุปยอดหักพนักงาน',
+        inst1: 'งวดที่ 1',
+        inst2: 'งวดที่ 2',
+        baht: 'บาท',
+        monthTotal: 'รวมทั้งเดือน',
+        noDeduct: 'ยังไม่มีรายการหักพนักงานในเดือนนี้',
+        issueTrack: 'ติดตามปัญหาที่ต้องแก้ไข',
+        noIssues: 'ไม่มีปัญหาค้างแก้ไข',
+        settingsTitle: 'การตั้งค่าระบบ',
+        setCompany: 'ข้อมูลบริษัท & ชื่อหัวเว็บ / โลโก้',
+        setCompanySub: 'รวมที่อยู่บริษัท เลขภาษี และโลโก้',
+        setMenus: 'จัดการเมนูขนม & สีกล่อง',
+        setClaims: 'รายละเอียดการเคลม',
+        setClaimsSub: 'ช่องทางสั่งซื้อ & ประเภทการเคลม',
+        setStaffForm: 'เพิ่ม / แก้ไขข้อมูลพนักงาน',
+        setStaffFormSub: 'จัดการรหัส แผนก สถานะ',
+        setStaffList: 'รายชื่อพนักงาน',
+        setLang: 'ภาษา',
+        setLangSub: 'ไทย',
+        back: 'ย้อนกลับ',
+        langTitle: 'เลือกภาษา',
+        langChanged: 'เปลี่ยนภาษาเรียบร้อย'
+      },
+      en: {
+        siteTitleDefault: 'Claim Order Form',
+        syncUpdated: 'Up to date',
+        syncing: 'Syncing...',
+        refreshing: 'Refreshing...',
+        offline: 'Local cache',
+        navHome: 'Home',
+        navCreate: 'New Claim',
+        navHistory: 'History',
+        navCustomers: 'Customers',
+        navSettings: 'Settings',
+        overviewTitle: 'Daily / Period Overview',
+        showAllDate: 'Showing all (tap to filter)',
+        pickDate: 'Select Date',
+        pending: 'Pending',
+        reshipping: 'Reshipping',
+        closed: 'Closed / Done',
+        caseUnit: 'cases',
+        deductSummary: 'Staff Deduction Summary',
+        inst1: 'Period 1',
+        inst2: 'Period 2',
+        baht: 'THB',
+        monthTotal: 'Monthly Total',
+        noDeduct: 'No staff deductions this month',
+        issueTrack: 'Issues to Resolve',
+        noIssues: 'No pending issues',
+        settingsTitle: 'System Settings',
+        setCompany: 'Company Info, Title & Logo',
+        setCompanySub: 'Address, Tax ID, and Logo',
+        setMenus: 'Bakery Menu & Box Colors',
+        setClaims: 'Claim Details',
+        setClaimsSub: 'Order channels & claim types',
+        setStaffForm: 'Add / Edit Staff',
+        setStaffFormSub: 'Manage code, department & status',
+        setStaffList: 'Staff Directory',
+        setLang: 'Language',
+        setLangSub: 'English',
+        back: 'Back',
+        langTitle: 'Select Language',
+        langChanged: 'Language updated'
+      }
+    };
+    function t(key) { return (I18N[appLang] && I18N[appLang][key]) || I18N.th[key] || key; }
+    function applyNavLang() {
+      document.documentElement.lang = appLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+    }
+    function setAppLanguage(lang) {
+      appLang = lang === 'en' ? 'en' : 'th';
+      localStorage.setItem(LANG_KEY, appLang);
+      applyNavLang();
+      renderHeader();
+      renderCurrentView();
+      showToast(t('langChanged'));
+    }
 
     const DEFAULT_DB = {
       company: {
@@ -803,6 +901,25 @@
     });
     window.addEventListener('hashchange', () => openHashDocIfPresent());
 
+    (function lockBottomNavOnKeyboard() {
+      const nav = document.querySelector('.bottom-nav');
+      if (!nav) return;
+      document.addEventListener('focusin', e => {
+        if (window.innerWidth >= 1024) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          nav.style.opacity = '0';
+          nav.style.pointerEvents = 'none';
+        }
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          nav.style.opacity = '';
+          nav.style.pointerEvents = '';
+          window.scrollTo({ left: 0, top: window.scrollY, behavior: 'instant' });
+        }, 120);
+      });
+    })();
+
     function createEmptyDraft() {
       return {
         channel: 'Tiktok', claimTypes: [], accountName: '', recipientName: '', phone: '',
@@ -851,7 +968,7 @@
       if (!btn) return;
       btn.disabled = draftUndoStack.length === 0;
       const lbl = document.getElementById('undoDraftLabel');
-      if (lbl) lbl.textContent = draftUndoStack.length ? `ย้อนกลับ (${draftUndoStack.length})` : 'ย้อนกลับ';
+      if (lbl) lbl.textContent = draftUndoStack.length ? `${t('back')} (${draftUndoStack.length})` : t('back');
     }
 
     function undoDraftStep() {
@@ -908,9 +1025,9 @@
         </div>
         <div class="muted" style="margin-bottom:10px">แตะเพื่อเลือกได้หลายข้อ</div>
         <div class="ios-option-list" id="claimTypesList">
-          ${types.map(t => `
-            <button type="button" class="ios-option-row ${selected.has(t) ? 'selected' : ''}" onclick="toggleClaimTypeOption('${escapeAttr(t)}', this)">
-              <span>${escapeHtml(t)}</span>
+          ${types.map(tItem => `
+            <button type="button" class="ios-option-row ${selected.has(tItem) ? 'selected' : ''}" onclick="toggleClaimTypeOption('${escapeAttr(tItem)}', this)">
+              <span>${escapeHtml(tItem)}</span>
               <span class="ios-check-circle">✓</span>
             </button>
           `).join('')}
@@ -942,7 +1059,7 @@
         label.style.color = selected.length ? 'var(--ink)' : 'var(--muted)';
       }
       if (tagsBox) {
-        tagsBox.innerHTML = selected.map(t => `<span class="picker-tag">${escapeHtml(t)}</span>`).join('');
+        tagsBox.innerHTML = selected.map(tItem => `<span class="picker-tag">${escapeHtml(tItem)}</span>`).join('');
       }
     }
 
@@ -1053,18 +1170,18 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+      const tEl = document.getElementById('toast');
+      tEl.textContent = msg;
+      tEl.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+      showToast._timer = setTimeout(() => tEl.classList.remove('show'), 2500);
     }
 
     function setSaving(flag, title = 'กำลังบันทึกข้อมูล...', sub = 'ห้ามกดซ้ำ ระบบกำลังอัปเดต') {
       isSaving = flag;
-      const t = document.getElementById('savingTitle');
+      const tEl = document.getElementById('savingTitle');
       const s = document.getElementById('savingSub');
-      if (t) t.textContent = title;
+      if (tEl) tEl.textContent = title;
       if (s) s.textContent = sub;
       document.getElementById('savingOverlay')?.classList.toggle('show', flag);
       const subBtn = document.getElementById('saveClaimBtn');
@@ -1072,7 +1189,7 @@
     }
 
     async function apiPost(payload) {
-      setSyncState('syncing', 'กำลังซิงก์...');
+      setSyncState('syncing', t('syncing'));
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
@@ -1083,12 +1200,12 @@
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
           renderCurrentView();
-          setSyncState('', 'อัปเดตล่าสุด');
+          setSyncState('', t('syncUpdated'));
           return json;
         }
         throw new Error('Sync failed');
       } catch {
-        setSyncState('offline', 'แคชในเครื่อง');
+        setSyncState('offline', t('offline'));
         return null;
       }
     }
@@ -1105,7 +1222,7 @@
     }
 
     async function syncFromServer(notify = false) {
-      setSyncState('syncing', 'กำลังรีเฟรช...');
+      setSyncState('syncing', t('refreshing'));
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 10000);
@@ -1117,17 +1234,17 @@
           renderHeader();
           renderCurrentView();
           openHashDocIfPresent();
-          setSyncState('', 'อัปเดตล่าสุด');
-          if (notify) showToast('รีเฟรชข้อมูลสำเร็จ');
+          setSyncState('', t('syncUpdated'));
+          if (notify) showToast(appLang === 'en' ? 'Data refreshed' : 'รีเฟรชข้อมูลสำเร็จ');
           return;
         }
         throw new Error('Bad response');
       } catch {
-        setSyncState('offline', 'โหมดแคชในเครื่อง');
+        setSyncState('offline', t('offline'));
         renderHeader();
         renderCurrentView();
         openHashDocIfPresent();
-        if (notify) showToast('รีเฟรชจากแคชในเครื่องแล้ว');
+        if (notify) showToast(appLang === 'en' ? 'Loaded from local cache' : 'รีเฟรชจากแคชในเครื่องแล้ว');
       }
     }
 
@@ -1139,7 +1256,7 @@
 
     function renderHeader() {
       const c = db.company || DEFAULT_DB.company;
-      document.getElementById('headerTitle').textContent = c.siteTitle || 'แบบบันทึกการออกใบเคลม';
+      document.getElementById('headerTitle').textContent = appLang === 'en' ? t('siteTitleDefault') : (c.siteTitle || t('siteTitleDefault'));
       document.getElementById('headerSubtitle').textContent = c.brandSubtitle || "Definitely's Bakery";
       const activeLogo = c.logoBase64 || DEFAULT_ICON_URL;
       document.getElementById('headerLogo').innerHTML = `<img src="${activeLogo}" alt="logo" onerror="this.parentElement.textContent='DFN'">`;
@@ -1204,16 +1321,16 @@
         if (c.installment === 'งวดที่ 2') inst2 += claimSum; else inst1 += claimSum;
       });
 
-      const issueList = list.filter(c => (c.claimTypes || []).some(t => t.includes('ส่งของผิด') || t.includes('ไม่ครบ') || t.includes('เสียหาย')));
+      const issueList = list.filter(c => (c.claimTypes || []).some(tItem => tItem.includes('ส่งของผิด') || tItem.includes('ไม่ครบ') || tItem.includes('เสียหาย')));
 
       return `
         <div class="home-hero-card">
           <div class="home-hero-top">
             <div style="min-width:0">
-              <div class="home-hero-title">ภาพรวมรายวัน / ช่วงเวลา</div>
-              <div class="home-hero-sub">${homeDateFrom || homeDateTo ? `${escapeHtml(homeDatePreset)} (${escapeHtml(homeDateFrom || '-')} ถึง ${escapeHtml(homeDateTo || '-')})` : 'แสดงทั้งหมด (กดเพื่อเลือกวัน)'}</div>
+              <div class="home-hero-title">${t('overviewTitle')}</div>
+              <div class="home-hero-sub">${homeDateFrom || homeDateTo ? `${escapeHtml(homeDatePreset)} (${escapeHtml(homeDateFrom || '-')} - ${escapeHtml(homeDateTo || '-')})` : t('showAllDate')}</div>
             </div>
-            <button type="button" class="home-date-btn" onclick="openDateModal()">เลือกวัน</button>
+            <button type="button" class="home-date-btn" onclick="openDateModal()">${t('pickDate')}</button>
           </div>
           <div class="home-rings-row">
             <svg class="home-rings-svg" viewBox="0 0 108 108">
@@ -1229,50 +1346,50 @@
             </svg>
             <div class="home-metrics-col">
               <div>
-                <div class="home-metric-lbl">รออนุมัติ</div>
-                <div class="home-metric-val orange">${pendingCount} เคส</div>
+                <div class="home-metric-lbl">${t('pending')}</div>
+                <div class="home-metric-val orange">${pendingCount} ${t('caseUnit')}</div>
               </div>
               <div>
-                <div class="home-metric-lbl">กำลังจัดส่งใหม่</div>
-                <div class="home-metric-val blue">${reshipCount} เคส</div>
+                <div class="home-metric-lbl">${t('reshipping')}</div>
+                <div class="home-metric-val blue">${reshipCount} ${t('caseUnit')}</div>
               </div>
               <div>
-                <div class="home-metric-lbl">ปิดเคส / สำเร็จ</div>
-                <div class="home-metric-val green">${doneCount} เคส</div>
+                <div class="home-metric-lbl">${t('closed')}</div>
+                <div class="home-metric-val green">${doneCount} ${t('caseUnit')}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
+        <div class="section-title"><span>${t('deductSummary')} (${monthKey})</span></div>
         <div class="home-bento-grid">
           <div class="home-bento-card">
-            <div class="home-bento-head"><span>งวดที่ 1</span><span style="color:#9ca3af">›</span></div>
+            <div class="home-bento-head"><span>${t('inst1')}</span><span style="color:#9ca3af">›</span></div>
             <div>
               <div class="home-bento-val purple">${formatNum(inst1)}</div>
-              <div class="home-bento-sub">บาท</div>
+              <div class="home-bento-sub">${t('baht')}</div>
             </div>
           </div>
           <div class="home-bento-card">
-            <div class="home-bento-head"><span>งวดที่ 2</span><span style="color:#9ca3af">›</span></div>
+            <div class="home-bento-head"><span>${t('inst2')}</span><span style="color:#9ca3af">›</span></div>
             <div>
               <div class="home-bento-val cyan">${formatNum(inst2)}</div>
-              <div class="home-bento-sub">บาท</div>
+              <div class="home-bento-sub">${t('baht')}</div>
             </div>
           </div>
         </div>
 
         <div class="home-dark-panel">
           <div class="row-between" style="margin-bottom:${staffMap.size ? '6px' : '0'}">
-            <span style="font-size:13px;color:#374151;font-weight:600">รวมทั้งเดือน</span>
-            <strong style="font-size:20px;color:#16a34a">${formatNum(monthTotal)} <span style="font-size:12px;color:#6b7280;font-weight:500">บาท</span></strong>
+            <span style="font-size:13px;color:#374151;font-weight:600">${t('monthTotal')}</span>
+            <strong style="font-size:20px;color:#16a34a">${formatNum(monthTotal)} <span style="font-size:12px;color:#6b7280;font-weight:500">${t('baht')}</span></strong>
           </div>
           ${staffMap.size
             ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="home-dark-row"><span style="color:#111827">${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('')
-            : '<div style="font-size:12px;color:#6b7280;margin-top:6px">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
+            : `<div style="font-size:12px;color:#6b7280;margin-top:6px">${t('noDeduct')}</div>`}
         </div>
 
-        <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge red">${issueList.length} เคส</span></div>
+        <div class="section-title"><span>${t('issueTrack')}</span><span class="badge red">${issueList.length} ${t('caseUnit')}</span></div>
         <div class="home-dark-panel">
           ${issueList.length ? issueList.slice(0, 6).map(c => `
             <div class="home-issue-item">
@@ -1283,7 +1400,7 @@
               <div style="font-size:11.5px;color:#6b7280;margin-top:3px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
               <div style="font-size:13px;color:#111827;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
             </div>
-          `).join('') : '<div style="font-size:12.5px;color:#6b7280">ไม่มีปัญหาค้างแก้ไข</div>'}
+          `).join('') : `<div style="font-size:12.5px;color:#6b7280">${t('noIssues')}</div>`}
         </div>
       `;
     }
@@ -1419,13 +1536,6 @@
       renderCurrentView();
     }
 
-    function onLineMenuPick(kind, idx, val) {
-      const code = (val || '').split(' | ')[0];
-      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
-      if (arr[idx]) arr[idx].menuId = (db.menus || []).some(m => m.id === code) ? code : '';
-      saveDraft(); calcDamage();
-    }
-
     function onLineQtyPick(kind, idx, val) {
       const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
       if (arr[idx]) arr[idx].qty = Math.max(1, Number(val) || 1);
@@ -1462,7 +1572,7 @@
           <div style="display:flex;gap:6px;align-items:center">
             <button type="button" id="undoDraftBtn" class="undo-btn" onclick="undoDraftStep()" ${draftUndoStack.length?'':'disabled'}>
               <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-              <span id="undoDraftLabel">${draftUndoStack.length ? `ย้อนกลับ (${draftUndoStack.length})` : 'ย้อนกลับ'}</span>
+              <span id="undoDraftLabel">${draftUndoStack.length ? `${t('back')} (${draftUndoStack.length})` : t('back')}</span>
             </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="clearFormDraft()">ล้างร่าง</button>
           </div>
@@ -1480,7 +1590,7 @@
               <span style="color:var(--muted);font-size:16px">›</span>
             </button>
             <div class="picker-tags" id="claimTypeTags">
-              ${selectedTypes.map(t => `<span class="picker-tag">${escapeHtml(t)}</span>`).join('')}
+              ${selectedTypes.map(tItem => `<span class="picker-tag">${escapeHtml(tItem)}</span>`).join('')}
             </div>
 
             <div class="grid-2">
@@ -1717,7 +1827,7 @@
       const activeMonthLabel = historyFilterMonth || new Date().toISOString().slice(0, 7);
 
       return `
-        <div class="chips" style="margin-bottom:10px">${tabs.map(t => `<button type="button" class="chip ${historyFilterStatus===t?'active':''}" onclick="historyFilterStatus='${t}';renderCurrentView()">${t}</button>`).join('')}</div>
+        <div class="chips" style="margin-bottom:10px">${tabs.map(tItem => `<button type="button" class="chip ${historyFilterStatus===tItem?'active':''}" onclick="historyFilterStatus='${tItem}';renderCurrentView()">${tItem}</button>`).join('')}</div>
         <div class="pdf-bar">
           <button type="button" class="btn btn-soft" onclick="exportRangePdf('day','share')">PDF วันนี้</button>
           <button type="button" class="btn btn-soft" onclick="exportRangePdf('7days','share')">PDF 7 วันย้อนหลัง</button>
@@ -2288,49 +2398,74 @@
 
     function renderSettingsView(container) {
       const menuCards = `
-        <div class="section-title"><span>การตั้งค่าระบบ</span></div>
+        <div class="section-title"><span>${t('settingsTitle')}</span></div>
         <div class="card white-list">
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='company';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="set-icon" style="background:#111827"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div>
-              <div><strong style="font-size:14.5px">ข้อมูลบริษัท & ชื่อหัวเว็บ / โลโก้</strong><div class="muted">รวมที่อยู่บริษัท เลขภาษี และโลโก้</div></div>
+              <div><strong style="font-size:14.5px">${t('setCompany')}</strong><div class="muted">${t('setCompanySub')}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='menus';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="set-icon" style="background:var(--ios-orange)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
-              <div><strong style="font-size:14.5px">จัดการเมนูขนม & สีกล่อง</strong><div class="muted">เมนู ${(db.menus||[]).length} รายการ · สีกล่อง ${(db.settings.boxColors||[]).length} สี</div></div>
+              <div><strong style="font-size:14.5px">${t('setMenus')}</strong><div class="muted">${(db.menus||[]).length} / ${(db.settings.boxColors||[]).length}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='claims';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="set-icon" style="background:var(--ios-purple)"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
-              <div><strong style="font-size:14.5px">รายละเอียดการเคลม</strong><div class="muted">ช่องทางสั่งซื้อ & ประเภทการเคลม</div></div>
+              <div><strong style="font-size:14.5px">${t('setClaims')}</strong><div class="muted">${t('setClaimsSub')}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffForm';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="set-icon" style="background:var(--ios-green)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></div>
-              <div><strong style="font-size:14.5px">เพิ่ม / แก้ไขข้อมูลพนักงาน</strong><div class="muted">จัดการรหัส แผนก สถานะ</div></div>
+              <div><strong style="font-size:14.5px">${t('setStaffForm')}</strong><div class="muted">${t('setStaffFormSub')}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffList';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="set-icon" style="background:#111827"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-              <div><strong style="font-size:14.5px">รายชื่อพนักงาน</strong><div class="muted">ทั้งหมด ${(db.staff||[]).length} คน</div></div>
+              <div><strong style="font-size:14.5px">${t('setStaffList')}</strong><div class="muted">${(db.staff||[]).length}</div></div>
+            </div>
+            <span style="color:#9ca3af;font-size:18px">›</span>
+          </div>
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='language';renderCurrentView()">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="set-icon" style="background:#0284c7"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+              <div><strong style="font-size:14.5px">${t('setLang')}</strong><div class="muted">${t('setLangSub')}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
         </div>
       `;
-      const backBtn = `<button type="button" class="undo-btn" style="margin-bottom:10px" onclick="settingsSubView='menu';renderCurrentView()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>ย้อนกลับ</span></button>`;
+      const backBtn = `<button type="button" class="undo-btn" style="margin-bottom:10px" onclick="settingsSubView='menu';renderCurrentView()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>${t('back')}</span></button>`;
       const c = db.company || DEFAULT_DB.company;
 
       if (settingsSubView === 'menu') { container.innerHTML = menuCards; return; }
+      if (settingsSubView === 'language') {
+        container.innerHTML = backBtn + `
+          <div class="card">
+            <strong style="display:block;margin-bottom:10px">${t('langTitle')}</strong>
+            <div class="ios-option-list">
+              <button type="button" class="ios-option-row ${appLang === 'th' ? 'selected' : ''}" onclick="setAppLanguage('th')">
+                <span>ไทย</span>
+                <span class="ios-check-circle">✓</span>
+              </button>
+              <button type="button" class="ios-option-row ${appLang === 'en' ? 'selected' : ''}" onclick="setAppLanguage('en')">
+                <span>English</span>
+                <span class="ios-check-circle">✓</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
       if (settingsSubView === 'company') {
         container.innerHTML = backBtn + `
           <div class="card">
@@ -2402,6 +2537,7 @@
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function escapeAttr(s) { return escapeHtml(s); }
 
+    applyNavLang();
     renderHeader();
     renderCurrentView();
     openHashDocIfPresent();
