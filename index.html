@@ -691,7 +691,7 @@
         <span data-i18n="navCustomers">ลูกค้า</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span data-i18n="navSettings">ตั้งค่า</span>
       </button>
     </div>
@@ -923,6 +923,7 @@
 
     function createEmptyDraft() {
       return {
+        claimDate: new Date().toISOString().slice(0, 10),
         channel: 'Tiktok', claimTypes: [], accountName: '', recipientName: '', phone: '',
         orderCode: '', newAddress: '', issueDetail: '',
         resendLines: [{ menuId: '', qty: 1 }], wrongLines: [{ menuId: '', qty: 1 }],
@@ -937,6 +938,7 @@
         const raw = localStorage.getItem(DRAFT_KEY);
         if (!raw) return createEmptyDraft();
         const d = Object.assign(createEmptyDraft(), JSON.parse(raw));
+        if (!d.claimDate) d.claimDate = new Date().toISOString().slice(0, 10);
         if (!Array.isArray(d.resendLines) || !d.resendLines.length) d.resendLines = [{ menuId: '', qty: 1 }];
         if (!Array.isArray(d.wrongLines) || !d.wrongLines.length) d.wrongLines = [{ menuId: '', qty: 1 }];
         return d;
@@ -986,16 +988,34 @@
       }
     }
 
-    function getNextClaimId() {
-      const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const seq = String((db.claims || []).filter(c => (c.claimId || '').includes(ymd)).length + 1).padStart(3, '0');
-      return `CLM-${ymd}${seq}`;
+    function getNextClaimId(dateStr) {
+      const cleanDate = (dateStr || draftState?.claimDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const ymd = cleanDate.replace(/-/g, '');
+      const prefix = `CLM-${ymd}`;
+      let maxSeq = 0;
+      (db.claims || []).forEach(c => {
+        const id = String(c.claimId || '');
+        if (id.startsWith(prefix)) {
+          const tail = id.slice(prefix.length);
+          const n = parseInt(tail, 10);
+          if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+        }
+      });
+      return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+    }
+
+    function onClaimDateChange(val) {
+      draftState.claimDate = val || new Date().toISOString().slice(0, 10);
+      saveDraft();
+      const badge = document.getElementById('claimNoBadge');
+      if (badge && !editingClaimId) badge.textContent = getNextClaimId(draftState.claimDate);
     }
 
     function captureFormDraft() {
       if (currentTab !== 'create') return;
       const g = id => document.getElementById(id);
       if (!g('fAccount')) return;
+      if (g('fClaimDate')) draftState.claimDate = g('fClaimDate').value || draftState.claimDate || new Date().toISOString().slice(0, 10);
       draftState.channel = ddValues.channel || draftState.channel;
       draftState.accountName = g('fAccount').value;
       draftState.recipientName = g('fRecipient').value;
@@ -1558,7 +1578,8 @@
     }
 
     function renderCreateClaim() {
-      const claimNo = editingClaimId || getNextClaimId();
+      const pickedDate = draftState.claimDate || new Date().toISOString().slice(0, 10);
+      const claimNo = editingClaimId || getNextClaimId(pickedDate);
       const staffSelSet = new Set(draftState.staffSelected || []);
       const channels = db.settings.channels || ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'];
       const statuses = db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส'];
@@ -1568,7 +1589,7 @@
         <div class="section-title">
           <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'}</span>
-            <span class="badge id">${escapeHtml(claimNo)}</span>
+            <span class="badge id" id="claimNoBadge">${escapeHtml(claimNo)}</span>
           </span>
           <div style="display:flex;gap:6px;align-items:center">
             <button type="button" id="undoDraftBtn" class="undo-btn" onclick="undoDraftStep()" ${draftUndoStack.length?'':'disabled'}>
@@ -1580,8 +1601,16 @@
         </div>
         <form id="claimForm" onsubmit="submitClaim(event)" oninput="captureFormDraft()">
           <div class="card">
-            <label>ช่องทางสั่งซื้อ<span class="req">*</span></label>
-            ${renderDropdown('channel', channels, draftState.channel || channels[0])}
+            <div class="grid-2">
+              <div>
+                <label>ช่องทางสั่งซื้อ<span class="req">*</span></label>
+                ${renderDropdown('channel', channels, draftState.channel || channels[0])}
+              </div>
+              <div>
+                <label>วันที่เคลม<span class="req">*</span></label>
+                <input id="fClaimDate" type="date" required value="${escapeAttr(pickedDate)}" onchange="onClaimDateChange(this.value)" style="min-height:43px;height:43px">
+              </div>
+            </div>
 
             <label>ประเภทการเคลม<span class="req">*</span> (เลือกได้หลายข้อ)</label>
             <button type="button" class="picker-trigger" onclick="openClaimTypesModal()">
@@ -1732,7 +1761,9 @@
       if (!(draftState.claimTypes || []).length) return showToast('กรุณาเลือกประเภทการเคลมอย่างน้อย 1 ข้อ');
       if (!(draftState.proofs || []).length) return showToast('กรุณาอัปโหลดหลักฐานรูปภาพอย่างน้อย 1 รูป');
 
-      const claimId = editingClaimId || getNextClaimId();
+      const now = new Date();
+      const pickedDate = (draftState.claimDate || now.toISOString().slice(0, 10)).slice(0, 10);
+      const claimId = editingClaimId || getNextClaimId(pickedDate);
       const channel = draftState.channel || 'Tiktok';
       const accountName = (draftState.accountName || '').trim();
       const orderCode = (draftState.orderCode || '').trim();
@@ -1765,11 +1796,12 @@
           return { code, nickname: st?.nickname || code, amount: Number(draftState.staffAmounts?.[code]) || 0 };
         });
         const refundMethodVal = draftState.refundMethod || 'ไม่คืนเงิน';
-        const now = new Date();
+        const existingClaim = editingClaimId ? db.claims.find(c => c.claimId === editingClaimId) : null;
+        const timePart = (existingClaim?.createdAt || now.toISOString()).slice(11) || now.toISOString().slice(11);
         const claim = {
           claimId,
-          createdAt: editingClaimId ? ((db.claims.find(c => c.claimId === editingClaimId)?.createdAt) || now.toISOString()) : now.toISOString(),
-          monthKey: now.toISOString().slice(0, 7),
+          createdAt: `${pickedDate}T${timePart}`,
+          monthKey: pickedDate.slice(0, 7),
           channel, claimTypes: draftState.claimTypes || [], accountName,
           recipientName: (draftState.recipientName || '').trim(),
           phone: (draftState.phone || '').replace(/[^0-9]/g, '').trim(),
@@ -2343,6 +2375,7 @@
       const staffAmounts = {};
       (c.staffDeductions || []).forEach(s => { staffAmounts[s.code] = Number(s.amount) || 0; });
       draftState = {
+        claimDate: (c.createdAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
         channel: c.channel || 'Tiktok', claimTypes: [...(c.claimTypes || [])], accountName: c.accountName || '',
         recipientName: c.recipientName || '', phone: c.phone || '', orderCode: c.orderCode || '',
         newAddress: c.newAddress || '', issueDetail: c.issueDetail || '',
