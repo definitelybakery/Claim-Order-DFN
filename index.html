@@ -59,11 +59,11 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      padding: calc(28px + env(safe-area-inset-top)) 16px 12px;
     }
     .topbar {
       width: 100%;
@@ -104,7 +104,7 @@
       max-width: 720px;
       margin: 0 auto;
       background: #ffffff;
-      padding: calc(88px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+      padding: calc(108px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 1024px) {
@@ -131,7 +131,7 @@
         width: calc(100% - 248px) !important;
         min-height: 100dvh !important;
         overflow: visible !important;
-        padding-top: calc(96px + env(safe-area-inset-top)) !important;
+        padding-top: calc(114px + env(safe-area-inset-top)) !important;
         padding-bottom: 140px !important;
       }
       .bottom-nav {
