@@ -23,9 +23,9 @@
       --surface-soft: #ffffff;
       --ink: #111827;
       --muted: #6b7280;
-      --primary: #007aff;
-      --primary-dark: #0062cc;
-      --primary-soft: #eaf3ff;
+      --primary: #111827;
+      --primary-dark: #000000;
+      --primary-soft: #f3f4f6;
       --accent: #e5f1ff;
       --accent-border: #bfd9ff;
       --ios-green: #34c759;
@@ -216,14 +216,15 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
-    /* หน้าแรกสไตล์การ์ดโมเดิร์น (อิงแนวคิดจัดวางแบบ Apple Fitness) */
+    /* หน้าแรกสไตล์การ์ดโมเดิร์นสีขาว (อิงแนวคิดจัดวางแบบ Apple Fitness) */
     .home-hero-card {
-      background: #141416;
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--border);
       border-radius: 22px;
       padding: 16px 18px;
       margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.14);
+      box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
     }
     .home-hero-top {
       display: flex;
@@ -232,12 +233,12 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .home-hero-title { font-size: 15px; font-weight: 700; color: #ffffff; }
-    .home-hero-sub { font-size: 11.5px; color: #a1a1aa; margin-top: 2px; }
+    .home-hero-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .home-hero-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .home-date-btn {
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.12);
-      color: #ffffff;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: var(--ink);
       border-radius: 999px;
       padding: 7px 14px;
       font-family: inherit;
@@ -247,7 +248,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .home-date-btn:active { opacity: 0.8; }
+    .home-date-btn:active { background: #e5e7eb; }
     .home-rings-row {
       display: flex;
       align-items: center;
@@ -255,11 +256,11 @@
     }
     .home-rings-svg { width: 104px; height: 104px; flex-shrink: 0; }
     .home-metrics-col { flex: 1; min-width: 0; display: grid; gap: 10px; }
-    .home-metric-lbl { font-size: 11.5px; color: #a1a1aa; font-weight: 600; }
+    .home-metric-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .home-metric-val { font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
-    .home-metric-val.orange { color: #ff9f0a; }
-    .home-metric-val.blue { color: #0a84ff; }
-    .home-metric-val.green { color: #30d158; }
+    .home-metric-val.orange { color: #d97706; }
+    .home-metric-val.blue { color: #0284c7; }
+    .home-metric-val.green { color: #16a34a; }
 
     .home-bento-grid {
       display: grid;
@@ -268,8 +269,9 @@
       margin-bottom: 12px;
     }
     .home-bento-card {
-      background: #1c1c1e;
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--border);
       border-radius: 20px;
       padding: 14px 15px;
       display: flex;
@@ -283,7 +285,7 @@
       justify-content: space-between;
       font-size: 12.5px;
       font-weight: 600;
-      color: #d1d5db;
+      color: #4b5563;
     }
     .home-bento-val {
       font-size: 26px;
@@ -291,12 +293,13 @@
       letter-spacing: -0.02em;
       margin-top: 8px;
     }
-    .home-bento-val.purple { color: #bf5af2; }
-    .home-bento-val.cyan { color: #64d2ff; }
-    .home-bento-sub { font-size: 11px; color: #8e8e93; margin-top: 2px; }
+    .home-bento-val.purple { color: #7c3aed; }
+    .home-bento-val.cyan { color: #0284c7; }
+    .home-bento-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .home-dark-panel {
-      background: #1c1c1e;
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--border);
       border-radius: 20px;
       padding: 14px 15px;
       margin-bottom: 12px;
@@ -307,12 +310,13 @@
       justify-content: space-between;
       gap: 10px;
       padding: 9px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid #f0f2f5;
       font-size: 13.5px;
     }
     .home-dark-row:last-child { border-bottom: none; padding-bottom: 0; }
     .home-issue-item {
-      background: #2c2c2e;
+      background: #f7f8fa;
+      border: 1px solid #eef0f3;
       border-radius: 14px;
       padding: 11px 12px;
       margin-bottom: 8px;
@@ -340,9 +344,9 @@
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary { background: #111827; color: #ffffff; border-color: #111827; }
     .btn-highlight { background: #111827; color: #ffffff; border-color: #111827; }
-    .btn-soft { background: #ffffff; color: var(--primary); border-color: var(--border); }
+    .btn-soft { background: #ffffff; color: #111827; border-color: var(--border); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--ink); }
     .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
@@ -364,7 +368,7 @@
       border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600;
       white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .chip.active { background: #111827; color: #ffffff; border-color: #111827; }
 
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
     input, textarea {
@@ -380,7 +384,7 @@
       -webkit-appearance: none;
       appearance: none;
     }
-    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12); }
+    input:focus, textarea:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08); }
     textarea { min-height: 74px; resize: vertical; }
 
     .dd-wrap { position: relative; }
@@ -405,9 +409,8 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .dd-item:hover { background: #f3f4f6; }
-    .dd-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .dd-item.active { background: #111827; color: #ffffff; font-weight: 700; }
 
-    /* ตัวเลือกประเภทการเคลมแบบกดเปิด Modal */
     .picker-trigger {
       width: 100%;
       border: 1px solid var(--border);
@@ -428,7 +431,7 @@
     .picker-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .picker-tag {
       display: inline-flex; align-items: center; gap: 4px;
-      background: var(--primary-soft); color: var(--primary);
+      background: #f3f4f6; color: #111827;
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
     .ios-option-list {
@@ -448,7 +451,7 @@
       font-size: 13px; font-weight: 700;
     }
     .ios-option-row.selected .ios-check-circle {
-      background: var(--primary); border-color: var(--primary); color: #ffffff;
+      background: #111827; border-color: #111827; color: #ffffff;
     }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -457,9 +460,9 @@
       border-radius: 999px; padding: 6px 12px; font-size: 13px; background: #ffffff; cursor: pointer;
     }
     .check-pill:has(input:checked) {
-      background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600;
+      background: #111827; border-color: #111827; color: #ffffff; font-weight: 600;
     }
-    .check-pill input { width: auto; margin: 0; accent-color: var(--primary); }
+    .check-pill input { width: auto; margin: 0; accent-color: #111827; }
 
     .split-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #ffffff; margin-top: 8px; }
     .pick-row { display: grid; grid-template-columns: 1fr 64px 34px; gap: 6px; align-items: center; margin-bottom: 8px; }
@@ -476,7 +479,7 @@
 
     .badge {
       display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
+      font-size: 11px; font-weight: 600; background: #f3f4f6; color: #111827;
     }
     .badge.warn { background: var(--ios-orange-soft); color: #c76b00; }
     .badge.done { background: var(--ios-green-soft); color: #1b8a3b; }
@@ -506,7 +509,7 @@
       transition: background .15s ease, color .15s ease;
     }
     .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
-    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn.active { background: #111827; color: #ffffff; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); z-index: 60;
@@ -542,7 +545,7 @@
     }
     .spinner {
       width: 32px; height: 32px; margin: 0 auto 10px;
-      border: 3px solid #e5e7eb; border-top-color: var(--primary);
+      border: 3px solid #e5e7eb; border-top-color: #111827;
       border-radius: 50%; animation: spin .75s linear infinite;
     }
 
@@ -691,7 +694,7 @@
         ลูกค้า
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         ตั้งค่า
       </button>
     </div>
@@ -1214,14 +1217,14 @@
           </div>
           <div class="home-rings-row">
             <svg class="home-rings-svg" viewBox="0 0 108 108">
-              <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(255,159,10,0.22)" stroke-width="10" />
-              <circle cx="54" cy="54" r="44" fill="none" stroke="#ff9f0a" stroke-width="10" stroke-linecap="round"
+              <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(217,119,6,0.18)" stroke-width="10" />
+              <circle cx="54" cy="54" r="44" fill="none" stroke="#d97706" stroke-width="10" stroke-linecap="round"
                 stroke-dasharray="${c1.toFixed(1)}" stroke-dashoffset="${off1.toFixed(1)}" transform="rotate(-90 54 54)" />
-              <circle cx="54" cy="54" r="32" fill="none" stroke="rgba(10,132,255,0.22)" stroke-width="10" />
-              <circle cx="54" cy="54" r="32" fill="none" stroke="#0a84ff" stroke-width="10" stroke-linecap="round"
+              <circle cx="54" cy="54" r="32" fill="none" stroke="rgba(2,132,199,0.18)" stroke-width="10" />
+              <circle cx="54" cy="54" r="32" fill="none" stroke="#0284c7" stroke-width="10" stroke-linecap="round"
                 stroke-dasharray="${c2.toFixed(1)}" stroke-dashoffset="${off2.toFixed(1)}" transform="rotate(-90 54 54)" />
-              <circle cx="54" cy="54" r="20" fill="none" stroke="rgba(48,209,88,0.22)" stroke-width="10" />
-              <circle cx="54" cy="54" r="20" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round"
+              <circle cx="54" cy="54" r="20" fill="none" stroke="rgba(22,163,74,0.18)" stroke-width="10" />
+              <circle cx="54" cy="54" r="20" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round"
                 stroke-dasharray="${c3.toFixed(1)}" stroke-dashoffset="${off3.toFixed(1)}" transform="rotate(-90 54 54)" />
             </svg>
             <div class="home-metrics-col">
@@ -1244,14 +1247,14 @@
         <div class="section-title"><span>สรุปยอดหักพนักงาน (${monthKey})</span></div>
         <div class="home-bento-grid">
           <div class="home-bento-card">
-            <div class="home-bento-head"><span>งวดที่ 1</span><span style="color:#8e8e93">›</span></div>
+            <div class="home-bento-head"><span>งวดที่ 1</span><span style="color:#9ca3af">›</span></div>
             <div>
               <div class="home-bento-val purple">${formatNum(inst1)}</div>
               <div class="home-bento-sub">บาท</div>
             </div>
           </div>
           <div class="home-bento-card">
-            <div class="home-bento-head"><span>งวดที่ 2</span><span style="color:#8e8e93">›</span></div>
+            <div class="home-bento-head"><span>งวดที่ 2</span><span style="color:#9ca3af">›</span></div>
             <div>
               <div class="home-bento-val cyan">${formatNum(inst2)}</div>
               <div class="home-bento-sub">บาท</div>
@@ -1261,12 +1264,12 @@
 
         <div class="home-dark-panel">
           <div class="row-between" style="margin-bottom:${staffMap.size ? '6px' : '0'}">
-            <span style="font-size:13px;color:#d1d5db;font-weight:600">รวมทั้งเดือน</span>
-            <strong style="font-size:20px;color:#30d158">${formatNum(monthTotal)} <span style="font-size:12px;color:#a1a1aa;font-weight:500">บาท</span></strong>
+            <span style="font-size:13px;color:#374151;font-weight:600">รวมทั้งเดือน</span>
+            <strong style="font-size:20px;color:#16a34a">${formatNum(monthTotal)} <span style="font-size:12px;color:#6b7280;font-weight:500">บาท</span></strong>
           </div>
           ${staffMap.size
-            ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="home-dark-row"><span style="color:#e5e7eb">${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('')
-            : '<div style="font-size:12px;color:#8e8e93;margin-top:6px">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
+            ? Array.from(staffMap.entries()).map(([name, amt]) => `<div class="home-dark-row"><span style="color:#111827">${escapeHtml(name)}</span><strong>${formatNum(amt)}</strong></div>`).join('')
+            : '<div style="font-size:12px;color:#6b7280;margin-top:6px">ยังไม่มีรายการหักพนักงานในเดือนนี้</div>'}
         </div>
 
         <div class="section-title"><span>ติดตามปัญหาที่ต้องแก้ไข</span><span class="badge red">${issueList.length} เคส</span></div>
@@ -1274,13 +1277,13 @@
           ${issueList.length ? issueList.slice(0, 6).map(c => `
             <div class="home-issue-item">
               <div class="row-between">
-                <strong style="color:#ffffff">${escapeHtml(c.claimId)}</strong>
+                <strong style="color:#111827">${escapeHtml(c.claimId)}</strong>
                 <span class="badge warn">${escapeHtml(c.status)}</span>
               </div>
-              <div style="font-size:11.5px;color:#a1a1aa;margin-top:3px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
-              <div style="font-size:13px;color:#f3f4f6;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
+              <div style="font-size:11.5px;color:#6b7280;margin-top:3px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ${(c.claimTypes || []).join(', ')}</div>
+              <div style="font-size:13px;color:#111827;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
             </div>
-          `).join('') : '<div style="font-size:12.5px;color:#8e8e93">ไม่มีปัญหาค้างแก้ไข</div>'}
+          `).join('') : '<div style="font-size:12.5px;color:#6b7280">ไม่มีปัญหาค้างแก้ไข</div>'}
         </div>
       `;
     }
@@ -2289,7 +2292,7 @@
         <div class="card white-list">
           <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='company';renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
-              <div class="set-icon" style="background:var(--primary)"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div>
+              <div class="set-icon" style="background:#111827"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg></div>
               <div><strong style="font-size:14.5px">ข้อมูลบริษัท & ชื่อหัวเว็บ / โลโก้</strong><div class="muted">รวมที่อยู่บริษัท เลขภาษี และโลโก้</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
