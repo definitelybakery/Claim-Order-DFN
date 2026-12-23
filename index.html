@@ -614,6 +614,7 @@
       background: #ffffff;
       color: #000000;
       border: 2px solid #000000;
+      border-radius: 6px;
       padding: 4mm 4.5mm;
       display: flex;
       flex-direction: column;
@@ -623,88 +624,129 @@
     }
     .order-label:last-child { margin-bottom: 0; page-break-after: auto; }
     .ol-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: relative;
+      text-align: center;
       border-bottom: 1.5px solid #000000;
       padding-bottom: 2mm;
       margin-bottom: 2mm;
     }
-    .ol-brand {
-      font-size: 12.5px;
+    .ol-brand-main {
+      font-size: 14.5px;
       font-weight: 800;
+      line-height: 1.1;
       letter-spacing: -0.01em;
       color: #000000;
     }
+    .ol-brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #000000;
+      margin-top: 1px;
+    }
     .ol-page {
-      font-size: 11px;
+      position: absolute;
+      right: 0;
+      top: 0;
+      font-size: 9.5px;
       font-weight: 800;
-      border: 1.5px solid #000000;
-      padding: 1px 6px;
+      border: 1px solid #000000;
+      padding: 1px 5px;
       color: #000000;
     }
     .ol-barcode-box {
       text-align: center;
       border-bottom: 1.5px solid #000000;
-      padding: 1.5mm 0 2mm;
+      padding: 1.2mm 0 1.8mm;
       margin-bottom: 2mm;
     }
     .ol-barcode-box svg {
-      width: 100%;
-      max-height: 54px;
+      width: 78%;
+      max-height: 36px;
       height: auto;
       display: block;
       margin: 0 auto;
     }
     .ol-claim-id {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.04em;
-      margin-top: 2px;
+      margin-top: 1.5mm;
       color: #000000;
     }
     .ol-addr-box {
       border: 1px solid #000000;
-      padding: 2mm 2.5mm;
+      border-radius: 4px;
+      padding: 1.8mm 2.4mm;
       margin-bottom: 2mm;
     }
     .ol-addr-lbl {
       font-size: 10px;
       font-weight: 800;
-      text-transform: uppercase;
       border-bottom: 1px solid #000000;
-      padding-bottom: 1px;
-      margin-bottom: 2px;
+      padding-bottom: 0.8mm;
+      margin-bottom: 1.5mm;
     }
     .ol-addr-text {
-      font-size: 11px;
-      line-height: 1.38;
+      font-size: 10.5px;
+      line-height: 1.35;
       color: #000000;
       word-break: break-word;
     }
-    .ol-addr-text.receiver {
-      font-size: 12px;
+    .ol-addr-line-brand {
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .ol-addr-line-phone {
       font-weight: 700;
-      line-height: 1.38;
+      font-size: 10.5px;
+      margin-top: 0.5mm;
+    }
+    .ol-addr-text.receiver {
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .ol-recv-acct {
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    .ol-recv-name {
+      font-weight: 700;
+    }
+    .ol-recv-phone {
+      font-weight: 700;
+    }
+    .ol-recv-addr {
+      margin-top: 0.5mm;
+    }
+    .ol-recv-note {
+      font-size: 9.5px;
+      color: #222222;
+      margin-top: 1.2mm;
+      padding-top: 1mm;
+      border-top: 1px dashed #666666;
+      line-height: 1.3;
     }
     .ol-dates-box {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border: 1.5px solid #000000;
+      border: 1.2px solid #000000;
+      border-radius: 4px;
       margin-bottom: 2mm;
       font-size: 10.5px;
     }
     .ol-date-cell {
-      padding: 1.8mm 2mm;
+      padding: 1.6mm 2.2mm;
     }
     .ol-date-cell:first-child {
       border-right: 1px solid #000000;
     }
     .ol-date-lbl { font-size: 9.5px; font-weight: 700; }
-    .ol-date-val { font-size: 11.5px; font-weight: 800; margin-top: 1px; }
+    .ol-date-val { font-size: 11.5px; font-weight: 800; margin-top: 0.8mm; }
     .ol-items-wrap {
       flex: 1;
       border: 1px solid #000000;
+      border-radius: 4px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -712,40 +754,39 @@
     .ol-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11px;
+      font-size: 10.8px;
     }
     .ol-tbl th {
-      border-bottom: 1.5px solid #000000;
-      padding: 2mm 2mm;
+      border-bottom: 1.2px solid #000000;
+      padding: 1.8mm 2.2mm;
       text-align: left;
       font-weight: 800;
-      background: #ffffff;
+      background: #f5f5f5;
       color: #000000;
     }
     .ol-tbl td {
-      border-bottom: 1px dashed #000000;
-      padding: 2mm 2mm;
+      border-bottom: 1px dashed #d1d5db;
+      padding: 1.8mm 2.2mm;
       vertical-align: top;
       color: #000000;
       line-height: 1.3;
     }
     .ol-tbl tr:last-child td { border-bottom: none; }
     .ol-tbl .ol-qty {
-      width: 48px;
+      width: 56px;
       text-align: center;
       font-weight: 800;
       white-space: nowrap;
-      border-left: 1px solid #000000;
     }
     .ol-footer {
-      border-top: 1.5px solid #000000;
-      padding-top: 2mm;
+      border-top: 1px solid #000000;
+      padding-top: 1.5mm;
       margin-top: 2mm;
-      font-size: 9.5px;
+      font-size: 8.5px;
       text-align: center;
-      line-height: 1.35;
-      font-weight: 600;
-      color: #000000;
+      line-height: 1.3;
+      font-weight: 500;
+      color: #222222;
     }
 
     /* โหมดเปิดหน้าเอกสารเต็มจอ */
@@ -850,7 +891,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzZw3a9ZJJJJG78-jjQWBLS4QArIVPTDp1DC0bYTuulF7deisgscLVV3LqbABkiv0hB/exec';
     const DEFAULT_ICON_URL = 'https://drive.google.com/thumbnail?id=17UlzNGzA9kOMqaPW28COB4AQdIdalJoM&sz=w512';
-    const DEFAULT_SENDER_ADDRESS = "Definitely’s Bakery\n38/27 ถ.พัฒนสัมพันธ์ ต.บางปรอก อ.เมือง จ.ปทุมธานี 12000 096-043-7000";
+    const DEFAULT_SENDER_ADDRESS = "Definitely’s\n38/27 ถ.พัฒนสัมพันธ์ ต.บางปรอก อ.เมือง จ.ปทุมธานี 12000\n096-043-7000";
     const CACHE_KEY = 'claim_dfn_cache_v4';
     const DRAFT_KEY = 'claim_dfn_draft_v4';
     const LANG_KEY = 'claim_dfn_lang_v1';
@@ -2192,9 +2233,43 @@
       return `${day}/${m}/${y}`;
     }
 
+    function parseSenderParts(senderText) {
+      const raw = String(senderText || DEFAULT_SENDER_ADDRESS).trim();
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const phoneRegex = /(\+?\d[\d\-\s]{7,}\d)/;
+      let brand = "Definitely’s";
+      let phone = '';
+      const addrParts = [];
+
+      lines.forEach((line, idx) => {
+        if (idx === 0 && (line.toLowerCase().includes('definitely') || lines.length > 1)) {
+          brand = line.replace(/\s*Bakery$/i, '').trim() || "Definitely’s";
+          return;
+        }
+        const m = line.match(phoneRegex);
+        if (m && line.replace(phoneRegex, '').trim().length <= 4) {
+          phone = m[1].trim();
+          return;
+        }
+        if (m) {
+          phone = m[1].trim();
+          const rest = line.replace(phoneRegex, '').trim();
+          if (rest) addrParts.push(rest);
+          return;
+        }
+        addrParts.push(line);
+      });
+
+      return {
+        brand,
+        address: addrParts.join(' ') || '38/27 ถ.พัฒนสัมพันธ์ ต.บางปรอก อ.เมือง จ.ปทุมธานี 12000',
+        phone: phone || '096-043-7000'
+      };
+    }
+
     function buildOrderLabelPagesHtml(claims) {
       const c = db.company || DEFAULT_DB.company;
-      const senderText = (c.senderAddress && c.senderAddress.trim()) ? c.senderAddress.trim() : DEFAULT_SENDER_ADDRESS;
+      const sender = parseSenderParts(c.senderAddress || DEFAULT_SENDER_ADDRESS);
       const ITEMS_PER_PAGE = 5;
       const htmlPages = [];
 
@@ -2213,15 +2288,20 @@
         const shipByDate = addDaysToDateStr(cl.createdAt, 2);
 
         chunks.forEach((itemsChunk, idx) => {
-          const pageBadge = totalPages > 1 ? `<div class="ol-page">${idx + 1} / ${totalPages}</div>` : `<div class="ol-page">1</div>`;
+          const pageBadge = totalPages > 1 ? `<div class="ol-page">${idx + 1}/${totalPages}</div>` : '';
           const rowsHtml = itemsChunk.length
             ? itemsChunk.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="ol-qty">${Number(i.qty) || 0}</td></tr>`).join('')
             : `<tr><td colspan="2" style="text-align:center">- ไม่มีรายการส่งใหม่ -</td></tr>`;
 
+          const noteHtml = cl.issueDetail
+            ? `<div class="ol-recv-note">รายละเอียด: ${escapeHtml(cl.issueDetail)}</div>`
+            : '';
+
           htmlPages.push(`
             <section class="order-label" data-barcode-val="${escapeAttr(cl.claimId)}">
               <div class="ol-header">
-                <div class="ol-brand">Claim order by Definitely’s Bakery</div>
+                <div class="ol-brand-main">Claim Order</div>
+                <div class="ol-brand-sub">By Definitely’s</div>
                 ${pageBadge}
               </div>
               <div class="ol-barcode-box">
@@ -2230,18 +2310,25 @@
               </div>
               <div class="ol-addr-box">
                 <div class="ol-addr-lbl">ผู้ส่ง</div>
-                <div class="ol-addr-text">${escapeHtml(senderText).replace(/\n/g, '<br>')}</div>
+                <div class="ol-addr-text">
+                  <div class="ol-addr-line-brand">${escapeHtml(sender.brand)}</div>
+                  <div>${escapeHtml(sender.address)}</div>
+                  <div class="ol-addr-line-phone">${escapeHtml(sender.phone)}</div>
+                </div>
               </div>
               <div class="ol-addr-box">
-                <div class="ol-addr-lbl">ผู้รับ</div>
+                <div class="ol-addr-lbl">ผู้รับสินค้า</div>
                 <div class="ol-addr-text receiver">
-                  ${escapeHtml(cl.recipientName || '-')}${cl.phone ? ` (${escapeHtml(cl.phone)})` : ''}<br>
-                  ${escapeHtml(cl.newAddress || '-')}
+                  <div class="ol-recv-acct">${escapeHtml(cl.accountName || '-')}</div>
+                  <div class="ol-recv-name">${escapeHtml(cl.recipientName || '-')}</div>
+                  <div class="ol-recv-phone">${escapeHtml(cl.phone || '-')}</div>
+                  <div class="ol-recv-addr">${escapeHtml(cl.newAddress || '-')}</div>
+                  ${noteHtml}
                 </div>
               </div>
               <div class="ol-dates-box">
                 <div class="ol-date-cell">
-                  <div class="ol-date-lbl">วันที่รับใบออเดอร์</div>
+                  <div class="ol-date-lbl">วันที่รับใบออร์เดอร์</div>
                   <div class="ol-date-val">${escapeHtml(orderDate)}</div>
                 </div>
                 <div class="ol-date-cell">
@@ -2258,7 +2345,7 @@
                 </table>
               </div>
               <div class="ol-footer">
-                Definitely’s Bakery ต้องขออภัยลูกค้าเป็นอย่างสูงที่ทำให้ต้องเสียเวลารอสินค้าครับ
+                ขออภัยในความล่าช้าที่เกิดขึ้นครับ · ขอบคุณที่ไว้วางใจ Definitely’s
               </div>
             </section>
           `);
@@ -2279,8 +2366,8 @@
             displayValue: false,
             lineColor: '#000000',
             background: '#ffffff',
-            width: 2,
-            height: 48,
+            width: 1.7,
+            height: 36,
             margin: 0
           });
         } catch {}
@@ -2351,8 +2438,8 @@
       const orderLabelOnly = !!opts.orderLabelOnly;
       const A4_W = 794;
       const A4_H = 1123;
-      const LB_W = 378; // 100mm at 96dpi
-      const LB_H = 567; // 150mm at 96dpi
+      const LB_W = 378;
+      const LB_H = 567;
 
       const docSheets = orderLabelOnly ? '' : valid.map(cl => isCustomer ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('');
       const proofSheets = (!orderLabelOnly && includeProofs) ? buildProofPagesHtml(valid) : '';
@@ -2406,6 +2493,7 @@
             margin: 0 !important;
             box-sizing: border-box !important;
             border: 2px solid #000000 !important;
+            border-radius: 0 !important;
             background: #ffffff !important;
           }
         </style>
@@ -2500,7 +2588,7 @@
           }
           .png-stage-wrap .order-label {
             width: ${W}px !important; height: ${H}px !important; margin: 0 !important;
-            border: 2px solid #000000 !important; background: #ffffff !important;
+            border: 2px solid #000000 !important; border-radius: 0 !important; background: #ffffff !important;
           }
         </style>
         <div class="png-stage-wrap">${contentHtml}</div>
