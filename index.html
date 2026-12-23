@@ -14,6 +14,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
 
   <style>
     :root {
@@ -604,6 +605,149 @@
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
 
+    /* ใบออร์เดอร์ส่งเคลม 100x150 mm ขาวดำ */
+    .order-label {
+      width: 100mm;
+      height: 150mm;
+      max-width: 100%;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      color: #000000;
+      border: 2px solid #000000;
+      padding: 4mm 4.5mm;
+      display: flex;
+      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans Thai', Arial, sans-serif;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .order-label:last-child { margin-bottom: 0; page-break-after: auto; }
+    .ol-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 2mm;
+      margin-bottom: 2mm;
+    }
+    .ol-brand {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #000000;
+    }
+    .ol-page {
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid #000000;
+      padding: 1px 6px;
+      color: #000000;
+    }
+    .ol-barcode-box {
+      text-align: center;
+      border-bottom: 1.5px solid #000000;
+      padding: 1.5mm 0 2mm;
+      margin-bottom: 2mm;
+    }
+    .ol-barcode-box svg {
+      width: 100%;
+      max-height: 54px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .ol-claim-id {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      color: #000000;
+    }
+    .ol-addr-box {
+      border: 1px solid #000000;
+      padding: 2mm 2.5mm;
+      margin-bottom: 2mm;
+    }
+    .ol-addr-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 1px;
+      margin-bottom: 2px;
+    }
+    .ol-addr-text {
+      font-size: 11px;
+      line-height: 1.38;
+      color: #000000;
+      word-break: break-word;
+    }
+    .ol-addr-text.receiver {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+    .ol-dates-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1.5px solid #000000;
+      margin-bottom: 2mm;
+      font-size: 10.5px;
+    }
+    .ol-date-cell {
+      padding: 1.8mm 2mm;
+    }
+    .ol-date-cell:first-child {
+      border-right: 1px solid #000000;
+    }
+    .ol-date-lbl { font-size: 9.5px; font-weight: 700; }
+    .ol-date-val { font-size: 11.5px; font-weight: 800; margin-top: 1px; }
+    .ol-items-wrap {
+      flex: 1;
+      border: 1px solid #000000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ol-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .ol-tbl th {
+      border-bottom: 1.5px solid #000000;
+      padding: 2mm 2mm;
+      text-align: left;
+      font-weight: 800;
+      background: #ffffff;
+      color: #000000;
+    }
+    .ol-tbl td {
+      border-bottom: 1px dashed #000000;
+      padding: 2mm 2mm;
+      vertical-align: top;
+      color: #000000;
+      line-height: 1.3;
+    }
+    .ol-tbl tr:last-child td { border-bottom: none; }
+    .ol-tbl .ol-qty {
+      width: 48px;
+      text-align: center;
+      font-weight: 800;
+      white-space: nowrap;
+      border-left: 1px solid #000000;
+    }
+    .ol-footer {
+      border-top: 1.5px solid #000000;
+      padding-top: 2mm;
+      margin-top: 2mm;
+      font-size: 9.5px;
+      text-align: center;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #000000;
+    }
+
     /* โหมดเปิดหน้าเอกสารเต็มจอ */
     body.doc-standalone .fixed-header,
     body.doc-standalone .bottom-nav,
@@ -625,6 +769,7 @@
       .standalone-sheets { padding: 0; }
       .a4-paper { width: 100%; min-height: auto; margin: 0; padding: 0; border: none; page-break-after: always; }
       .a4-paper:last-child { page-break-after: auto; }
+      .order-label { margin: 0; border: 2px solid #000; }
     }
   </style>
 </head>
@@ -705,6 +850,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzZw3a9ZJJJJG78-jjQWBLS4QArIVPTDp1DC0bYTuulF7deisgscLVV3LqbABkiv0hB/exec';
     const DEFAULT_ICON_URL = 'https://drive.google.com/thumbnail?id=17UlzNGzA9kOMqaPW28COB4AQdIdalJoM&sz=w512';
+    const DEFAULT_SENDER_ADDRESS = "Definitely’s Bakery\n38/27 ถ.พัฒนสัมพันธ์ ต.บางปรอก อ.เมือง จ.ปทุมธานี 12000 096-043-7000";
     const CACHE_KEY = 'claim_dfn_cache_v4';
     const DRAFT_KEY = 'claim_dfn_draft_v4';
     const LANG_KEY = 'claim_dfn_lang_v1';
@@ -817,6 +963,7 @@
         companyName: 'บริษัท เดฟินิลี่ จำกัด',
         taxId: '0135566033317',
         address: '',
+        senderAddress: DEFAULT_SENDER_ADDRESS,
         logoBase64: ''
       },
       settings: {
@@ -1174,6 +1321,7 @@
 
     function mergeServerData(serverData) {
       const localLogo = db.company?.logoBase64 || '';
+      const localSender = db.company?.senderAddress || DEFAULT_SENDER_ADDRESS;
       const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
       const mergedClaims = (Array.isArray(serverData.claims) ? serverData.claims : db.claims || [])
         .map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId)));
@@ -1182,6 +1330,7 @@
       db = Object.assign({}, db, serverData, { claims: mergedClaims });
       db.company = Object.assign({}, DEFAULT_DB.company, serverData.company || {});
       if (!db.company.logoBase64 && localLogo) db.company.logoBase64 = localLogo;
+      if (!db.company.senderAddress) db.company.senderAddress = localSender;
       saveCache();
     }
 
@@ -1976,28 +2125,165 @@
       pendingPdfAction = { claims: valid, filename: filename || 'ใบเคลมสินค้า.pdf', mode };
       openModal(`
         <div class="row-between" style="margin-bottom:8px">
-          <strong>เลือกรูปแบบไฟล์ PDF</strong>
+          <strong>เลือกรูปแบบไฟล์ PDF / PNG</strong>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div class="muted" style="margin-bottom:14px">
           ${mode === 'customer' ? 'ใบยืนยันสำหรับลูกค้า (ซ่อนข้อมูลพนักงาน/ยอดหัก/คืนเงิน)' : 'ใบเคลมสำหรับบริษัท/พนักงาน'} · ${valid.length} รายการ · รูปอ้างอิง ${proofCount} รูป
         </div>
-        <div style="display:grid;gap:10px">
-          <button type="button" class="btn btn-primary" onclick="confirmPdfMode(false)">เอกสารอย่างเดียว (A4)</button>
-          <button type="button" class="btn btn-highlight" onclick="confirmPdfMode(true)">
+        <div style="display:grid;gap:8px">
+          <button type="button" class="btn btn-primary" onclick="confirmPdfMode({includeProofs:false,includeOrderLabel:false})">เอกสารอย่างเดียว (A4)</button>
+          <button type="button" class="btn btn-highlight" onclick="confirmPdfMode({includeProofs:true,includeOrderLabel:false})">
             เอกสาร + รูปภาพอ้างอิง${proofCount ? ` (หน้า 2 · ${proofCount} รูป)` : ' (ไม่มีรูปแนบ)'}
           </button>
+          <button type="button" class="btn btn-soft" onclick="confirmPdfMode({orderLabelOnly:true,includeOrderLabel:true,includeProofs:false})">
+            ใบออร์เดอร์ส่งเคลมอย่างเดียว (100×150 มม. ขาวดำ)
+          </button>
+          <button type="button" class="btn btn-soft" onclick="confirmPdfMode({includeProofs:false,includeOrderLabel:true})">
+            เอกสาร + ใบออร์เดอร์ (A4 + 100×150 มม.)
+          </button>
+          <button type="button" class="btn btn-primary" onclick="confirmPdfMode({includeProofs:true,includeOrderLabel:true})">
+            ทั้งหมด (เอกสาร + รูปภาพอ้างอิง + ใบออร์เดอร์)
+          </button>
+          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+          <button type="button" class="btn btn-outline" onclick="confirmSavePng('doc')">บันทึกรูปภาพ PNG (ใบเคลม A4)</button>
+          <button type="button" class="btn btn-outline" onclick="confirmSavePng('order')">บันทึกรูปภาพ PNG (ใบออร์เดอร์ 100×150 มม.)</button>
         </div>
       `, { centered: true });
     }
 
-    async function confirmPdfMode(includeProofs) {
+    async function confirmPdfMode(opts = {}) {
       const act = pendingPdfAction;
       closeModal();
       if (!act) return;
       await executeSharePdf(act.claims, act.filename, {
         customer: act.mode === 'customer',
-        includeProofs
+        includeProofs: !!opts.includeProofs,
+        includeOrderLabel: !!opts.includeOrderLabel,
+        orderLabelOnly: !!opts.orderLabelOnly
+      });
+    }
+
+    async function confirmSavePng(target) {
+      const act = pendingPdfAction;
+      closeModal();
+      if (!act) return;
+      await executeSavePng(act.claims, {
+        customer: act.mode === 'customer',
+        target
+      });
+    }
+
+    function formatThaiShortDate(dateStr) {
+      const raw = (dateStr || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const parts = raw.split('-');
+      if (parts.length !== 3) return raw;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      const raw = (dateStr || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const d = new Date(raw + 'T00:00:00');
+      if (isNaN(d.getTime())) return raw;
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${day}/${m}/${y}`;
+    }
+
+    function buildOrderLabelPagesHtml(claims) {
+      const c = db.company || DEFAULT_DB.company;
+      const senderText = (c.senderAddress && c.senderAddress.trim()) ? c.senderAddress.trim() : DEFAULT_SENDER_ADDRESS;
+      const ITEMS_PER_PAGE = 5;
+      const htmlPages = [];
+
+      (claims || []).forEach(cl => {
+        const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
+        const chunks = [];
+        if (!resendList.length) {
+          chunks.push([]);
+        } else {
+          for (let i = 0; i < resendList.length; i += ITEMS_PER_PAGE) {
+            chunks.push(resendList.slice(i, i + ITEMS_PER_PAGE));
+          }
+        }
+        const totalPages = chunks.length;
+        const orderDate = formatThaiShortDate(cl.createdAt);
+        const shipByDate = addDaysToDateStr(cl.createdAt, 2);
+
+        chunks.forEach((itemsChunk, idx) => {
+          const pageBadge = totalPages > 1 ? `<div class="ol-page">${idx + 1} / ${totalPages}</div>` : `<div class="ol-page">1</div>`;
+          const rowsHtml = itemsChunk.length
+            ? itemsChunk.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="ol-qty">${Number(i.qty) || 0}</td></tr>`).join('')
+            : `<tr><td colspan="2" style="text-align:center">- ไม่มีรายการส่งใหม่ -</td></tr>`;
+
+          htmlPages.push(`
+            <section class="order-label" data-barcode-val="${escapeAttr(cl.claimId)}">
+              <div class="ol-header">
+                <div class="ol-brand">Claim order by Definitely’s Bakery</div>
+                ${pageBadge}
+              </div>
+              <div class="ol-barcode-box">
+                <svg class="ol-barcode-svg" data-value="${escapeAttr(cl.claimId)}"></svg>
+                <div class="ol-claim-id">${escapeHtml(cl.claimId)}</div>
+              </div>
+              <div class="ol-addr-box">
+                <div class="ol-addr-lbl">ผู้ส่ง</div>
+                <div class="ol-addr-text">${escapeHtml(senderText).replace(/\n/g, '<br>')}</div>
+              </div>
+              <div class="ol-addr-box">
+                <div class="ol-addr-lbl">ผู้รับ</div>
+                <div class="ol-addr-text receiver">
+                  ${escapeHtml(cl.recipientName || '-')}${cl.phone ? ` (${escapeHtml(cl.phone)})` : ''}<br>
+                  ${escapeHtml(cl.newAddress || '-')}
+                </div>
+              </div>
+              <div class="ol-dates-box">
+                <div class="ol-date-cell">
+                  <div class="ol-date-lbl">วันที่รับใบออเดอร์</div>
+                  <div class="ol-date-val">${escapeHtml(orderDate)}</div>
+                </div>
+                <div class="ol-date-cell">
+                  <div class="ol-date-lbl">กรุณาจัดส่งภายใน</div>
+                  <div class="ol-date-val">${escapeHtml(shipByDate)}</div>
+                </div>
+              </div>
+              <div class="ol-items-wrap">
+                <table class="ol-tbl">
+                  <thead>
+                    <tr><th>สินค้าที่ส่งไปใหม่</th><th class="ol-qty">จำนวน</th></tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+              <div class="ol-footer">
+                Definitely’s Bakery ต้องขออภัยลูกค้าเป็นอย่างสูงที่ทำให้ต้องเสียเวลารอสินค้าครับ
+              </div>
+            </section>
+          `);
+        });
+      });
+
+      return htmlPages.join('');
+    }
+
+    function renderBarcodesInContainer(root) {
+      if (!window.JsBarcode || !root) return;
+      root.querySelectorAll('.ol-barcode-svg').forEach(svg => {
+        const val = svg.getAttribute('data-value') || '';
+        if (!val) return;
+        try {
+          window.JsBarcode(svg, val, {
+            format: 'CODE128',
+            displayValue: false,
+            lineColor: '#000000',
+            background: '#ffffff',
+            width: 2,
+            height: 48,
+            margin: 0
+          });
+        } catch {}
       });
     }
 
@@ -2061,11 +2347,16 @@
 
       const isCustomer = !!opts.customer;
       const includeProofs = !!opts.includeProofs;
+      const includeOrderLabel = !!opts.includeOrderLabel;
+      const orderLabelOnly = !!opts.orderLabelOnly;
       const A4_W = 794;
       const A4_H = 1123;
+      const LB_W = 378; // 100mm at 96dpi
+      const LB_H = 567; // 150mm at 96dpi
 
-      const docSheets = valid.map(cl => isCustomer ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('');
-      const proofSheets = includeProofs ? buildProofPagesHtml(valid) : '';
+      const docSheets = orderLabelOnly ? '' : valid.map(cl => isCustomer ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('');
+      const proofSheets = (!orderLabelOnly && includeProofs) ? buildProofPagesHtml(valid) : '';
+      const orderSheets = (includeOrderLabel || orderLabelOnly) ? buildOrderLabelPagesHtml(valid) : '';
 
       const stage = document.createElement('div');
       stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + A4_W + 'px;background:#ffffff;z-index:-1;';
@@ -2108,30 +2399,44 @@
             padding-bottom: 14px !important;
           }
           .pdf-stage-wrap .doc-sign-line { height: 28px !important; }
+          .pdf-stage-wrap .order-label {
+            width: ${LB_W}px !important;
+            height: ${LB_H}px !important;
+            max-width: ${LB_W}px !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            border: 2px solid #000000 !important;
+            background: #ffffff !important;
+          }
         </style>
-        <div class="pdf-stage-wrap">${docSheets}${proofSheets}</div>
+        <div class="pdf-stage-wrap">${docSheets}${proofSheets}${orderSheets}</div>
       `;
       document.body.appendChild(stage);
+      renderBarcodesInContainer(stage);
 
       try {
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const papers = Array.from(stage.querySelectorAll('.a4-paper'));
+        const firstIsLabel = orderLabelOnly && orderSheets;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: firstIsLabel ? [100, 150] : 'a4'
+        });
 
-        for (let i = 0; i < papers.length; i++) {
-          const paper = papers[i];
-          const isProof = paper.classList.contains('proof-page');
+        const pages = Array.from(stage.querySelectorAll('.a4-paper, .order-label'));
+        for (let i = 0; i < pages.length; i++) {
+          const el = pages[i];
+          const isLabel = el.classList.contains('order-label');
+          const isProof = el.classList.contains('proof-page');
 
-          if (!isProof) {
+          if (!isLabel && !isProof) {
             const inner = document.createElement('div');
             inner.style.cssText = 'display:flex;flex-direction:column;min-height:100%;flex:1;transform-origin:top center;';
-            while (paper.firstChild) inner.appendChild(paper.firstChild);
-            paper.appendChild(inner);
+            while (el.firstChild) inner.appendChild(el.firstChild);
+            el.appendChild(inner);
 
             await new Promise(r => requestAnimationFrame(r));
-            const availH = paper.clientHeight - 44;
+            const availH = el.clientHeight - 44;
             const contentH = inner.scrollHeight;
             if (contentH > availH && availH > 0) {
               const ratio = Math.max(0.65, availH / contentH);
@@ -2139,21 +2444,27 @@
               inner.style.width = `${(100 / ratio).toFixed(2)}%`;
               inner.style.alignSelf = 'center';
             }
+          } else {
+            await new Promise(r => requestAnimationFrame(r));
           }
 
-          const canvas = await window.html2canvas(paper, {
+          const canvas = await window.html2canvas(el, {
             scale: 2,
             useCORS: true,
             backgroundColor: '#ffffff',
-            width: A4_W,
-            height: A4_H,
-            windowWidth: A4_W,
-            windowHeight: A4_H
+            width: isLabel ? LB_W : A4_W,
+            height: isLabel ? LB_H : A4_H,
+            windowWidth: isLabel ? LB_W : A4_W,
+            windowHeight: isLabel ? LB_H : A4_H
           });
 
           const imgData = canvas.toDataURL('image/jpeg', 0.94);
-          if (i > 0) pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+          if (i > 0) {
+            pdf.addPage(isLabel ? [100, 150] : 'a4', 'portrait');
+          }
+          const pW = pdf.internal.pageSize.getWidth();
+          const pH = pdf.internal.pageSize.getHeight();
+          pdf.addImage(imgData, 'JPEG', 0, 0, pW, pH);
         }
 
         return pdf.output('blob');
@@ -2162,10 +2473,95 @@
       }
     }
 
+    async function executeSavePng(claims, opts = {}) {
+      const valid = (claims || []).filter(Boolean);
+      if (!valid.length) return showToast('ไม่มีใบเคลม');
+      if (!window.html2canvas) return showToast('ระบบกำลังโหลดตัวสร้างรูปภาพ กรุณาลองอีกครั้ง');
+
+      const isOrder = opts.target === 'order';
+      const isCustomer = !!opts.customer;
+      const W = isOrder ? 378 : 794;
+      const H = isOrder ? 567 : 1123;
+
+      setSaving(true, 'กำลังสร้างรูปภาพ PNG...', isOrder ? 'ใบออร์เดอร์ส่งเคลม 100×150 มม.' : 'เอกสารใบเคลม A4');
+
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + W + 'px;background:#ffffff;z-index:-1;';
+      const contentHtml = isOrder
+        ? buildOrderLabelPagesHtml(valid)
+        : valid.map(cl => isCustomer ? buildCustomerSheetHtml(cl) : buildSingleSheetHtml(cl)).join('');
+
+      stage.innerHTML = `
+        <style>
+          .png-stage-wrap .a4-paper {
+            width: ${W}px !important; height: ${H}px !important; min-height: ${H}px !important;
+            margin: 0 !important; padding: 20px 24px !important; border: none !important;
+            border-radius: 0 !important; background: #ffffff !important;
+          }
+          .png-stage-wrap .order-label {
+            width: ${W}px !important; height: ${H}px !important; margin: 0 !important;
+            border: 2px solid #000000 !important; background: #ffffff !important;
+          }
+        </style>
+        <div class="png-stage-wrap">${contentHtml}</div>
+      `;
+      document.body.appendChild(stage);
+      renderBarcodesInContainer(stage);
+
+      try {
+        const nodes = Array.from(stage.querySelectorAll(isOrder ? '.order-label' : '.a4-paper'));
+        const files = [];
+        for (let i = 0; i < nodes.length; i++) {
+          await new Promise(r => requestAnimationFrame(r));
+          const canvas = await window.html2canvas(nodes[i], {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            width: W,
+            height: H,
+            windowWidth: W,
+            windowHeight: H
+          });
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          if (blob) {
+            const fname = `${isOrder ? 'OrderLabel' : 'Claim'}-${valid[0].claimId}${nodes.length > 1 ? `-${i + 1}` : ''}.png`;
+            files.push(new File([blob], fname, { type: 'image/png' }));
+          }
+        }
+
+        if (!files.length) return showToast('สร้างรูปภาพไม่สำเร็จ');
+
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ title: files[0].name, files });
+          showToast('บันทึกรูปภาพ PNG เรียบร้อย');
+          return;
+        }
+        for (const f of files) {
+          const url = URL.createObjectURL(f);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = f.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+        showToast('ดาวน์โหลดรูปภาพ PNG แล้ว');
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showToast('บันทึกรูปภาพไม่สำเร็จ');
+      } finally {
+        stage.remove();
+        setSaving(false);
+      }
+    }
+
     async function executeSharePdf(claims, filename, opts = {}) {
       const valid = (claims || []).filter(Boolean);
       if (!valid.length) return showToast('ไม่มีใบเคลม');
-      setSaving(true, 'กำลังสร้างไฟล์ PDF...', opts.includeProofs ? 'รวมหน้า A4 + รูปภาพอ้างอิง' : 'เอกสารอย่างเดียว (A4)');
+      const desc = opts.orderLabelOnly
+        ? 'ใบออร์เดอร์ส่งเคลม 100×150 มม.'
+        : (opts.includeProofs && opts.includeOrderLabel ? 'เอกสาร + รูปภาพอ้างอิง + ใบออร์เดอร์' : opts.includeOrderLabel ? 'เอกสาร + ใบออร์เดอร์' : opts.includeProofs ? 'เอกสาร + รูปภาพอ้างอิง' : 'เอกสารอย่างเดียว (A4)');
+      setSaving(true, 'กำลังสร้างไฟล์ PDF...', desc);
       try {
         const blob = await buildPdfBlobFromClaims(valid, opts);
         if (!blob) {
@@ -2509,6 +2905,7 @@
             <label>ชื่อบริษัท (บนเอกสาร)<span class="req">*</span></label><input id="sComp" value="${escapeAttr(c.companyName||'')}">
             <label>เลขประจำตัวผู้เสียภาษี</label><input id="sTax" type="tel" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="${escapeAttr(c.taxId||'')}">
             <label>ที่อยู่บริษัท (ใช้ในใบเคลมสินค้า)</label><textarea id="sAddr">${escapeHtml(c.address||'')}</textarea>
+            <label>ที่อยู่ผู้ส่งในใบออร์เดอร์ (ขนาด 100×150 มม.)</label><textarea id="sSenderAddr">${escapeHtml(c.senderAddress||DEFAULT_SENDER_ADDRESS)}</textarea>
             <label>รูปโลโก้บริษัท</label><input type="file" accept="image/*" onchange="handleLogoUpload(this.files[0])">
             ${c.logoBase64 ? `<div style="margin-top:8px"><img src="${c.logoBase64}" class="preview-img"></div>` : ''}
             <div style="margin-top:14px"><button type="button" class="btn btn-primary" style="width:100%" onclick="saveCompanySettings()">บันทึกข้อมูลบริษัท & โลโก้</button></div>
@@ -2538,6 +2935,7 @@
         db.company.companyName = document.getElementById('sComp').value.trim();
         db.company.taxId = document.getElementById('sTax').value.replace(/[^0-9]/g, '').trim();
         db.company.address = document.getElementById('sAddr').value.trim();
+        db.company.senderAddress = document.getElementById('sSenderAddr').value.trim() || DEFAULT_SENDER_ADDRESS;
         saveCache(); renderHeader(); showToast('บันทึกข้อมูลบริษัทแล้ว');
         await apiPost({ action: 'saveCompany', company: db.company });
       } finally { setSaving(false); }
