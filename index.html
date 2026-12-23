@@ -655,16 +655,20 @@
       color: #000000;
     }
     .ol-barcode-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       border-bottom: 1.5px solid #000000;
       padding: 1.2mm 0 1.8mm;
       margin-bottom: 2mm;
     }
     .ol-barcode-box svg {
-      width: 78%;
-      max-height: 36px;
-      height: auto;
       display: block;
+      width: auto;
+      max-width: 90%;
+      height: 40px;
       margin: 0 auto;
     }
     .ol-claim-id {
@@ -2361,13 +2365,16 @@
         const val = svg.getAttribute('data-value') || '';
         if (!val) return;
         try {
+          svg.removeAttribute('width');
+          svg.removeAttribute('height');
+          svg.removeAttribute('viewBox');
           window.JsBarcode(svg, val, {
             format: 'CODE128',
             displayValue: false,
             lineColor: '#000000',
             background: '#ffffff',
-            width: 1.7,
-            height: 36,
+            width: 2.0,
+            height: 40,
             margin: 0
           });
         } catch {}
