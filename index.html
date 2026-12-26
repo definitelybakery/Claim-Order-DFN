@@ -1119,7 +1119,7 @@
         <span data-i18n="navCustomers">ลูกค้า</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span data-i18n="navSettings">ตั้งค่า</span>
       </button>
     </div>
@@ -1861,7 +1861,9 @@
         const json = await res.json();
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
-          renderCurrentView();
+          if (currentTab !== 'create') {
+            renderCurrentView();
+          }
           setSyncState('', t('syncUpdated'));
           return json;
         }
@@ -1894,7 +1896,9 @@
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
           renderHeader();
-          renderCurrentView();
+          if (currentTab !== 'create' || notify) {
+            renderCurrentView();
+          }
           openHashDocIfPresent();
           setSyncState('', t('syncUpdated'));
           if (notify) showToast(appLang === 'en' ? 'Data refreshed' : 'รีเฟรชข้อมูลสำเร็จ');
@@ -1904,7 +1908,9 @@
       } catch {
         setSyncState('offline', t('offline'));
         renderHeader();
-        renderCurrentView();
+        if (currentTab !== 'create' || notify) {
+          renderCurrentView();
+        }
         openHashDocIfPresent();
         if (notify) showToast(appLang === 'en' ? 'Loaded from local cache' : 'รีเฟรชจากแคชในเครื่องแล้ว');
       }
@@ -2354,13 +2360,14 @@
           ${lines.map((ln, idx) => {
             const matched = (db.menus || []).find(m => m.id === ln.menuId);
             const label = matched ? matched.name : 'เลือกเมนู...';
+            const qtyVal = (ln.qty === '' || ln.qty === null || typeof ln.qty === 'undefined') ? '' : (Number(ln.qty) || 1);
             return `
               <div class="pick-row">
                 <button type="button" class="picker-trigger" style="padding:8px 10px;font-size:14px;border-radius:10px" onclick="openMenuPickerModal('${kind}', ${idx})">
                   <span style="color:${matched ? 'var(--ink)' : 'var(--muted)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(label)}</span>
                   <span style="color:var(--muted);flex-shrink:0">▾</span>
                 </button>
-                <input type="number" min="1" step="1" value="${Number(ln.qty)||1}" oninput="onLineQtyPick('${kind}', ${idx}, this.value)">
+                <input type="number" min="1" step="1" value="${qtyVal}" oninput="onLineQtyPick('${kind}', ${idx}, this.value)" onblur="onLineQtyBlur('${kind}', ${idx}, this)">
                 <button type="button" class="btn btn-danger btn-sm" style="padding:7px" onclick="removeLine('${kind}', ${idx})">×</button>
               </div>
             `;
@@ -2371,6 +2378,7 @@
     }
 
     function openMenuPickerModal(kind, idx) {
+      captureFormDraft();
       menuPickerState = { kind, idx, category: 'ทั้งหมด', search: '' };
       renderMenuPickerModalContent();
     }
@@ -2432,6 +2440,7 @@
     }
 
     function selectMenuFromModal(menuId) {
+      captureFormDraft();
       const { kind, idx } = menuPickerState;
       const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
       if (arr[idx]) arr[idx].menuId = menuId;
@@ -2443,8 +2452,26 @@
 
     function onLineQtyPick(kind, idx, val) {
       const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
-      if (arr[idx]) arr[idx].qty = Math.max(1, Number(val) || 1);
-      saveDraft(); calcDamage();
+      if (!arr[idx]) return;
+      if (val === '' || val === null || typeof val === 'undefined') {
+        arr[idx].qty = '';
+      } else {
+        const parsed = parseInt(val, 10);
+        arr[idx].qty = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+      }
+      saveDraft();
+      calcDamage();
+    }
+
+    function onLineQtyBlur(kind, idx, inputEl) {
+      const arr = kind === 'resend' ? draftState.resendLines : draftState.wrongLines;
+      if (!arr[idx]) return;
+      const parsed = parseInt(inputEl?.value, 10);
+      const safeQty = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+      arr[idx].qty = safeQty;
+      if (inputEl) inputEl.value = safeQty;
+      saveDraft();
+      calcDamage();
     }
 
     function addLine(kind) {
