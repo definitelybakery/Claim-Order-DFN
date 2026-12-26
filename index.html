@@ -1263,6 +1263,21 @@
       return new Date().toISOString().slice(0, 7);
     }
 
+    function parseBoxColors(v) {
+      if (Array.isArray(v)) return v.map(x => String(x || '').trim()).filter(Boolean);
+      if (typeof v === 'string' && v.trim()) {
+        const s = v.trim();
+        if (s.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(s);
+            if (Array.isArray(parsed)) return parsed.map(x => String(x || '').trim()).filter(Boolean);
+          } catch {}
+        }
+        return s.split(',').map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
     const DEFAULT_DB = {
       company: {
         siteTitle: 'แบบบันทึกการออกใบเคลม',
@@ -1440,6 +1455,7 @@
         if (!d.claimDate) d.claimDate = new Date().toISOString().slice(0, 10);
         if (!Array.isArray(d.resendLines) || !d.resendLines.length) d.resendLines = [{ menuId: '', qty: 1 }];
         if (!Array.isArray(d.wrongLines) || !d.wrongLines.length) d.wrongLines = [{ menuId: '', qty: 1 }];
+        d.boxColors = parseBoxColors(d.boxColors);
         return d;
       } catch { return createEmptyDraft(); }
     }
@@ -1511,6 +1527,7 @@
         (draftState.issueDetail || '').trim() ||
         (draftState.newAddress || '').trim() ||
         (draftState.claimTypes || []).length ||
+        (draftState.boxColors || []).length ||
         (draftState.resendLines || []).some(l => l.menuId) ||
         (draftState.wrongLines || []).some(l => l.menuId);
       if (!hasAny) return showToast('ยังไม่มีข้อมูลสำหรับบันทึกดราฟต์');
@@ -1570,6 +1587,7 @@
       draftState = Object.assign(createEmptyDraft(), structuredClone(found.data || {}));
       if (!Array.isArray(draftState.resendLines) || !draftState.resendLines.length) draftState.resendLines = [{ menuId: '', qty: 1 }];
       if (!Array.isArray(draftState.wrongLines) || !draftState.wrongLines.length) draftState.wrongLines = [{ menuId: '', qty: 1 }];
+      draftState.boxColors = parseBoxColors(draftState.boxColors);
       resetUndoHistory();
       saveDraft(true);
       closeModal();
@@ -1606,6 +1624,7 @@
       const prev = draftUndoStack.pop();
       try {
         draftState = JSON.parse(prev);
+        draftState.boxColors = parseBoxColors(draftState.boxColors);
         lastUndoSnap = prev;
         localStorage.setItem(DRAFT_KEY, prev);
         renderCurrentView();
@@ -1650,7 +1669,10 @@
       draftState.orderCode = g('fOrderCode').value;
       draftState.newAddress = g('fAddress').value;
       draftState.issueDetail = g('fIssue').value;
-      draftState.boxColors = Array.from(document.querySelectorAll('input[name="boxColor"]:checked')).map(x => x.value);
+      const boxInputs = Array.from(document.querySelectorAll('input[name="boxColor"]'));
+      if (boxInputs.length) {
+        draftState.boxColors = boxInputs.filter(x => x.checked).map(x => x.value);
+      }
       draftState.shippingFee = Number(g('fShipping').value) || 0;
       draftState.shippingRetro = !!g('fRetro').checked;
       draftState.installment = ddValues.installment || draftState.installment;
@@ -1764,13 +1786,17 @@
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return structuredClone(DEFAULT_DB);
         const parsed = JSON.parse(raw);
+        const settings = Object.assign({}, DEFAULT_DB.settings, parsed.settings || {});
+        const boxColors = parseBoxColors(settings.boxColors);
+        settings.boxColors = boxColors.length ? boxColors : [...DEFAULT_DB.settings.boxColors];
+        const claims = Array.isArray(parsed.claims) ? parsed.claims.map(c => normalizeClaimRecord(c, null)) : [];
         return {
           company: Object.assign({}, DEFAULT_DB.company, parsed.company || {}),
-          settings: Object.assign({}, DEFAULT_DB.settings, parsed.settings || {}),
+          settings,
           menus: Array.isArray(parsed.menus) && parsed.menus.length ? parsed.menus : DEFAULT_DB.menus,
           staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : DEFAULT_DB.staff,
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-          claims: Array.isArray(parsed.claims) ? parsed.claims : []
+          claims
         };
       } catch { return structuredClone(DEFAULT_DB); }
     }
@@ -1802,9 +1828,15 @@
       const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
       const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
 
+      const boxColors = parseBoxColors(
+        base.boxColors ?? base.box_colors ?? base.boxColorsJson ?? base['สีกล่อง']
+      );
+      const fbBoxColors = parseBoxColors(fallback?.boxColors ?? fallback?.box_colors);
+
       base.resendItems = resend.length ? resend : fbResend;
       base.wrongItems = wrong.length ? wrong : (fallbackItems.length ? fallbackItems : fbWrong);
       base.staffDeductions = staffDed.length ? staffDed : fbStaff;
+      base.boxColors = boxColors.length ? boxColors : fbBoxColors;
       base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
       base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt, base);
       return base;
@@ -1813,15 +1845,24 @@
     function mergeServerData(serverData) {
       const localLogo = db.company?.logoBase64 || '';
       const localSender = db.company?.senderAddress || DEFAULT_SENDER_ADDRESS;
+      const localBoxColors = parseBoxColors(db.settings?.boxColors);
       const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
       const mergedClaims = (Array.isArray(serverData.claims) ? serverData.claims : db.claims || [])
         .map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId)));
       const serverIds = new Set(mergedClaims.map(c => c.claimId));
       (db.claims || []).forEach(lc => { if (!serverIds.has(lc.claimId)) mergedClaims.unshift(lc); });
+
       db = Object.assign({}, db, serverData, { claims: mergedClaims });
       db.company = Object.assign({}, DEFAULT_DB.company, serverData.company || {});
       if (!db.company.logoBase64 && localLogo) db.company.logoBase64 = localLogo;
       if (!db.company.senderAddress) db.company.senderAddress = localSender;
+
+      db.settings = Object.assign({}, DEFAULT_DB.settings, serverData.settings || {});
+      const srvBoxColors = parseBoxColors(serverData.settings?.boxColors);
+      db.settings.boxColors = srvBoxColors.length
+        ? srvBoxColors
+        : (localBoxColors.length ? localBoxColors : [...DEFAULT_DB.settings.boxColors]);
+
       rebuildLocalCustomers();
       saveCache();
     }
@@ -2495,6 +2536,9 @@
       const channels = db.settings.channels || ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'];
       const statuses = db.settings.statuses || ['รออนุมัติ','กำลังเตรียมจัดส่ง','กำลังจัดส่งใหม่','จัดส่งแล้ว','โอนคืนแล้ว','ปิดเคส'];
       const selectedTypes = draftState.claimTypes || [];
+      const boxColorOptions = parseBoxColors(db.settings.boxColors);
+      const activeBoxColorOpts = boxColorOptions.length ? boxColorOptions : ['กล่องแดง', 'กล่องน้ำตาล'];
+      const selectedBoxColors = parseBoxColors(draftState.boxColors);
 
       return `
         <div class="section-title">
@@ -2566,7 +2610,7 @@
             <div class="row-between" style="margin-top:14px;margin-bottom:6px"><strong>รายการที่ได้ผิด / เสีย (หักเงินเฉพาะส่วนนี้)</strong><span class="badge warn" id="damagePreview">ยอดหัก 0</span></div>
             ${renderLinePicker('wrong', draftState.wrongLines || [])}
             <label>สีกล่อง (กรณีแบบกล่อง)</label>
-            <div class="check-grid">${(db.settings.boxColors || []).map(b => `<label class="check-pill"><input type="checkbox" name="boxColor" value="${escapeHtml(b)}" ${(draftState.boxColors||[]).includes(b)?'checked':''}><span>${escapeHtml(b)}</span></label>`).join('')}</div>
+            <div class="check-grid">${activeBoxColorOpts.map(b => `<label class="check-pill"><input type="checkbox" name="boxColor" value="${escapeHtml(b)}" ${selectedBoxColors.includes(b)?'checked':''}><span>${escapeHtml(b)}</span></label>`).join('')}</div>
             <div class="grid-2">
               <div><label>ค่าจัดส่ง (แก้ไข/ย้อนหลังได้)</label><input type="number" id="fShipping" min="0" value="${Number(draftState.shippingFee)||0}"></div>
               <div><label>งวดหักพนักงาน<span class="req">*</span></label>${renderDropdown('installment', ['งวดที่ 1', 'งวดที่ 2'], draftState.installment || 'งวดที่ 1')}</div>
@@ -2788,6 +2832,7 @@
       const refundMethodVal = draftState.refundMethod || 'ไม่คืนเงิน';
       const existingClaim = editingClaimId ? db.claims.find(c => c.claimId === editingClaimId) : null;
       const timePart = (existingClaim?.createdAt || now.toISOString()).slice(11) || now.toISOString().slice(11);
+      const boxColors = parseBoxColors(draftState.boxColors);
       const claim = {
         claimId,
         createdAt: `${pickedDate}T${timePart}`,
@@ -2798,7 +2843,7 @@
         newAddress: (draftState.newAddress || '').trim(),
         orderCode, issueDetail: (draftState.issueDetail || '').trim(),
         resendItems, wrongItems, items: wrongItems.length ? wrongItems : resendItems,
-        boxColors: draftState.boxColors || [], damageTotal: calcDamage(),
+        boxColors, damageTotal: calcDamage(),
         shippingFee: Number(draftState.shippingFee) || 0, shippingRetro: !!draftState.shippingRetro,
         staffDeductions, installment: draftState.installment || 'งวดที่ 1',
         refundMethod: refundMethodVal === 'ไม่คืนเงิน' ? '' : refundMethodVal,
@@ -2885,13 +2930,15 @@
           <input placeholder="ค้นหา รหัสเคลม / Account / ชื่อผู้รับ / เลขออเดอร์ / พัสดุ..." value="${escapeAttr(historySearch)}" oninput="historySearch=this.value;renderCurrentView()">
           <div style="margin-top:8px">${renderDropdown('historyMonth', monthOptions, historyFilterMonth || 'ทุกเดือน', "historyFilterMonth = (value === 'ทุกเดือน' ? '' : value); renderCurrentView();")}</div>
         </div>
-        ${rows.length ? rows.map(c => `
+        ${rows.length ? rows.map(c => {
+          const boxText = parseBoxColors(c.boxColors).join(', ');
+          return `
           <div class="list-item">
             <div class="row-between">
               <label class="check-pill" style="margin:0"><input type="checkbox" ${selectedClaimIds.has(c.claimId)?'checked':''} onchange="toggleSelectClaim('${escapeAttr(c.claimId)}',this.checked)"><strong>${escapeHtml(c.claimId)}</strong></label>
               <span class="badge ${c.status==='ปิดเคส'||c.status==='จัดส่งแล้ว'?'done':'warn'}">${escapeHtml(c.status)}</span>
             </div>
-            <div class="muted" style="margin-top:6px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ออเดอร์ ${escapeHtml(c.orderCode||'-')}${c.trackingNumber ? ` · พัสดุ <strong>${escapeHtml(c.trackingNumber)}</strong>` : ''}</div>
+            <div class="muted" style="margin-top:6px">${escapeHtml(c.channel)} · ${escapeHtml(c.accountName)} · ออเดอร์ ${escapeHtml(c.orderCode||'-')}${boxText ? ` · สีกล่อง <strong>${escapeHtml(boxText)}</strong>` : ''}${c.trackingNumber ? ` · พัสดุ <strong>${escapeHtml(c.trackingNumber)}</strong>` : ''}</div>
             <div style="font-size:13px;margin-top:4px">${(c.claimTypes||[]).join(', ') || '-'} · ส่งใหม่ ${(c.resendItems||[]).length} · ผิด/เสีย ${(c.wrongItems||[]).length} · หักรวม ${formatNum((c.staffDeductions||[]).reduce((s,x)=>s+(Number(x.amount)||0),0))}</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
               <button type="button" class="btn btn-highlight btn-sm" onclick="openQuickA4Modal('${c.claimId}')">ดูด่วน A4</button>
@@ -2903,7 +2950,8 @@
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteClaimById('${c.claimId}')">ลบ</button>
             </div>
           </div>
-        `).join('') : '<div class="card muted">ไม่พบประวัติใบเคลม</div>'}
+        `;
+        }).join('') : '<div class="card muted">ไม่พบประวัติใบเคลม</div>'}
       `;
     }
 
@@ -3086,6 +3134,7 @@
 
       (claims || []).forEach(cl => {
         const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
+        const boxColorText = parseBoxColors(cl.boxColors ?? cl.box_colors ?? cl.boxColorsJson ?? cl['สีกล่อง']).join(', ') || '-';
         const chunks = [];
         if (!resendList.length) {
           chunks.push([]);
@@ -3146,6 +3195,10 @@
                   <div class="ol-date-lbl">กรุณาจัดส่งภายใน</div>
                   <div class="ol-date-val">${escapeHtml(shipByDate)}</div>
                 </div>
+              </div>
+              <div class="ol-addr-box" style="margin-bottom:2mm;padding:1.4mm 2.4mm;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:10px;font-weight:800;">สีกล่อง</span>
+                <span style="font-size:11px;font-weight:800;">${escapeHtml(boxColorText)}</span>
               </div>
               <div class="ol-items-wrap">
                 <table class="ol-tbl">
@@ -3508,6 +3561,7 @@
       const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
       const wrongList = parseItemArray(cl.wrongItems ?? cl.wrong_items ?? cl.wrongItemsJson ?? cl.wrong_items_json);
       const staffList = parseItemArray(cl.staffDeductions ?? cl.staff_deductions ?? cl.staffDeductionsJson);
+      const boxColorText = parseBoxColors(cl.boxColors ?? cl.box_colors ?? cl.boxColorsJson ?? cl['สีกล่อง']).join(', ') || '-';
 
       const resendRows = resendList.length
         ? resendList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
@@ -3546,6 +3600,7 @@
             <div class="doc-row"><span class="doc-lbl">สถานะ</span><span class="doc-val"><span class="badge">${escapeHtml(cl.status || '-')}</span></span></div>
             <div class="doc-row"><span class="doc-lbl">เลขคำสั่งซื้อ</span><span class="doc-val">${escapeHtml(cl.orderCode || '-')}</span></div>
             <div class="doc-row"><span class="doc-lbl">ประเภทเคลม</span><span class="doc-val">${escapeHtml((cl.claimTypes || []).join(', ') || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">สีกล่อง</span><span class="doc-val"><strong>${escapeHtml(boxColorText)}</strong></span></div>
             <div class="doc-row"><span class="doc-lbl">รายละเอียด</span><span class="doc-val">${escapeHtml(cl.issueDetail || '-')}</span></div>
           </div>
 
@@ -3589,6 +3644,7 @@
       const c = db.company || DEFAULT_DB.company;
       const resendList = parseItemArray(cl.resendItems ?? cl.resend_items ?? cl.resendItemsJson ?? cl.resend_items_json);
       const wrongList = parseItemArray(cl.wrongItems ?? cl.wrong_items ?? cl.wrongItemsJson ?? cl.wrong_items_json);
+      const boxColorText = parseBoxColors(cl.boxColors ?? cl.box_colors ?? cl.boxColorsJson ?? cl['สีกล่อง']).join(', ') || '-';
 
       const resendRows = resendList.length
         ? resendList.map(i => `<tr><td>${escapeHtml(i.name || i.id || '-')}</td><td class="col-qty">${Number(i.qty) || 0}</td><td class="col-unit">${escapeHtml(i.unit || '-')}</td></tr>`).join('')
@@ -3624,6 +3680,7 @@
             <div class="doc-row"><span class="doc-lbl">สถานะ</span><span class="doc-val"><span class="badge">${escapeHtml(cl.status || '-')}</span></span></div>
             <div class="doc-row"><span class="doc-lbl">เลขคำสั่งซื้อ</span><span class="doc-val">${escapeHtml(cl.orderCode || '-')}</span></div>
             <div class="doc-row"><span class="doc-lbl">ประเภทเคลม</span><span class="doc-val">${escapeHtml((cl.claimTypes || []).join(', ') || '-')}</span></div>
+            <div class="doc-row"><span class="doc-lbl">สีกล่อง</span><span class="doc-val"><strong>${escapeHtml(boxColorText)}</strong></span></div>
             <div class="doc-row"><span class="doc-lbl">รายละเอียด</span><span class="doc-val">${escapeHtml(cl.issueDetail || '-')}</span></div>
           </div>
 
@@ -3682,7 +3739,7 @@
         newAddress: c.newAddress || '', issueDetail: c.issueDetail || '',
         resendLines: (c.resendItems || []).length ? c.resendItems.map(i => ({ menuId: i.id, qty: Number(i.qty) || 1 })) : [{ menuId: '', qty: 1 }],
         wrongLines: (c.wrongItems || []).length ? c.wrongItems.map(i => ({ menuId: i.id, qty: Number(i.qty) || 1 })) : [{ menuId: '', qty: 1 }],
-        boxColors: [...(c.boxColors || [])], shippingFee: Number(c.shippingFee) || 0, shippingRetro: !!c.shippingRetro,
+        boxColors: parseBoxColors(c.boxColors ?? c.box_colors ?? c.boxColorsJson ?? c['สีกล่อง']), shippingFee: Number(c.shippingFee) || 0, shippingRetro: !!c.shippingRetro,
         installment: c.installment || 'งวดที่ 1', staffSelected: (c.staffDeductions || []).map(s => s.code), staffAmounts,
         refundMethod: c.refundMethod || 'ไม่คืนเงิน', refundDetail: c.refundDetail || '', refundAmount: Number(c.refundAmount) || 0,
         trackingNumber: c.trackingNumber || '',
