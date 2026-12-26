@@ -302,6 +302,27 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
+    /* Draft Menu Button */
+    .draft-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .draft-icon-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; padding: 0;
+    }
+    .draft-icon-btn:active { background: #f3f4f6; }
+    .draft-dropdown {
+      position: absolute; left: 0; top: calc(100% + 6px); min-width: 190px; z-index: 46;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12); display: none;
+    }
+    .draft-menu-wrap.open .draft-dropdown { display: block; }
+    .draft-dd-item {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 10px;
+      border-radius: 8px; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .draft-dd-item:hover { background: #f3f4f6; }
+
     .home-hero-card {
       background: #ffffff;
       color: var(--ink);
@@ -1081,7 +1102,7 @@
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         <span data-i18n="navHome">หน้าแรก</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="create" onclick="switchTab('create')">
+      <button type="button" class="nav-btn" data-tab="create" onclick="onCreateNavTap()">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
         <span data-i18n="navCreate">ออกใบเคลม</span>
       </button>
@@ -1115,6 +1136,7 @@
     const DEFAULT_SENDER_ADDRESS = "Definitely’s\n38/27 ถ.พัฒนสัมพันธ์ ต.บางปรอก อ.เมือง จ.ปทุมธานี 12000\n096-043-7000";
     const CACHE_KEY = 'claim_dfn_cache_v4';
     const DRAFT_KEY = 'claim_dfn_draft_v4';
+    const SAVED_DRAFTS_KEY = 'claim_dfn_saved_drafts_v1';
     const LANG_KEY = 'claim_dfn_lang_v1';
 
     let appLang = localStorage.getItem(LANG_KEY) || 'th';
@@ -1152,9 +1174,8 @@
         setMenus: 'จัดการเมนูขนม & สีกล่อง',
         setClaims: 'รายละเอียดการเคลม',
         setClaimsSub: 'ช่องทางสั่งซื้อ & ประเภทการเคลม',
-        setStaffForm: 'เพิ่ม / แก้ไขข้อมูลพนักงาน',
-        setStaffFormSub: 'จัดการรหัส แผนก สถานะ',
-        setStaffList: 'รายชื่อพนักงาน',
+        setStaffCombined: 'ข้อมูลพนักงาน',
+        setStaffCombinedSub: 'ดูรายชื่อ เพิ่ม / แก้ไขข้อมูลพนักงาน',
         setLang: 'ภาษา',
         setLangSub: 'ไทย',
         back: 'ย้อนกลับ',
@@ -1194,9 +1215,8 @@
         setMenus: 'Bakery Menu & Box Colors',
         setClaims: 'Claim Details',
         setClaimsSub: 'Order channels & claim types',
-        setStaffForm: 'Add / Edit Staff',
-        setStaffFormSub: 'Manage code, department & status',
-        setStaffList: 'Staff Directory',
+        setStaffCombined: 'Staff Data',
+        setStaffCombinedSub: 'Directory, add / edit staff',
         setLang: 'Language',
         setLangSub: 'English',
         back: 'Back',
@@ -1292,12 +1312,12 @@
         { code:'E24022801', nickname:'นุ่น', fullName:'พิชชาพร จินระทาน', department:'ผู้จัดการ', type:'ประจำ', status:'ใช้งาน', note:'' },
         { code:'E25052402', nickname:'หม่อน', fullName:'พิชญา จันทน์ขาว', department:'ฝ่ายผลิต', type:'ประจำ', status:'ใช้งาน', note:'' },
         { code:'E25070703', nickname:'พลอย', fullName:'ทิพวรรณ กล่อมบางละมาด', department:'ฝ่ายผลิต', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'E25092504', nickname:'บี', fullName:'สุปราณี ทิพย์สมบัติ', department:'ฝ่ายผลิต', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'E26050505', nickname:'แอม', fullName:'สุพัฒตา ไชยวิศาล', department:'ฝ่ายผลิต', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'E26070906', nickname:'เนย', fullName:'นรีรัตน์ นันท์ดี', department:'ฝ่ายผลิต', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'E26072207', nickname:'ตูน', fullName:'ณภัทสกร เป็นขุนทด', department:'ฝ่ายแพ็คสินค้า', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'E26101008', nickname:'มิน', fullName:'พงศธร ไสว', department:'ฝ่ายแพ็คสินค้า', type:'ประจำ', status:'ใช้งาน', note:'' },
-        { code:'OWNER01', nickname:'ลัน', fullName:'ฮาสลัน วาแม', department:'เจ้าของร้าน', type:'ประจำ', status:'ใช้งาน', note:'' }
+        { code:'E25092504', nickname:'บี', fullName:'สุปราณี ทิพย์สมบัติ', department:'ฝ่ายผลิต', type:'ไม่ประจำ', status:'ใช้งาน', note:'' },
+        { code:'E26050505', nickname:'แอม', fullName:'สุพัฒตา ไชยวิศาล', department:'ฝ่ายผลิต', type:'ไม่ประจำ', status:'ใช้งาน', note:'' },
+        { code:'E26070906', nickname:'เนย', fullName:'นรีรัตน์ นันท์ดี', department:'ฝ่ายผลิต', type:'ไม่ประจำ', status:'ใช้งาน', note:'' },
+        { code:'E26072207', nickname:'ตูน', fullName:'ณภัทสกร เป็นขุนทด', department:'ฝ่ายแพ็คสินค้า', type:'ไม่ประจำ', status:'ใช้งาน', note:'' },
+        { code:'E26101008', nickname:'มิน', fullName:'พงศธร ไสว', department:'ฝ่ายแพ็คสินค้า', type:'ไม่ประจำ', status:'ใช้งาน', note:'' },
+        { code:'OWNER01', nickname:'ลัน', fullName:'ฮาสลัน วาแม', department:'เจ้าของร้าน', type:'ไม่ประจำ', status:'ใช้งาน', note:'' }
       ],
       customers: [],
       claims: []
@@ -1316,6 +1336,7 @@
     let homeDateFrom = '';
     let homeDateTo = '';
     let editingClaimId = null;
+    let editingStaffCode = null;
     let isRefreshing = false;
     let isSaving = false;
     let standaloneClaims = [];
@@ -1324,8 +1345,10 @@
     let pendingCloseAction = null;
 
     let draftState = loadDraft();
+    let savedDrafts = loadSavedDrafts();
     let draftUndoStack = [];
     let lastUndoSnap = JSON.stringify(draftState);
+    let lastCreateNavTap = 0;
 
     const ddValues = {};
     const ddCallbacks = {};
@@ -1371,6 +1394,9 @@
     document.addEventListener('click', e => {
       if (!e.target.closest('.dd-wrap')) {
         document.querySelectorAll('.dd-wrap.open').forEach(el => el.classList.remove('open'));
+      }
+      if (!e.target.closest('.draft-menu-wrap')) {
+        document.querySelectorAll('.draft-menu-wrap.open').forEach(el => el.classList.remove('open'));
       }
     });
     window.addEventListener('hashchange', () => openHashDocIfPresent());
@@ -1418,6 +1444,18 @@
       } catch { return createEmptyDraft(); }
     }
 
+    function loadSavedDrafts() {
+      try {
+        const raw = localStorage.getItem(SAVED_DRAFTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function persistSavedDrafts() {
+      try { localStorage.setItem(SAVED_DRAFTS_KEY, JSON.stringify(savedDrafts)); } catch {}
+    }
+
     function saveDraft(skipUndo = false) {
       try {
         const serialized = JSON.stringify(draftState);
@@ -1431,6 +1469,122 @@
         }
         localStorage.setItem(DRAFT_KEY, serialized);
       } catch {}
+    }
+
+    function onCreateNavTap() {
+      const now = Date.now();
+      if (currentTab === 'create' && now - lastCreateNavTap < 420) {
+        lastCreateNavTap = 0;
+        openDraftQuickSheet();
+        return;
+      }
+      lastCreateNavTap = now;
+      if (currentTab !== 'create') switchTab('create');
+    }
+
+    function toggleDraftDropdown(e) {
+      if (e) e.stopPropagation();
+      const wrap = document.getElementById('draftMenuWrap');
+      if (wrap) wrap.classList.toggle('open');
+    }
+
+    function openDraftQuickSheet() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px">
+          <strong style="font-size:16px">จัดการดราฟต์ใบเคลม</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:grid;gap:8px">
+          <button type="button" class="btn btn-primary" onclick="closeModal();saveCurrentToDraftList()">บันทึกดราฟต์ปัจจุบัน</button>
+          <button type="button" class="btn btn-soft" onclick="closeModal();openSavedDraftsModal()">ที่ดราฟต์ไว้ (${savedDrafts.length})</button>
+        </div>
+      `, { centered: true });
+    }
+
+    function saveCurrentToDraftList() {
+      captureFormDraft();
+      const hasAny =
+        (draftState.accountName || '').trim() ||
+        (draftState.recipientName || '').trim() ||
+        (draftState.phone || '').trim() ||
+        (draftState.orderCode || '').trim() ||
+        (draftState.issueDetail || '').trim() ||
+        (draftState.newAddress || '').trim() ||
+        (draftState.claimTypes || []).length ||
+        (draftState.resendLines || []).some(l => l.menuId) ||
+        (draftState.wrongLines || []).some(l => l.menuId);
+      if (!hasAny) return showToast('ยังไม่มีข้อมูลสำหรับบันทึกดราฟต์');
+
+      const draftId = 'DRF-' + Date.now();
+      const labelName = (draftState.accountName || draftState.recipientName || draftState.orderCode || 'ดราฟต์ไม่มีชื่อ').trim();
+      savedDrafts.unshift({
+        id: draftId,
+        savedAt: new Date().toISOString(),
+        label: labelName,
+        channel: draftState.channel || 'Tiktok',
+        claimDate: draftState.claimDate || new Date().toISOString().slice(0, 10),
+        data: structuredClone(draftState)
+      });
+      persistSavedDrafts();
+      showToast('บันทึกดราฟต์เรียบร้อยแล้ว');
+      if (currentTab === 'create') renderCurrentView();
+    }
+
+    function openSavedDraftsModal() {
+      document.querySelectorAll('.draft-menu-wrap.open').forEach(el => el.classList.remove('open'));
+      const listHtml = savedDrafts.length
+        ? savedDrafts.map(d => {
+            const dt = (d.savedAt || '').slice(0, 16).replace('T', ' ');
+            const miss = [];
+            if (!(d.data?.phone || '').trim()) miss.push('ขาดเบอร์');
+            if (!(d.data?.newAddress || '').trim()) miss.push('ขาดที่อยู่');
+            return `
+              <div class="list-item" style="margin-bottom:8px">
+                <div class="row-between">
+                  <strong>${escapeHtml(d.label || 'ดราฟต์')}</strong>
+                  <span class="badge">${escapeHtml(d.channel || '-')}</span>
+                </div>
+                <div class="muted" style="margin-top:4px">${escapeHtml(dt)} · วันที่เคลม ${escapeHtml(d.claimDate || '-')}${miss.length ? ` · <span style="color:var(--danger)">${miss.join(', ')}</span>` : ''}</div>
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="loadSavedDraftById('${escapeAttr(d.id)}')">โหลดมาทำต่อ</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedDraftById('${escapeAttr(d.id)}')">ลบ</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="muted" style="text-align:center;padding:18px">ยังไม่มีใบเคลมที่ดราฟต์ไว้</div>`;
+
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px">
+          <strong style="font-size:16px">ที่ดราฟต์ไว้ (${savedDrafts.length})</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="max-height:58dvh;overflow-y:auto">${listHtml}</div>
+      `, { centered: true });
+    }
+
+    function loadSavedDraftById(id) {
+      const found = savedDrafts.find(d => d.id === id);
+      if (!found) return;
+      editingClaimId = null;
+      draftState = Object.assign(createEmptyDraft(), structuredClone(found.data || {}));
+      if (!Array.isArray(draftState.resendLines) || !draftState.resendLines.length) draftState.resendLines = [{ menuId: '', qty: 1 }];
+      if (!Array.isArray(draftState.wrongLines) || !draftState.wrongLines.length) draftState.wrongLines = [{ menuId: '', qty: 1 }];
+      resetUndoHistory();
+      saveDraft(true);
+      closeModal();
+      currentTab = 'create';
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'create'));
+      renderCurrentView();
+      showToast('โหลดดราฟต์แล้ว');
+    }
+
+    function deleteSavedDraftById(id) {
+      if (!confirm('ลบดราฟต์นี้?')) return;
+      savedDrafts = savedDrafts.filter(d => d.id !== id);
+      persistSavedDrafts();
+      openSavedDraftsModal();
+      if (currentTab === 'create') renderCurrentView();
     }
 
     function resetUndoHistory() {
@@ -1631,30 +1785,30 @@
       return [];
     }
 
-   function normalizeClaimRecord(cl, fallback) {
-  const base = Object.assign({}, fallback || {}, cl || {});
-  const resend = parseItemArray(
-    base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json ?? base['รายการส่งใหม่']
-  );
-  const wrong = parseItemArray(
-    base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json ?? base['รายการผิด/เสีย']
-  );
-  const fallbackItems = parseItemArray(base.items ?? base.itemsJson);
-  const staffDed = parseItemArray(
-    base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson ?? base.deductions ?? base['หักพนักงาน']
-  );
+    function normalizeClaimRecord(cl, fallback) {
+      const base = Object.assign({}, fallback || {}, cl || {});
+      const resend = parseItemArray(
+        base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json ?? base['รายการส่งใหม่']
+      );
+      const wrong = parseItemArray(
+        base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json ?? base['รายการผิด/เสีย']
+      );
+      const fallbackItems = parseItemArray(base.items ?? base.itemsJson);
+      const staffDed = parseItemArray(
+        base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson ?? base.deductions ?? base['หักพนักงาน']
+      );
 
-  const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
-  const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
-  const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
+      const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
+      const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
+      const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
 
-  base.resendItems = resend.length ? resend : fbResend;
-  base.wrongItems = wrong.length ? wrong : (fallbackItems.length ? fallbackItems : fbWrong);
-  base.staffDeductions = staffDed.length ? staffDed : fbStaff;
-  base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
-  base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt, base);
-  return base;
-}
+      base.resendItems = resend.length ? resend : fbResend;
+      base.wrongItems = wrong.length ? wrong : (fallbackItems.length ? fallbackItems : fbWrong);
+      base.staffDeductions = staffDed.length ? staffDed : fbStaff;
+      base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
+      base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt, base);
+      return base;
+    }
 
     function mergeServerData(serverData) {
       const localLogo = db.company?.logoBase64 || '';
@@ -2318,6 +2472,18 @@
       return `
         <div class="section-title">
           <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="draft-menu-wrap" id="draftMenuWrap">
+              <button type="button" class="draft-icon-btn" onclick="toggleDraftDropdown(event)" title="เมนูดราฟต์" aria-label="เมนูดราฟต์">☰</button>
+              <div class="draft-dropdown">
+                <button type="button" class="draft-dd-item" onclick="document.getElementById('draftMenuWrap').classList.remove('open');openSavedDraftsModal()">
+                  <span>ที่ดราฟต์ไว้</span>
+                  <span class="badge">${savedDrafts.length}</span>
+                </button>
+                <button type="button" class="draft-dd-item" onclick="document.getElementById('draftMenuWrap').classList.remove('open');saveCurrentToDraftList()">
+                  <span>บันทึกดราฟต์</span>
+                </button>
+              </div>
+            </span>
             <span>${editingClaimId ? 'แก้ไขใบเคลม' : 'ออกใบเคลมใหม่'}</span>
             <span class="badge id" id="claimNoBadge">${escapeHtml(claimNo)}</span>
           </span>
@@ -2405,8 +2571,9 @@
             ${renderDropdown('status', statuses, draftState.status || 'รออนุมัติ')}
           </div>
 
-          <div class="grid-2">
-            <button type="button" class="btn btn-outline" onclick="editingClaimId=null;switchTab('history')">ไปหน้าประวัติ</button>
+          <div class="grid-3">
+            <button type="button" class="btn btn-outline" onclick="editingClaimId=null;switchTab('history')">ประวัติ</button>
+            <button type="button" class="btn btn-soft" onclick="saveCurrentToDraftList()">บันทึกดราฟต์</button>
             <button type="submit" id="saveClaimBtn" class="btn btn-primary">บันทึกใบเคลม</button>
           </div>
         </form>
@@ -3567,17 +3734,10 @@
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffForm';renderCurrentView()">
+          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staff';editingStaffCode=null;renderCurrentView()">
             <div style="display:flex;align-items:center;gap:12px">
-              <div class="set-icon" style="background:var(--ios-green)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></div>
-              <div><strong style="font-size:14.5px">${t('setStaffForm')}</strong><div class="muted">${t('setStaffFormSub')}</div></div>
-            </div>
-            <span style="color:#9ca3af;font-size:18px">›</span>
-          </div>
-          <div class="menu-row" style="cursor:pointer" onclick="settingsSubView='staffList';renderCurrentView()">
-            <div style="display:flex;align-items:center;gap:12px">
-              <div class="set-icon" style="background:#111827"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-              <div><strong style="font-size:14.5px">${t('setStaffList')}</strong><div class="muted">${(db.staff||[]).length}</div></div>
+              <div class="set-icon" style="background:var(--ios-green)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div><strong style="font-size:14.5px">${t('setStaffCombined')}</strong><div class="muted">${(db.staff||[]).length} คน · ${t('setStaffCombinedSub')}</div></div>
             </div>
             <span style="color:#9ca3af;font-size:18px">›</span>
           </div>
@@ -3628,14 +3788,215 @@
           </div>
         `;
       } else if (settingsSubView === 'menus') {
-        container.innerHTML = backBtn + `<div class="card"><strong>รายการเมนูขนมทั้งหมด (${(db.menus||[]).length} รายการ)</strong>${(db.menus||[]).map((m, i) => `<div class="menu-row"><div><strong>${escapeHtml(m.name)}</strong><div class="muted">หน่วย: ${escapeHtml(m.unit)} · หัก: ${m.deduction}</div></div><button type="button" class="btn btn-danger btn-sm" onclick="db.menus.splice(${i},1);saveCache();apiPost({action:'saveMenus',menus:db.menus});renderCurrentView()">×</button></div>`).join('')}</div>`;
+        container.innerHTML = backBtn + `
+          <div class="card">
+            <strong>เพิ่มเมนูขนมใหม่</strong>
+            <label>ชื่อเมนู<span class="req">*</span></label>
+            <input id="newMenuName" placeholder="เช่น บราวนี่อัลมอนด์">
+            <div class="grid-2">
+              <div>
+                <label>หน่วย</label>
+                ${renderDropdown('newMenuUnit', ['ชิ้น', 'กล่อง', 'กระปุก', 'ถ้วย'], 'ชิ้น')}
+              </div>
+              <div>
+                <label>ยอดหักต่อหน่วย (บาท)</label>
+                <input id="newMenuDeduct" type="number" min="0" step="any" value="25">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="addMenuItem()">+ เพิ่มเมนูขนม</button>
+          </div>
+          <div class="card">
+            <strong>รายการเมนูขนมทั้งหมด (${(db.menus||[]).length} รายการ)</strong>
+            ${(db.menus||[]).map((m, i) => `
+              <div class="menu-row">
+                <div><strong>${escapeHtml(m.name)}</strong><div class="muted">หน่วย: ${escapeHtml(m.unit)} · หัก: ${m.deduction}</div></div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="db.menus.splice(${i},1);saveCache();apiPost({action:'saveMenus',menus:db.menus});renderCurrentView()">×</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <strong>จัดการสีกล่อง (${(db.settings.boxColors||[]).length} สี)</strong>
+            <div class="check-grid" style="margin:10px 0">
+              ${(db.settings.boxColors||[]).map((b, i) => `
+                <span class="badge" style="gap:6px">${escapeHtml(b)} <button type="button" style="border:none;background:transparent;color:var(--danger);cursor:pointer;padding:0;font-weight:700" onclick="removeBoxColor(${i})">×</button></span>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="newBoxColor" placeholder="เพิ่มสีกล่อง เช่น กล่องขาว">
+              <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="addBoxColor()">+ เพิ่ม</button>
+            </div>
+          </div>
+        `;
       } else if (settingsSubView === 'claims') {
-        container.innerHTML = backBtn + `<div class="card"><strong>ช่องทางสั่งซื้อ</strong><div class="check-grid" style="margin:8px 0">${(db.settings.channels||[]).map(x => `<span class="badge">${escapeHtml(x)}</span>`).join('')}</div><strong>ประเภทการเคลม</strong><div class="check-grid" style="margin-top:8px">${(db.settings.claimTypes||[]).map(x => `<span class="badge warn">${escapeHtml(x)}</span>`).join('')}</div></div>`;
-      } else if (settingsSubView === 'staffForm') {
-        container.innerHTML = backBtn + `<div class="card"><strong>เพิ่ม / แก้ไขข้อมูลพนักงาน</strong><label>รหัส<span class="req">*</span></label><input id="stCode"><label>ชื่อ-นามสกุล<span class="req">*</span></label><input id="stName"><label>ชื่อเล่น<span class="req">*</span></label><input id="stNick"><label>แผนก<span class="req">*</span></label>${renderDropdown('stDept', ['ผู้จัดการ', 'ฝ่ายผลิต', 'ฝ่ายแพ็คสินค้า', 'เจ้าของร้าน'], 'ฝ่ายผลิต')}<label>ประเภท<span class="req">*</span></label>${renderDropdown('stType', ['ประจำ', 'พาร์ทไทม์'], 'ประจำ')}<label>สถานะ<span class="req">*</span></label>${renderDropdown('stStatus', ['ใช้งาน', 'พักงาน'], 'ใช้งาน')}<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px" onclick="saveStaffFromForm()">บันทึกข้อมูลพนักงาน</button></div>`;
+        container.innerHTML = backBtn + `
+          <div class="card">
+            <strong>ช่องทางสั่งซื้อ</strong>
+            <div class="check-grid" style="margin:10px 0">
+              ${(db.settings.channels||[]).map((x, i) => `
+                <span class="badge" style="gap:6px">${escapeHtml(x)} <button type="button" style="border:none;background:transparent;color:var(--danger);cursor:pointer;padding:0;font-weight:700" onclick="removeSettingListItem('channels', ${i})">×</button></span>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="newChannelInput" placeholder="เพิ่มช่องทาง เช่น IG">
+              <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="addSettingListItem('channels', 'newChannelInput')">+ เพิ่ม</button>
+            </div>
+          </div>
+          <div class="card">
+            <strong>ประเภทการเคลม</strong>
+            <div class="check-grid" style="margin:10px 0">
+              ${(db.settings.claimTypes||[]).map((x, i) => `
+                <span class="badge warn" style="gap:6px">${escapeHtml(x)} <button type="button" style="border:none;background:transparent;color:var(--danger);cursor:pointer;padding:0;font-weight:700" onclick="removeSettingListItem('claimTypes', ${i})">×</button></span>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="newClaimTypeInput" placeholder="เพิ่มประเภทการเคลมใหม่">
+              <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="addSettingListItem('claimTypes', 'newClaimTypeInput')">+ เพิ่ม</button>
+            </div>
+          </div>
+        `;
       } else {
-        container.innerHTML = backBtn + `<div class="card"><strong>รายชื่อพนักงาน (${(db.staff||[]).length} คน)</strong>${(db.staff||[]).map(s => `<div class="menu-row"><div><strong>${escapeHtml(s.nickname)} — ${escapeHtml(s.fullName)}</strong><div class="muted">${escapeHtml(s.code)} · ${escapeHtml(s.department)}</div></div><span class="badge done">${escapeHtml(s.status)}</span></div>`).join('')}</div>`;
+        const staffArr = db.staff || [];
+        const editingRec = editingStaffCode ? staffArr.find(s => s.code === editingStaffCode) : null;
+        container.innerHTML = backBtn + `
+          <div class="card">
+            <div class="period-head">
+              <div>
+                <div class="period-title">รายชื่อพนักงาน (${staffArr.length} คน)</div>
+                <div class="period-sub">ประจำมีเฉพาะ 3 คนแรก (นุ่น, หม่อน, พลอย) · กดแก้ไขเพื่อปรับข้อมูล</div>
+              </div>
+            </div>
+            <div class="deduct-table-wrap">
+              <table class="deduct-tbl" style="min-width:600px">
+                <thead>
+                  <tr>
+                    <th style="width:52px">ลำดับ</th>
+                    <th style="width:110px">รหัสพนักงาน</th>
+                    <th>ชื่อจริง / ชื่อเล่น</th>
+                    <th style="width:120px">ตำแหน่ง</th>
+                    <th style="width:110px">ประจำ/ไม่ประจำ</th>
+                    <th style="width:88px;text-align:center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${staffArr.map((s, idx) => {
+                    const isPerm = ['นุ่น', 'หม่อน', 'พลอย'].includes(s.nickname) && idx < 3;
+                    const typeLabel = s.type ? (isPerm ? 'ประจำ' : s.type) : (isPerm ? 'ประจำ' : 'ไม่ประจำ');
+                    return `
+                      <tr>
+                        <td style="text-align:center">${idx + 1}</td>
+                        <td style="white-space:nowrap">${escapeHtml(s.code)}</td>
+                        <td><strong>${escapeHtml(s.fullName)}</strong> <span class="muted">(${escapeHtml(s.nickname)})</span></td>
+                        <td>${escapeHtml(s.department)}</td>
+                        <td><span class="badge ${typeLabel === 'ประจำ' ? 'done' : ''}">${escapeHtml(typeLabel)}</span></td>
+                        <td style="text-align:center;white-space:nowrap">
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11.5px" onclick="startEditStaff('${escapeAttr(s.code)}')">แก้ไข</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="staffFormCard">
+            <div class="row-between" style="margin-bottom:6px">
+              <strong>${editingRec ? `แก้ไขข้อมูลพนักงาน (${escapeHtml(editingRec.code)})` : 'เพิ่มพนักงานใหม่'}</strong>
+              ${editingRec ? `<button type="button" class="btn btn-outline btn-sm" onclick="editingStaffCode=null;renderCurrentView()">ยกเลิกแก้ไข</button>` : ''}
+            </div>
+            <label>รหัสพนักงาน<span class="req">*</span></label>
+            <input id="stCode" value="${escapeAttr(editingRec?.code || '')}" placeholder="เช่น E26120009">
+            <label>ชื่อ-นามสกุล<span class="req">*</span></label>
+            <input id="stName" value="${escapeAttr(editingRec?.fullName || '')}">
+            <label>ชื่อเล่น<span class="req">*</span></label>
+            <input id="stNick" value="${escapeAttr(editingRec?.nickname || '')}">
+            <label>ตำแหน่ง / แผนก<span class="req">*</span></label>
+            ${renderDropdown('stDept', ['ผู้จัดการ', 'ฝ่ายผลิต', 'ฝ่ายแพ็คสินค้า', 'เจ้าของร้าน'], editingRec?.department || 'ฝ่ายผลิต')}
+            <div class="grid-2">
+              <div>
+                <label>ประจำ / ไม่ประจำ<span class="req">*</span></label>
+                ${renderDropdown('stType', ['ประจำ', 'ไม่ประจำ'], editingRec?.type || 'ไม่ประจำ')}
+              </div>
+              <div>
+                <label>สถานะ<span class="req">*</span></label>
+                ${renderDropdown('stStatus', ['ใช้งาน', 'พักงาน'], editingRec?.status || 'ใช้งาน')}
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px">
+              ${editingRec ? `<button type="button" class="btn btn-danger" onclick="deleteStaffByCode('${escapeAttr(editingRec.code)}')">ลบพนักงาน</button>` : `<button type="button" class="btn btn-outline" onclick="editingStaffCode=null;renderCurrentView()">ล้างฟอร์ม</button>`}
+              <button type="button" class="btn btn-primary" onclick="saveStaffFromForm()">บันทึกข้อมูลพนักงาน</button>
+            </div>
+          </div>
+        `;
       }
+    }
+
+    function addMenuItem() {
+      const name = (document.getElementById('newMenuName')?.value || '').trim();
+      const unit = ddValues.newMenuUnit || 'ชิ้น';
+      const deduction = Number(document.getElementById('newMenuDeduct')?.value) || 0;
+      if (!name) return showToast('กรุณากรอกชื่อเมนู');
+      const nextNum = (db.menus || []).length + 1;
+      const id = 'M' + String(nextNum).padStart(2, '0') + '_' + Date.now().toString().slice(-3);
+      db.menus.push({ id, name, unit, deduction, isBox: unit === 'กล่อง', active: true });
+      saveCache();
+      apiPost({ action: 'saveMenus', menus: db.menus });
+      showToast('เพิ่มเมนู "' + name + '" แล้ว');
+      renderCurrentView();
+    }
+
+    function addBoxColor() {
+      const val = (document.getElementById('newBoxColor')?.value || '').trim();
+      if (!val) return showToast('กรุณากรอกชื่อสีกล่อง');
+      db.settings.boxColors = db.settings.boxColors || [];
+      if (db.settings.boxColors.includes(val)) return showToast('มีสีกล่องนี้อยู่แล้ว');
+      db.settings.boxColors.push(val);
+      saveCache();
+      apiPost({ action: 'saveSettings', settings: db.settings });
+      showToast('เพิ่มสีกล่องแล้ว');
+      renderCurrentView();
+    }
+
+    function removeBoxColor(idx) {
+      db.settings.boxColors.splice(idx, 1);
+      saveCache();
+      apiPost({ action: 'saveSettings', settings: db.settings });
+      renderCurrentView();
+    }
+
+    function addSettingListItem(key, inputId) {
+      const val = (document.getElementById(inputId)?.value || '').trim();
+      if (!val) return showToast('กรุณากรอกข้อมูลก่อนกดเพิ่ม');
+      db.settings[key] = db.settings[key] || [];
+      if (db.settings[key].includes(val)) return showToast('มีรายการนี้อยู่แล้ว');
+      db.settings[key].push(val);
+      saveCache();
+      apiPost({ action: 'saveSettings', settings: db.settings });
+      showToast('เพิ่ม "' + val + '" แล้ว');
+      renderCurrentView();
+    }
+
+    function removeSettingListItem(key, idx) {
+      db.settings[key].splice(idx, 1);
+      saveCache();
+      apiPost({ action: 'saveSettings', settings: db.settings });
+      renderCurrentView();
+    }
+
+    function startEditStaff(code) {
+      editingStaffCode = code;
+      renderCurrentView();
+      setTimeout(() => document.getElementById('staffFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    }
+
+    async function deleteStaffByCode(code) {
+      if (!confirm(`ยืนยันลบพนักงานรหัส ${code} ?`)) return;
+      db.staff = (db.staff || []).filter(s => s.code !== code);
+      editingStaffCode = null;
+      saveCache();
+      showToast('ลบข้อมูลพนักงานแล้ว');
+      renderCurrentView();
+      await apiPost({ action: 'saveStaff', staff: db.staff });
     }
 
     function handleLogoUpload(file) {
@@ -3663,10 +4024,19 @@
       if (!code || !fullName) return showToast('กรอกรหัสและชื่อ-นามสกุลก่อน');
       setSaving(true);
       try {
-        const rec = { code, fullName, nickname: document.getElementById('stNick').value.trim(), department: ddValues.stDept || 'ฝ่ายผลิต', type: ddValues.stType || 'ประจำ', status: ddValues.stStatus || 'ใช้งาน', note: '' };
-        const idx = (db.staff || []).findIndex(s => s.code === code);
+        const rec = {
+          code,
+          fullName,
+          nickname: document.getElementById('stNick').value.trim(),
+          department: ddValues.stDept || 'ฝ่ายผลิต',
+          type: ddValues.stType || 'ไม่ประจำ',
+          status: ddValues.stStatus || 'ใช้งาน',
+          note: ''
+        };
+        const idx = (db.staff || []).findIndex(s => s.code === (editingStaffCode || code));
         if (idx >= 0) db.staff[idx] = rec; else db.staff.push(rec);
-        saveCache(); showToast('บันทึกพนักงานแล้ว'); settingsSubView = 'staffList'; renderCurrentView();
+        editingStaffCode = null;
+        saveCache(); showToast('บันทึกพนักงานแล้ว'); renderCurrentView();
         await apiPost({ action: 'saveStaff', staff: db.staff });
       } finally { setSaving(false); }
     }
