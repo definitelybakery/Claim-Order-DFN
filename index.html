@@ -208,7 +208,7 @@
     }
     .req { color: var(--danger); font-weight: 700; margin-left: 2px; }
     .card {
-      background: var(--card); border: 1px solid #eef0f3; border-radius: var(--radius);
+      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px; margin-bottom: 12px; box-shadow: none;
     }
     .card.white-list {
@@ -333,8 +333,8 @@
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: #111827; color: #ffffff; border-color: #111827; }
-    .btn-highlight { background: #111827; color: #ffffff; border-color: #111827; }
+    .btn-primary { background: #1d3f2c; color: #ffffff; border-color: #1d3f2c; }
+    .btn-highlight { background: #f3f4f6; color: #111827; border-color: var(--border); }
     .btn-soft { background: #ffffff; color: #111827; border-color: var(--border); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--ink); }
@@ -353,11 +353,11 @@
     .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      border: 1px solid var(--border); background: #f3f4f6; color: var(--ink);
+      border: 1px solid var(--border); background: #ffffff; color: var(--ink);
       border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600;
       white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: #111827; color: #ffffff; border-color: #111827; }
+    .chip.active { background: #1d3f2c; color: #ffffff; border-color: #1d3f2c; }
 
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 5px; color: #374151; }
     input, textarea {
@@ -373,7 +373,7 @@
       -webkit-appearance: none;
       appearance: none;
     }
-    input:focus, textarea:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08); }
+    input:focus, textarea:focus { outline: none; border-color: #1d3f2c; box-shadow: 0 0 0 3px rgba(29, 63, 44, 0.1); }
     textarea { min-height: 74px; resize: vertical; }
 
     .dd-wrap { position: relative; }
@@ -387,7 +387,7 @@
     .dd-menu {
       position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45;
       background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 6px; box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
+      padding: 6px; box-shadow: 0 12px 32px rgba(17, 24, 39, 0.1);
       display: none; max-height: 240px; overflow-y: auto;
     }
     .dd-wrap.open .dd-menu { display: block; }
@@ -398,7 +398,7 @@
       display: flex; align-items: center; justify-content: space-between;
     }
     .dd-item:hover { background: #f3f4f6; }
-    .dd-item.active { background: #111827; color: #ffffff; font-weight: 700; }
+    .dd-item.active { background: #eef4f0; color: #1d3f2c; font-weight: 700; }
 
     .picker-trigger {
       width: 100%;
@@ -440,7 +440,7 @@
       font-size: 13px; font-weight: 700;
     }
     .ios-option-row.selected .ios-check-circle {
-      background: #111827; border-color: #111827; color: #ffffff;
+      background: #1d3f2c; border-color: #1d3f2c; color: #ffffff;
     }
 
     .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -449,9 +449,9 @@
       border-radius: 999px; padding: 6px 12px; font-size: 13px; background: #ffffff; cursor: pointer;
     }
     .check-pill:has(input:checked) {
-      background: #111827; border-color: #111827; color: #ffffff; font-weight: 600;
+      background: #eef4f0; border-color: #1d3f2c; color: #1d3f2c; font-weight: 600;
     }
-    .check-pill input { width: auto; margin: 0; accent-color: #111827; }
+    .check-pill input { width: auto; margin: 0; accent-color: #1d3f2c; }
 
     .split-box { border: 1px solid var(--border); border-radius: 14px; padding: 10px; background: #ffffff; margin-top: 8px; }
     .pick-row { display: grid; grid-template-columns: 1fr 64px 34px; gap: 6px; align-items: center; margin-bottom: 8px; }
@@ -473,9 +473,9 @@
     .badge.warn { background: var(--ios-orange-soft); color: #c76b00; }
     .badge.done { background: var(--ios-green-soft); color: #1b8a3b; }
     .badge.red { background: var(--danger-soft); color: var(--danger); }
-    .badge.id { background: #111827; color: #ffffff; font-weight: 600; letter-spacing: 0.01em; }
+    .badge.id { background: #eef4f0; color: #1d3f2c; border: 1px solid #d5e2d9; font-weight: 700; letter-spacing: 0.01em; }
 
-    .list-item { border: 1px solid #eef0f3; border-radius: 14px; padding: 12px; background: var(--card); margin-bottom: 10px; }
+    .list-item { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #ffffff; margin-bottom: 10px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
@@ -507,10 +507,10 @@
       transition: background .15s ease, color .15s ease;
     }
     .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
-    .nav-btn.active { background: #111827; color: #ffffff; }
+    .nav-btn.active { background: #1d3f2c; color: #ffffff; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); z-index: 60;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.25); z-index: 60;
       display: none; align-items: flex-end; justify-content: center; padding: 8px;
       backdrop-filter: blur(2px);
     }
@@ -523,7 +523,7 @@
     .modal {
       width: 100%; max-width: 860px; max-height: 92dvh; overflow-y: auto; overflow-x: hidden;
       background: #ffffff; border-radius: 22px; padding: 16px; border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.12);
     }
     .modal-backdrop.center .modal {
       max-width: 420px;
@@ -532,32 +532,32 @@
     }
 
     .saving-overlay {
-      position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.32);
-      display: none; align-items: center; justify-content: center;
+      position: fixed; inset: 0; z-index: 95; background: rgba(255, 255, 255, 0.65);
+      display: none; align-items: center; justify-content: center; backdrop-filter: blur(2px);
     }
     .saving-overlay.show { display: flex; }
     .saving-box {
       background: #ffffff; border: 1px solid var(--border);
       border-radius: 20px; padding: 20px 26px; text-align: center;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 14px 36px rgba(17, 24, 39, 0.1);
     }
     .spinner {
       width: 32px; height: 32px; margin: 0 auto 10px;
-      border: 3px solid #e5e7eb; border-top-color: #111827;
+      border: 3px solid #e5e7eb; border-top-color: #1d3f2c;
       border-radius: 50%; animation: spin .75s linear infinite;
     }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
       transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
-      background: #111827; color: #ffffff; padding: 10px 16px; border-radius: 999px;
+      background: #1d3f2c; color: #ffffff; padding: 10px 16px; border-radius: 999px;
       font-size: 13px; font-weight: 600; z-index: 80; transition: all .2s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .pdf-bar {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: var(--card); border: 1px solid #eef0f3; border-radius: 14px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
       padding: 8px; margin-bottom: 10px;
     }
     .pdf-bar .btn { padding: 8px 6px; font-size: 11.5px; }
@@ -565,7 +565,7 @@
 
     /* เอกสาร A4 */
     .quick-a4-frame {
-      background: #eef2ef; border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
+      background: #f5f7f6; border: 1px solid var(--border); border-radius: 14px; padding: 8px; width: 100%; overflow-x: hidden;
     }
     .a4-paper {
       width: 210mm; min-height: 297mm; max-width: 100%; margin: 0 auto 12px; background: #fff;
@@ -1463,10 +1463,12 @@
       }
     }
 
-    function updateAppIcon(src) {
-      const iconUrl = src || DEFAULT_ICON_URL;
-      document.getElementById('appleTouchIcon').href = iconUrl;
-      document.getElementById('faviconLink').href = iconUrl;
+    // แยกไอคอนหน้าจอโฮม (ธีม Google Drive) ออกจากโลโก้บริษัทใน Settings
+    function updateAppIcon() {
+      const homeIconEl = document.getElementById('appleTouchIcon');
+      const faviconEl = document.getElementById('faviconLink');
+      if (homeIconEl) homeIconEl.href = DEFAULT_ICON_URL;
+      if (faviconEl) faviconEl.href = DEFAULT_ICON_URL;
     }
 
     function renderHeader() {
@@ -1475,7 +1477,7 @@
       document.getElementById('headerSubtitle').textContent = c.brandSubtitle || "Definitely's Bakery";
       const activeLogo = c.logoBase64 || DEFAULT_ICON_URL;
       document.getElementById('headerLogo').innerHTML = `<img src="${activeLogo}" alt="logo" onerror="this.parentElement.textContent='DFN'">`;
-      updateAppIcon(c.logoBase64 || DEFAULT_ICON_URL);
+      updateAppIcon();
     }
 
     function switchTab(tab) {
@@ -2079,7 +2081,6 @@
               <button type="button" class="btn btn-highlight btn-sm" onclick="openQuickA4Modal('${c.claimId}')">ดูด่วน A4</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="shareClaimsPdf([db.claims.find(x=>x.claimId==='${c.claimId}')],'${c.claimId}.pdf')">แชร์ PDF</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="shareCustomerPdf('${c.claimId}')">PDF ลูกค้า</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyDocPageLink('${c.claimId}')">คัดลอกลิงก์หน้า A4</button>
               ${c.status === 'รออนุมัติ' ? `<button type="button" class="btn btn-primary btn-sm" onclick="quickStatus('${c.claimId}','กำลังเตรียมจัดส่ง')">อนุมัติ → เตรียมส่ง</button>` : ''}
               <button type="button" class="btn btn-soft btn-sm" onclick="quickStatus('${c.claimId}','ปิดเคส')">ปิดเคส</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="loadClaimToDraft('${c.claimId}')">แก้ไข</button>
@@ -2088,16 +2089,6 @@
           </div>
         `).join('') : '<div class="card muted">ไม่พบประวัติใบเคลม</div>'}
       `;
-    }
-
-    function getDocPageLink(claimId) {
-      return `${location.origin}${location.pathname}#doc=${encodeURIComponent(claimId)}`;
-    }
-
-    function copyDocPageLink(claimId) {
-      const url = getDocPageLink(claimId);
-      navigator.clipboard?.writeText(url).catch(() => {});
-      showToast('คัดลอกลิงก์หน้า A4 แล้ว (ไม่ใช่ blob)');
     }
 
     function openStandaloneDoc(claims, title, filename) {
@@ -2636,10 +2627,11 @@
           const a = document.createElement('a');
           a.href = url;
           a.download = f.name;
+          a.rel = 'noopener';
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
         }
         showToast('ดาวน์โหลดรูปภาพ PNG แล้ว');
       } catch (err) {
@@ -2656,6 +2648,7 @@
       const desc = opts.orderLabelOnly
         ? 'ใบออร์เดอร์ส่งเคลม 100×150 มม.'
         : (opts.includeProofs && opts.includeOrderLabel ? 'เอกสาร + รูปภาพอ้างอิง + ใบออร์เดอร์' : opts.includeOrderLabel ? 'เอกสาร + ใบออร์เดอร์' : opts.includeProofs ? 'เอกสาร + รูปภาพอ้างอิง' : 'เอกสารอย่างเดียว (A4)');
+      const isDesktop = window.innerWidth >= 1024;
       setSaving(true, 'กำลังสร้างไฟล์ PDF...', desc);
       try {
         const blob = await buildPdfBlobFromClaims(valid, opts);
@@ -2665,7 +2658,7 @@
           return;
         }
         const file = new File([blob], filename, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (!isDesktop && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ title: filename, text: `${opts.customer ? 'ใบยืนยันรายการเคลม' : 'ใบเคลมสินค้า'} (${valid.length} รายการ)`, files: [file] });
           showToast('แชร์ไฟล์ PDF เรียบร้อย');
           return;
@@ -2674,14 +2667,16 @@
         const a = document.createElement('a');
         a.href = dlUrl;
         a.download = filename;
+        a.rel = 'noopener';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-        showToast('ดาวน์โหลดไฟล์ PDF แล้ว');
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
+        showToast(isDesktop ? 'ดาวน์โหลดไฟล์ PDF บนคอมฯ แล้ว' : 'ดาวน์โหลดไฟล์ PDF แล้ว');
       } catch (err) {
         if (err && err.name === 'AbortError') return;
         openStandaloneDoc(valid, 'ใบเคลมสินค้า', filename);
+        showToast('เปิดหน้า A4 เพื่อกดพิมพ์/บันทึก PDF');
       } finally {
         setSaving(false);
       }
