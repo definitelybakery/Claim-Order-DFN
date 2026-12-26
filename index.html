@@ -1220,26 +1220,27 @@
       showToast(t('langChanged'));
     }
 
-    function normalizeMonthKey(val, fallbackDate) {
-      const s = String(val || '').trim();
-      if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
-      if (s) {
-        const d = new Date(s);
-        if (!isNaN(d.getTime())) {
-          const y = d.getFullYear();
-          const m = String(d.getMonth() + 1).padStart(2, '0');
-          return `${y}-${m}`;
-        }
-      }
+    function extractClaimDateStr(claimObj) {
+      const id = String(claimObj?.claimId || '').trim();
+      const idMatch = id.match(/^CLM-(\d{4})(\d{2})(\d{2})/);
+      if (idMatch) return `${idMatch[1]}-${idMatch[2]}-${idMatch[3]}`;
+      const raw = String(claimObj?.createdAt || '').trim();
+      const dMatch = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (dMatch) return dMatch[1];
+      return '';
+    }
+
+    function normalizeMonthKey(val, fallbackDate, claimObj) {
+      const fromClaim = extractClaimDateStr(claimObj || { createdAt: fallbackDate });
+      if (/^\d{4}-\d{2}/.test(fromClaim)) return fromClaim.slice(0, 7);
+
       const f = String(fallbackDate || '').trim();
       if (/^\d{4}-\d{2}/.test(f)) return f.slice(0, 7);
-      if (f) {
-        const df = new Date(f);
-        if (!isNaN(df.getTime())) {
-          return `${df.getFullYear()}-${String(df.getMonth() + 1).padStart(2, '0')}`;
-        }
-      }
-      return '';
+
+      const s = String(val || '').trim();
+      if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
+
+      return new Date().toISOString().slice(0, 7);
     }
 
     const DEFAULT_DB = {
@@ -1651,7 +1652,7 @@
   base.wrongItems = wrong.length ? wrong : (fallbackItems.length ? fallbackItems : fbWrong);
   base.staffDeductions = staffDed.length ? staffDed : fbStaff;
   base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
-  base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt);
+  base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt, base);
   return base;
 }
 
@@ -1816,7 +1817,7 @@
       const off3 = c3 * (1 - (doneCount / totalActive));
 
       const monthKey = new Date().toISOString().slice(0, 7);
-      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === monthKey);
+      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt, c) === monthKey);
       const staffMap = new Map();
       let monthTotal = 0;
 
@@ -1918,7 +1919,7 @@
       const currentMonth = new Date().toISOString().slice(0, 7);
       const months = Array.from(new Set([
         currentMonth,
-        ...(db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt)).filter(Boolean)
+        ...(db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt, c)).filter(Boolean)
       ])).sort().reverse();
 
       if (!deductFilterMonth || !months.includes(deductFilterMonth)) {
@@ -1927,7 +1928,7 @@
 
       const lastDay = getDaysInMonth(deductFilterMonth);
       const monthLabel = formatThaiMonthLabel(deductFilterMonth);
-      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === deductFilterMonth);
+      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt, c) === deductFilterMonth);
 
       const staffByCode = new Map((db.staff || []).map(s => [String(s.code || '').trim(), s]));
       const staffByNick = new Map((db.staff || []).map(s => [String(s.nickname || '').trim(), s]));
@@ -1959,7 +1960,7 @@
       let p2Total = 0;
 
       monthClaims.forEach(c => {
-        const dateStr = String(c.createdAt || '').slice(0, 10) || `${deductFilterMonth}-01`;
+        const dateStr = extractClaimDateStr(c) || String(c.createdAt || '').slice(0, 10) || `${deductFilterMonth}-01`;
         const dayNum = parseInt(dateStr.slice(8, 10), 10) || 1;
         const isPeriod1 = dayNum >= 1 && dayNum <= 15;
         const targetArr = isPeriod1 ? p1Details : p2Details;
@@ -2659,14 +2660,14 @@
 
     function renderHistory() {
       const tabs = ['ทั้งหมด', 'รออนุมัติ', 'กำลังจัดส่งใหม่', 'โอนคืนแล้ว', 'ปิดเคส'];
-      const months = Array.from(new Set((db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt)).filter(Boolean))).sort().reverse();
+      const months = Array.from(new Set((db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt, c)).filter(Boolean))).sort().reverse();
       const monthOptions = ['ทุกเดือน', ...months];
       const rows = (db.claims || []).filter(c => {
         if (historyFilterStatus !== 'ทั้งหมด') {
           if (historyFilterStatus === 'กำลังจัดส่งใหม่') { if (!['กำลังเตรียมจัดส่ง', 'กำลังจัดส่งใหม่', 'จัดส่งแล้ว'].includes(c.status)) return false; }
           else if (c.status !== historyFilterStatus) return false;
         }
-        if (historyFilterMonth && normalizeMonthKey(c.monthKey, c.createdAt) !== historyFilterMonth) return false;
+        if (historyFilterMonth && normalizeMonthKey(c.monthKey, c.createdAt, c) !== historyFilterMonth) return false;
         if (historySearch) {
           const q = historySearch.toLowerCase();
           if (!`${c.claimId} ${c.accountName} ${c.recipientName} ${c.orderCode} ${c.channel} ${c.trackingNumber || ''}`.toLowerCase().includes(q)) return false;
@@ -2760,7 +2761,7 @@
       if (range === 'day') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) === today);
       if (range === '7days') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= sevenDaysAgo);
       if (range === 'week') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= weekStart);
-      if (range === 'month') return (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === targetMonth);
+      if (range === 'month') return (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt, c) === targetMonth);
       if (range === 'year') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 4) === year);
       return (db.claims || []).filter(c => selectedClaimIds.has(c.claimId));
     }
