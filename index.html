@@ -120,7 +120,10 @@
       padding: calc(118px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom));
     }
 
-    @media (min-width: 1024px) {
+   @media (min-width: 1024px) {
+      :root {
+        --sidebar-w: 252px;
+      }
       html, body {
         overflow-x: hidden !important;
         overflow-y: auto !important;
@@ -132,14 +135,18 @@
       }
       .drawer-toggle-btn {
         display: inline-flex !important;
-        margin-right: 6px;
+        margin-right: 4px;
+      }
+      .drawer-backdrop {
+        display: none !important;
       }
       .fixed-header {
         left: 0 !important;
         right: 0 !important;
-        padding-top: calc(20px + env(safe-area-inset-top)) !important;
+        padding-top: calc(18px + env(safe-area-inset-top)) !important;
         padding-left: 24px !important;
         padding-right: 24px !important;
+        transition: left .24s cubic-bezier(.22,1,.36,1) !important;
       }
       .topbar, .app-wrap {
         width: 100% !important;
@@ -149,14 +156,20 @@
       }
       .app-wrap {
         margin: 0 !important;
-        width: 100% !important;
         min-height: 100dvh !important;
         overflow: visible !important;
-        padding-top: calc(110px + env(safe-area-inset-top)) !important;
-        padding-bottom: 140px !important;
+        padding-top: calc(108px + env(safe-area-inset-top)) !important;
+        padding-bottom: 120px !important;
+        transition: padding-left .24s cubic-bezier(.22,1,.36,1) !important;
       }
-      body.desktop-drawer-open .drawer-backdrop {
-        display: block !important;
+      body.desktop-drawer-open .fixed-header {
+        left: var(--sidebar-w) !important;
+      }
+      body.desktop-drawer-open .app-wrap {
+        padding-left: calc(var(--sidebar-w) + 24px) !important;
+      }
+      body.desktop-drawer-open .drawer-toggle-btn {
+        display: none !important;
       }
       .bottom-nav {
         position: fixed !important;
@@ -164,59 +177,84 @@
         left: 0 !important;
         bottom: 0 !important;
         right: auto !important;
-        width: 248px !important;
+        width: var(--sidebar-w) !important;
         padding: 0 !important;
         background: transparent !important;
         justify-content: flex-start !important;
         pointer-events: none !important;
         z-index: 50 !important;
         transform: translateX(-100%) !important;
-        transition: transform .2s ease !important;
+        transition: transform .24s cubic-bezier(.22,1,.36,1) !important;
       }
       body.desktop-drawer-open .bottom-nav {
         transform: translateX(0) !important;
         pointer-events: auto !important;
       }
       .nav-inner {
-        max-width: 248px !important;
+        position: relative !important;
+        max-width: var(--sidebar-w) !important;
         width: 100% !important;
         height: 100dvh !important;
         border-radius: 0 !important;
-        border-top: none !important;
-        border-bottom: none !important;
-        border-left: none !important;
+        border: none !important;
         border-right: 1px solid var(--border) !important;
-        background: #fafafa !important;
-        box-shadow: 8px 0 28px rgba(17, 24, 39, 0.12) !important;
+        background: #fcfcfd !important;
+        box-shadow: none !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 6px !important;
-        padding: 20px 12px !important;
+        gap: 4px !important;
+        padding: calc(18px + env(safe-area-inset-top)) 12px 16px !important;
       }
       .nav-inner::before {
         content: "Definitely's Bakery";
-        font-size: 15px;
+        font-size: 14.5px;
         font-weight: 700;
+        letter-spacing: -0.01em;
         color: var(--ink);
-        padding: 6px 12px 14px;
+        padding: 8px 12px 14px 46px;
         border-bottom: 1px solid var(--border);
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         display: block;
+      }
+      .nav-inner::after {
+        content: "☰";
+        position: absolute;
+        top: calc(19px + env(safe-area-inset-top));
+        left: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
       }
       .nav-btn {
         width: 100% !important;
         flex-direction: row !important;
         justify-content: flex-start !important;
         gap: 10px !important;
-        padding: 11px 14px !important;
+        padding: 10px 12px !important;
         font-size: 14px !important;
-        border-radius: 12px !important;
+        border-radius: 11px !important;
         white-space: nowrap !important;
       }
+      .nav-btn:hover:not(.active) {
+        background: #f3f4f6 !important;
+        color: var(--ink) !important;
+      }
+      .nav-btn.active {
+        background: #111827 !important;
+        color: #ffffff !important;
+      }
       .nav-btn svg {
-        width: 19px !important;
-        height: 19px !important;
+        width: 18px !important;
+        height: 18px !important;
         flex-shrink: 0 !important;
       }
       .toast {
@@ -229,7 +267,7 @@
         display: none !important;
       }
     }
-
+    
     .section-title {
       font-size: 16px; font-weight: 700; margin: 18px 0 10px; padding: 0 2px;
       background: transparent; border: none; color: var(--ink); letter-spacing: -0.01em;
@@ -1134,6 +1172,11 @@
     function closeDesktopDrawer() {
       document.body.classList.remove('desktop-drawer-open');
     }
+    document.querySelector('.nav-inner')?.addEventListener('click', e => {
+      if (window.innerWidth < 1024) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (e.clientX - rect.left <= 48 && e.clientY - rect.top <= 64) closeDesktopDrawer();
+    });
 
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     document.addEventListener('click', e => {
