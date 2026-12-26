@@ -1043,27 +1043,6 @@
       .a4-paper:last-child { page-break-after: auto; }
       .order-label { margin: 0; border: 2px solid #000; }
     }
-
-    /* บังคับแถบด้านบนสุดเป็นสีขาวเต็ม + ขยับลงบน iPad / แท็บเล็ต */
-    @media (min-width: 768px) and (max-width: 1366px) and (pointer: coarse) {
-      html, body {
-        background: #ffffff !important;
-      }
-      .fixed-header {
-        left: 0 !important;
-        right: 0 !important;
-        background: #ffffff !important;
-        padding-top: calc(46px + env(safe-area-inset-top)) !important;
-        padding-bottom: 18px !important;
-      }
-      body.desktop-drawer-open .fixed-header {
-        left: var(--sidebar-w, 256px) !important;
-      }
-      .app-wrap,
-      body.desktop-drawer-open .app-wrap {
-        padding-top: calc(154px + env(safe-area-inset-top)) !important;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1316,7 +1295,7 @@
         taxId: '0135566033317',
         address: '',
         senderAddress: DEFAULT_SENDER_ADDRESS,
-        logoBase64: DEFAULT_ICON_URL
+        logoBase64: ''
       },
       settings: {
         channels: ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'],
@@ -1812,27 +1791,23 @@
     function sanitizePhoneInput(el) { el.value = el.value.replace(/[^0-9]/g, ''); captureFormDraft(); }
 
     function loadCache() {
-      const base = structuredClone(DEFAULT_DB);
-      base.company.logoBase64 = DEFAULT_ICON_URL;
       try {
         const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return base;
+        if (!raw) return structuredClone(DEFAULT_DB);
         const parsed = JSON.parse(raw);
         const settings = Object.assign({}, DEFAULT_DB.settings, parsed.settings || {});
         const boxColors = parseBoxColors(settings.boxColors);
         settings.boxColors = boxColors.length ? boxColors : [...DEFAULT_DB.settings.boxColors];
         const claims = sortClaimsDesc(Array.isArray(parsed.claims) ? parsed.claims.map(c => normalizeClaimRecord(c, null)) : []);
-        const company = Object.assign({}, base.company, parsed.company || {});
-        if (!company.logoBase64) company.logoBase64 = DEFAULT_ICON_URL;
         return {
-          company,
+          company: Object.assign({}, DEFAULT_DB.company, parsed.company || {}),
           settings,
           menus: Array.isArray(parsed.menus) && parsed.menus.length ? parsed.menus : DEFAULT_DB.menus,
           staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : DEFAULT_DB.staff,
           customers: Array.isArray(parsed.customers) ? parsed.customers : [],
           claims
         };
-      } catch { return base; }
+      } catch { return structuredClone(DEFAULT_DB); }
     }
 
     function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); } catch {} }
@@ -1877,22 +1852,20 @@
     }
 
     function mergeServerData(serverData) {
-      const localLogo = db.company?.logoBase64 || DEFAULT_ICON_URL;
+      const localLogo = db.company?.logoBase64 || '';
       const localSender = db.company?.senderAddress || DEFAULT_SENDER_ADDRESS;
       const localBoxColors = parseBoxColors(db.settings?.boxColors);
-      const localClaims = Array.isArray(db.claims) ? db.claims : [];
 
-      const serverClaimsRaw = Array.isArray(serverData.claims) ? serverData.claims : null;
-      const shouldKeepLocalClaims = (!serverClaimsRaw || serverClaimsRaw.length === 0) && localClaims.length > 0;
-
-      const localClaimMap = new Map(localClaims.map(c => [c.claimId, c]));
-      const mergedClaims = shouldKeepLocalClaims
-        ? localClaims
-        : sortClaimsDesc((serverClaimsRaw || []).map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId))));
+      // ใช้ข้อมูล claims จาก Server เป็นหลักเท่านั้น (รายการที่ถูกลบจากเครื่องอื่นจะหายไปทันที)
+      const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
+      const mergedClaims = sortClaimsDesc(
+        (Array.isArray(serverData.claims) ? serverData.claims : [])
+          .map(sc => normalizeClaimRecord(sc, localClaimMap.get(sc.claimId)))
+      );
 
       db = Object.assign({}, db, serverData, { claims: mergedClaims });
       db.company = Object.assign({}, DEFAULT_DB.company, serverData.company || {});
-      if (!db.company.logoBase64) db.company.logoBase64 = localLogo;
+      if (!db.company.logoBase64 && localLogo) db.company.logoBase64 = localLogo;
       if (!db.company.senderAddress) db.company.senderAddress = localSender;
 
       db.settings = Object.assign({}, DEFAULT_DB.settings, serverData.settings || {});
@@ -1901,6 +1874,7 @@
         ? srvBoxColors
         : (localBoxColors.length ? localBoxColors : [...DEFAULT_DB.settings.boxColors]);
 
+      // ลบ selectedClaimIds ที่ไม่มีอยู่แล้วบน Server
       const validIds = new Set(mergedClaims.map(c => c.claimId));
       selectedClaimIds.forEach(id => {
         if (!validIds.has(id)) selectedClaimIds.delete(id);
@@ -1973,7 +1947,7 @@
       setSyncState('syncing', t('refreshing'));
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5000);
+        const timer = setTimeout(() => ctrl.abort(), 10000);
         const res = await fetch(`${API_URL}?action=bootstrap&_=${Date.now()}`, {
           signal: ctrl.signal,
           cache: 'no-store'
