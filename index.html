@@ -1220,6 +1220,28 @@
       showToast(t('langChanged'));
     }
 
+    function normalizeMonthKey(val, fallbackDate) {
+      const s = String(val || '').trim();
+      if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
+      if (s) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          return `${y}-${m}`;
+        }
+      }
+      const f = String(fallbackDate || '').trim();
+      if (/^\d{4}-\d{2}/.test(f)) return f.slice(0, 7);
+      if (f) {
+        const df = new Date(f);
+        if (!isNaN(df.getTime())) {
+          return `${df.getFullYear()}-${String(df.getMonth() + 1).padStart(2, '0')}`;
+        }
+      }
+      return '';
+    }
+
     const DEFAULT_DB = {
       company: {
         siteTitle: 'แบบบันทึกการออกใบเคลม',
@@ -1608,20 +1630,30 @@
       return [];
     }
 
-    function normalizeClaimRecord(cl, fallback) {
-      const base = Object.assign({}, fallback || {}, cl || {});
-      const resend = parseItemArray(base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json);
-      const wrong = parseItemArray(base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json);
-      const staffDed = parseItemArray(base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson);
-      const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
-      const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
-      const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
-      base.resendItems = resend.length ? resend : fbResend;
-      base.wrongItems = wrong.length ? wrong : fbWrong;
-      base.staffDeductions = staffDed.length ? staffDed : fbStaff;
-      base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
-      return base;
-    }
+   function normalizeClaimRecord(cl, fallback) {
+  const base = Object.assign({}, fallback || {}, cl || {});
+  const resend = parseItemArray(
+    base.resendItems ?? base.resend_items ?? base.resendItemsJson ?? base.resend_items_json ?? base['รายการส่งใหม่']
+  );
+  const wrong = parseItemArray(
+    base.wrongItems ?? base.wrong_items ?? base.wrongItemsJson ?? base.wrong_items_json ?? base['รายการผิด/เสีย']
+  );
+  const fallbackItems = parseItemArray(base.items ?? base.itemsJson);
+  const staffDed = parseItemArray(
+    base.staffDeductions ?? base.staff_deductions ?? base.staffDeductionsJson ?? base.deductions ?? base['หักพนักงาน']
+  );
+
+  const fbResend = parseItemArray(fallback?.resendItems ?? fallback?.resend_items);
+  const fbWrong = parseItemArray(fallback?.wrongItems ?? fallback?.wrong_items);
+  const fbStaff = parseItemArray(fallback?.staffDeductions ?? fallback?.staff_deductions);
+
+  base.resendItems = resend.length ? resend : fbResend;
+  base.wrongItems = wrong.length ? wrong : (fallbackItems.length ? fallbackItems : fbWrong);
+  base.staffDeductions = staffDed.length ? staffDed : fbStaff;
+  base.trackingNumber = String(base.trackingNumber ?? base.tracking_number ?? fallback?.trackingNumber ?? '').trim();
+  base.monthKey = normalizeMonthKey(base.monthKey, base.createdAt);
+  return base;
+}
 
     function mergeServerData(serverData) {
       const localLogo = db.company?.logoBase64 || '';
@@ -1784,7 +1816,7 @@
       const off3 = c3 * (1 - (doneCount / totalActive));
 
       const monthKey = new Date().toISOString().slice(0, 7);
-      const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === monthKey);
+      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === monthKey);
       const staffMap = new Map();
       let monthTotal = 0;
 
@@ -1886,7 +1918,7 @@
       const currentMonth = new Date().toISOString().slice(0, 7);
       const months = Array.from(new Set([
         currentMonth,
-        ...(db.claims || []).map(c => c.monthKey || (c.createdAt || '').slice(0, 7)).filter(Boolean)
+        ...(db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt)).filter(Boolean)
       ])).sort().reverse();
 
       if (!deductFilterMonth || !months.includes(deductFilterMonth)) {
@@ -1895,7 +1927,7 @@
 
       const lastDay = getDaysInMonth(deductFilterMonth);
       const monthLabel = formatThaiMonthLabel(deductFilterMonth);
-      const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === deductFilterMonth);
+      const monthClaims = (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === deductFilterMonth);
 
       const staffByCode = new Map((db.staff || []).map(s => [String(s.code || '').trim(), s]));
       const staffByNick = new Map((db.staff || []).map(s => [String(s.nickname || '').trim(), s]));
@@ -2627,14 +2659,14 @@
 
     function renderHistory() {
       const tabs = ['ทั้งหมด', 'รออนุมัติ', 'กำลังจัดส่งใหม่', 'โอนคืนแล้ว', 'ปิดเคส'];
-      const months = Array.from(new Set((db.claims || []).map(c => c.monthKey || (c.createdAt || '').slice(0, 7)).filter(Boolean))).sort().reverse();
+      const months = Array.from(new Set((db.claims || []).map(c => normalizeMonthKey(c.monthKey, c.createdAt)).filter(Boolean))).sort().reverse();
       const monthOptions = ['ทุกเดือน', ...months];
       const rows = (db.claims || []).filter(c => {
         if (historyFilterStatus !== 'ทั้งหมด') {
           if (historyFilterStatus === 'กำลังจัดส่งใหม่') { if (!['กำลังเตรียมจัดส่ง', 'กำลังจัดส่งใหม่', 'จัดส่งแล้ว'].includes(c.status)) return false; }
           else if (c.status !== historyFilterStatus) return false;
         }
-        if (historyFilterMonth && (c.monthKey || (c.createdAt || '').slice(0, 7)) !== historyFilterMonth) return false;
+        if (historyFilterMonth && normalizeMonthKey(c.monthKey, c.createdAt) !== historyFilterMonth) return false;
         if (historySearch) {
           const q = historySearch.toLowerCase();
           if (!`${c.claimId} ${c.accountName} ${c.recipientName} ${c.orderCode} ${c.channel} ${c.trackingNumber || ''}`.toLowerCase().includes(q)) return false;
@@ -2728,7 +2760,7 @@
       if (range === 'day') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) === today);
       if (range === '7days') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= sevenDaysAgo);
       if (range === 'week') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 10) >= weekStart);
-      if (range === 'month') return (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === targetMonth);
+      if (range === 'month') return (db.claims || []).filter(c => normalizeMonthKey(c.monthKey, c.createdAt) === targetMonth);
       if (range === 'year') return (db.claims || []).filter(c => (c.createdAt || '').slice(0, 4) === year);
       return (db.claims || []).filter(c => selectedClaimIds.has(c.claimId));
     }
