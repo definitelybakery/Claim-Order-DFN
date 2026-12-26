@@ -1043,6 +1043,27 @@
       .a4-paper:last-child { page-break-after: auto; }
       .order-label { margin: 0; border: 2px solid #000; }
     }
+
+    /* บังคับแถบด้านบนสุดเป็นสีขาวเต็ม + ขยับลงบน iPad / แท็บเล็ต */
+    @media (min-width: 768px) and (max-width: 1366px) and (pointer: coarse) {
+      html, body {
+        background: #ffffff !important;
+      }
+      .fixed-header {
+        left: 0 !important;
+        right: 0 !important;
+        background: #ffffff !important;
+        padding-top: calc(46px + env(safe-area-inset-top)) !important;
+        padding-bottom: 18px !important;
+      }
+      body.desktop-drawer-open .fixed-header {
+        left: var(--sidebar-w, 256px) !important;
+      }
+      .app-wrap,
+      body.desktop-drawer-open .app-wrap {
+        padding-top: calc(154px + env(safe-area-inset-top)) !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1856,7 +1877,6 @@
       const localSender = db.company?.senderAddress || DEFAULT_SENDER_ADDRESS;
       const localBoxColors = parseBoxColors(db.settings?.boxColors);
 
-      // ใช้ข้อมูล claims จาก Server เป็นหลักเท่านั้น (รายการที่ถูกลบจากเครื่องอื่นจะหายไปทันที)
       const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
       const mergedClaims = sortClaimsDesc(
         (Array.isArray(serverData.claims) ? serverData.claims : [])
@@ -1874,7 +1894,6 @@
         ? srvBoxColors
         : (localBoxColors.length ? localBoxColors : [...DEFAULT_DB.settings.boxColors]);
 
-      // ลบ selectedClaimIds ที่ไม่มีอยู่แล้วบน Server
       const validIds = new Set(mergedClaims.map(c => c.claimId));
       selectedClaimIds.forEach(id => {
         if (!validIds.has(id)) selectedClaimIds.delete(id);
