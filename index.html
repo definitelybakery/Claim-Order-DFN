@@ -20,7 +20,7 @@
     :root {
       --bg: #ffffff;
       --surface: #f7f8fa;
-      --card: #f5f6f8;
+      --card: #f5f6f8;โ
       --surface-soft: #ffffff;
       --ink: #111827;
       --muted: #6b7280;
@@ -1657,22 +1657,25 @@
       const off2 = c2 * (1 - (reshipCount / totalActive));
       const off3 = c3 * (1 - (doneCount / totalActive));
 
-      const monthKey = new Date().toISOString().slice(0, 7);
+   const monthKey = new Date().toISOString().slice(0, 7);
       const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === monthKey);
       const staffMap = new Map();
       let inst1 = 0, inst2 = 0, monthTotal = 0;
 
       monthClaims.forEach(c => {
-        const arr = Array.isArray(c.staffDeductions) ? c.staffDeductions : [];
+        const arr = parseItemArray(c.staffDeductions ?? c.staff_deductions ?? c.staffDeductionsJson);
+        let claimSum = 0;
         arr.forEach(sd => {
           const amt = Number(sd.amount) || 0;
-          monthTotal += amt;
-          staffMap.set(sd.nickname || sd.code, (staffMap.get(sd.nickname || sd.code) || 0) + amt);
+          claimSum += amt;
+          staffMap.set(sd.nickname || sd.code || '-', (staffMap.get(sd.nickname || sd.code || '-') || 0) + amt);
         });
-        const claimSum = arr.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        if (c.installment === 'งวดที่ 2') inst2 += claimSum; else inst1 += claimSum;
+        monthTotal += claimSum;
+        const inst = String(c.installment || c.period || '').trim();
+        if (inst.includes('2') || inst.includes('งวดที่ 2')) inst2 += claimSum;
+        else if (inst.includes('1') || inst.includes('งวดที่ 1')) inst1 += claimSum;
       });
-
+      
       const issueList = list.filter(c => (c.claimTypes || []).some(tItem => tItem.includes('ส่งของผิด') || tItem.includes('ไม่ครบ') || tItem.includes('เสียหาย')));
 
       return `
