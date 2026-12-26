@@ -1662,8 +1662,8 @@
       const staffMap = new Map();
       let inst1 = 0, inst2 = 0, monthTotal = 0;
 
-      monthClaims.forEach(c => {
-        const arr = parseItemArray(c.staffDeductions ?? c.staff_deductions ?? c.staffDeductionsJson);
+     monthClaims.forEach(c => {
+        const arr = parseItemArray(c.staffDeductions ?? c.staff_deductions ?? c.staffDeductionsJson ?? c.deductions ?? []);
         let claimSum = 0;
         arr.forEach(sd => {
           const amt = Number(sd.amount) || 0;
@@ -1671,9 +1671,9 @@
           staffMap.set(sd.nickname || sd.code || '-', (staffMap.get(sd.nickname || sd.code || '-') || 0) + amt);
         });
         monthTotal += claimSum;
-        const inst = String(c.installment || c.period || '').trim();
-        if (inst.includes('2') || inst.includes('งวดที่ 2')) inst2 += claimSum;
-        else if (inst.includes('1') || inst.includes('งวดที่ 1')) inst1 += claimSum;
+        const inst = String(c.installment || c.period || c.deductionPeriod || '').trim();
+        if (/2|งวดที่\s*2/.test(inst)) inst2 += claimSum;
+        else if (/1|งวดที่\s*1/.test(inst)) inst1 += claimSum;
       });
       
       const issueList = list.filter(c => (c.claimTypes || []).some(tItem => tItem.includes('ส่งของผิด') || tItem.includes('ไม่ครบ') || tItem.includes('เสียหาย')));
