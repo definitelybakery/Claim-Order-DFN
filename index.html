@@ -20,7 +20,7 @@
     :root {
       --bg: #ffffff;
       --surface: #f7f8fa;
-      --card: #f5f6f8;โ
+      --card: #f5f6f8;
       --surface-soft: #ffffff;
       --ink: #111827;
       --muted: #6b7280;
@@ -120,7 +120,7 @@
       padding: calc(118px + env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom));
     }
 
-   @media (min-width: 1024px) {
+    @media (min-width: 1024px) {
       :root {
         --sidebar-w: 256px;
       }
@@ -283,7 +283,7 @@
         display: none !important;
       }
     }
-    
+
     .section-title {
       font-size: 16px; font-weight: 700; margin: 18px 0 10px; padding: 0 2px;
       background: transparent; border: none; color: var(--ink); letter-spacing: -0.01em;
@@ -407,6 +407,124 @@
       margin-bottom: 8px;
     }
     .home-issue-item:last-child { margin-bottom: 0; }
+
+    /* รายงานสรุปพนักงานที่ต้องหัก (ขาวดำมินิมอล) */
+    .deduct-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .deduct-stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .deduct-stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+    .deduct-stat-card.dark {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+    .deduct-stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .deduct-stat-card.dark .deduct-stat-lbl {
+      color: #d1d5db;
+    }
+    .deduct-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+      line-height: 1.15;
+    }
+    .deduct-stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .deduct-stat-card.dark .deduct-stat-sub {
+      color: #9ca3af;
+    }
+    .deduct-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    .deduct-tbl {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .deduct-tbl th,
+    .deduct-tbl td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #eef0f3;
+      text-align: left;
+      vertical-align: top;
+    }
+    .deduct-tbl th {
+      background: #111827;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .deduct-tbl tr:last-child td {
+      border-bottom: none;
+    }
+    .deduct-tbl tr.top-row td {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    .deduct-tbl .num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .deduct-top-pill {
+      display: inline-block;
+      background: #111827;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .period-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #111827;
+    }
+    .period-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .period-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .btn {
       border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; font-family: inherit;
@@ -568,7 +686,7 @@
       bottom: calc(18px + env(safe-area-inset-bottom));
       z-index: 30;
       display: flex; justify-content: center;
-      padding: 0 14px;
+      padding: 0 10px;
       background: transparent;
       pointer-events: none;
       transform: translate3d(0, 0, 0);
@@ -578,18 +696,18 @@
       isolation: isolate;
     }
     .nav-inner {
-      pointer-events: auto; width: 100%; max-width: 520px; background: #ffffff;
+      pointer-events: auto; width: 100%; max-width: 560px; background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 999px;
       box-shadow: 0 8px 28px rgba(17, 24, 39, 0.1);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 5px;
     }
     .nav-btn {
       border: none; background: transparent; color: #6b7280; font-family: inherit;
-      font-size: 10.5px; font-weight: 600; padding: 6px 2px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 600; padding: 6px 2px; border-radius: 999px;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
       transition: background .15s ease, color .15s ease;
     }
-    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; }
     .nav-btn.active { background: #111827; color: #ffffff; }
 
     .modal-backdrop {
@@ -971,6 +1089,10 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span data-i18n="navHistory">ประวัติ</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="deductions" onclick="switchTab('deductions')">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="12" width="3" height="5" rx="1"/></svg>
+        <span data-i18n="navDeductions">สรุปหัก</span>
+      </button>
       <button type="button" class="nav-btn" data-tab="customers" onclick="switchTab('customers')">
         <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span data-i18n="navCustomers">ลูกค้า</span>
@@ -1006,6 +1128,7 @@
         navHome: 'หน้าแรก',
         navCreate: 'ออกใบเคลม',
         navHistory: 'ประวัติ',
+        navDeductions: 'สรุปหักพนักงาน',
         navCustomers: 'ลูกค้า',
         navSettings: 'ตั้งค่า',
         overviewTitle: 'ภาพรวมรายวัน / ช่วงเวลา',
@@ -1047,6 +1170,7 @@
         navHome: 'Home',
         navCreate: 'New Claim',
         navHistory: 'History',
+        navDeductions: 'Deductions',
         navCustomers: 'Customers',
         navSettings: 'Settings',
         overviewTitle: 'Daily / Period Overview',
@@ -1162,6 +1286,7 @@
     let historyFilterStatus = 'ทั้งหมด';
     let historyFilterMonth = '';
     let historySearch = '';
+    let deductFilterMonth = new Date().toISOString().slice(0, 7);
     let selectedClaimIds = new Set();
     let customerSearch = '';
     let homeDatePreset = 'ทั้งหมด';
@@ -1630,6 +1755,7 @@
       if (currentTab === 'home') container.innerHTML = renderHome();
       else if (currentTab === 'create') { container.innerHTML = renderCreateClaim(); calcDamage(); updateUndoBtn(); }
       else if (currentTab === 'history') container.innerHTML = renderHistory();
+      else if (currentTab === 'deductions') container.innerHTML = renderDeductionReport();
       else if (currentTab === 'customers') container.innerHTML = renderCustomers();
       else if (currentTab === 'settings') renderSettingsView(container);
     }
@@ -1657,12 +1783,12 @@
       const off2 = c2 * (1 - (reshipCount / totalActive));
       const off3 = c3 * (1 - (doneCount / totalActive));
 
-   const monthKey = new Date().toISOString().slice(0, 7);
+      const monthKey = new Date().toISOString().slice(0, 7);
       const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === monthKey);
       const staffMap = new Map();
-      let inst1 = 0, inst2 = 0, monthTotal = 0;
+      let monthTotal = 0;
 
-     monthClaims.forEach(c => {
+      monthClaims.forEach(c => {
         const arr = parseItemArray(c.staffDeductions ?? c.staff_deductions ?? c.staffDeductionsJson ?? c.deductions ?? []);
         let claimSum = 0;
         arr.forEach(sd => {
@@ -1671,11 +1797,8 @@
           staffMap.set(sd.nickname || sd.code || '-', (staffMap.get(sd.nickname || sd.code || '-') || 0) + amt);
         });
         monthTotal += claimSum;
-        const inst = String(c.installment || c.period || c.deductionPeriod || '').trim();
-        if (/2|งวดที่\s*2/.test(inst)) inst2 += claimSum;
-        else if (/1|งวดที่\s*1/.test(inst)) inst1 += claimSum;
       });
-      
+
       const issueList = list.filter(c => (c.claimTypes || []).some(tItem => tItem.includes('ส่งของผิด') || tItem.includes('ไม่ครบ') || tItem.includes('เสียหาย')));
 
       return `
@@ -1716,24 +1839,10 @@
           </div>
         </div>
 
-        <div class="section-title"><span>${t('deductSummary')} (${monthKey})</span></div>
-        <div class="home-bento-grid">
-          <div class="home-bento-card">
-            <div class="home-bento-head"><span>${t('inst1')}</span><span style="color:#9ca3af">›</span></div>
-            <div>
-              <div class="home-bento-val purple">${formatNum(inst1)}</div>
-              <div class="home-bento-sub">${t('baht')}</div>
-            </div>
-          </div>
-          <div class="home-bento-card">
-            <div class="home-bento-head"><span>${t('inst2')}</span><span style="color:#9ca3af">›</span></div>
-            <div>
-              <div class="home-bento-val cyan">${formatNum(inst2)}</div>
-              <div class="home-bento-sub">${t('baht')}</div>
-            </div>
-          </div>
+        <div class="section-title">
+          <span>${t('deductSummary')} (${monthKey})</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('deductions')">ดูรายงานละเอียด ›</button>
         </div>
-
         <div class="home-dark-panel">
           <div class="row-between" style="margin-bottom:${staffMap.size ? '6px' : '0'}">
             <span style="font-size:13px;color:#374151;font-weight:600">${t('monthTotal')}</span>
@@ -1756,6 +1865,260 @@
               <div style="font-size:13px;color:#111827;margin-top:4px">${escapeHtml(c.issueDetail || '-')}</div>
             </div>
           `).join('') : `<div style="font-size:12.5px;color:#6b7280">${t('noIssues')}</div>`}
+        </div>
+      `;
+    }
+
+    function getDaysInMonth(monthKey) {
+      const [y, m] = String(monthKey || new Date().toISOString().slice(0, 7)).split('-').map(Number);
+      if (!y || !m) return 31;
+      return new Date(y, m, 0).getDate();
+    }
+
+    function formatThaiMonthLabel(monthKey) {
+      const [y, m] = String(monthKey || '').split('-').map(Number);
+      const names = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+      if (!y || !m || !names[m - 1]) return monthKey;
+      return `${names[m - 1]} ${y + 543} (${monthKey})`;
+    }
+
+    function renderDeductionReport() {
+      const currentMonth = new Date().toISOString().slice(0, 7);
+      const months = Array.from(new Set([
+        currentMonth,
+        ...(db.claims || []).map(c => c.monthKey || (c.createdAt || '').slice(0, 7)).filter(Boolean)
+      ])).sort().reverse();
+
+      if (!deductFilterMonth || !months.includes(deductFilterMonth)) {
+        deductFilterMonth = months[0] || currentMonth;
+      }
+
+      const lastDay = getDaysInMonth(deductFilterMonth);
+      const monthLabel = formatThaiMonthLabel(deductFilterMonth);
+      const monthClaims = (db.claims || []).filter(c => (c.monthKey || (c.createdAt || '').slice(0, 7)) === deductFilterMonth);
+
+      const staffByCode = new Map((db.staff || []).map(s => [String(s.code || '').trim(), s]));
+      const staffByNick = new Map((db.staff || []).map(s => [String(s.nickname || '').trim(), s]));
+      const summaryMap = new Map();
+
+      const ensureStaffRow = (codeRaw, nickRaw) => {
+        const code = String(codeRaw || '').trim();
+        const nick = String(nickRaw || '').trim();
+        const ref = staffByCode.get(code) || staffByNick.get(nick) || null;
+        const key = ref?.code || code || nick || 'UNKNOWN';
+        if (!summaryMap.has(key)) {
+          summaryMap.set(key, {
+            code: ref?.code || code || '-',
+            nickname: ref?.nickname || nick || '-',
+            fullName: ref?.fullName || nick || code || '-',
+            department: ref?.department || '-',
+            p1: 0,
+            p2: 0,
+            total: 0,
+            count: 0
+          });
+        }
+        return summaryMap.get(key);
+      };
+
+      const p1Details = [];
+      const p2Details = [];
+      let p1Total = 0;
+      let p2Total = 0;
+
+      monthClaims.forEach(c => {
+        const dateStr = String(c.createdAt || '').slice(0, 10) || `${deductFilterMonth}-01`;
+        const dayNum = parseInt(dateStr.slice(8, 10), 10) || 1;
+        const isPeriod1 = dayNum >= 1 && dayNum <= 15;
+        const targetArr = isPeriod1 ? p1Details : p2Details;
+
+        const staffArr = parseItemArray(c.staffDeductions ?? c.staff_deductions ?? c.staffDeductionsJson ?? c.deductions ?? []);
+        const issueText = [
+          (c.claimTypes || []).join(', '),
+          c.issueDetail || ''
+        ].filter(Boolean).join(' — ') || '-';
+        const splitCount = staffArr.filter(x => (Number(x.amount) || 0) > 0).length || staffArr.length || 1;
+        const billTotal = staffArr.reduce((s, x) => s + (Number(x.amount) || 0), 0) || Number(c.damageTotal) || 0;
+
+        staffArr.forEach(sd => {
+          const amt = Number(sd.amount) || 0;
+          if (amt <= 0) return;
+          const row = ensureStaffRow(sd.code, sd.nickname);
+          row.count += 1;
+          row.total += amt;
+          if (isPeriod1) {
+            row.p1 += amt;
+            p1Total += amt;
+          } else {
+            row.p2 += amt;
+            p2Total += amt;
+          }
+          targetArr.push({
+            dateStr,
+            claimId: c.claimId || '-',
+            channel: c.channel || '-',
+            accountName: c.accountName || '-',
+            code: row.code,
+            nickname: row.nickname,
+            fullName: row.fullName,
+            department: row.department,
+            amount: amt,
+            splitCount,
+            billTotal,
+            issueText
+          });
+        });
+      });
+
+      const summaryRows = Array.from(summaryMap.values()).sort((a, b) => b.total - a.total);
+      const grandTotal = p1Total + p2Total;
+      const topAll = summaryRows[0] && summaryRows[0].total > 0 ? summaryRows[0] : null;
+      const topP1 = [...summaryRows].sort((a, b) => b.p1 - a.p1).find(r => r.p1 > 0) || null;
+      const topP2 = [...summaryRows].sort((a, b) => b.p2 - a.p2).find(r => r.p2 > 0) || null;
+
+      p1Details.sort((a, b) => (a.dateStr || '').localeCompare(b.dateStr || '') || (a.claimId || '').localeCompare(b.claimId || ''));
+      p2Details.sort((a, b) => (a.dateStr || '').localeCompare(b.dateStr || '') || (a.claimId || '').localeCompare(b.claimId || ''));
+
+      const renderDetailTable = (items) => {
+        if (!items.length) {
+          return `<div class="muted" style="padding:14px;text-align:center;border:1px dashed var(--border);border-radius:12px">ไม่มีรายการหักพนักงานในช่วงวันที่นี้</div>`;
+        }
+        return `
+          <div class="deduct-table-wrap">
+            <table class="deduct-tbl">
+              <thead>
+                <tr>
+                  <th style="width:92px">วันที่</th>
+                  <th style="width:130px">ใบเคลม / ช่องทาง</th>
+                  <th style="width:165px">พนักงาน</th>
+                  <th>รายละเอียด / คำอธิบาย</th>
+                  <th class="num" style="width:96px">ยอดหัก (บาท)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(it => `
+                  <tr>
+                    <td style="white-space:nowrap">${escapeHtml(formatThaiShortDate(it.dateStr))}</td>
+                    <td>
+                      <strong style="font-size:12px">${escapeHtml(it.claimId)}</strong>
+                      <div class="muted" style="font-size:11px">${escapeHtml(it.channel)} · ${escapeHtml(it.accountName)}</div>
+                    </td>
+                    <td>
+                      <strong>${escapeHtml(it.nickname)}</strong> <span class="muted">(${escapeHtml(it.code)})</span>
+                      <div class="muted" style="font-size:11px">${escapeHtml(it.fullName)} · ${escapeHtml(it.department)}</div>
+                    </td>
+                    <td>
+                      <div>${escapeHtml(it.issueText)}</div>
+                      <div class="muted" style="font-size:11px;margin-top:2px">หาร ${it.splitCount} คน จากบิลรวม ${formatNum(it.billTotal)} บาท</div>
+                    </td>
+                    <td class="num"><strong>${formatNum(it.amount)}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="section-title">
+          <span>รายงานสรุปพนักงานที่ต้องหัก</span>
+          <span class="badge">${escapeHtml(deductFilterMonth)}</span>
+        </div>
+
+        <div class="card">
+          <label style="margin-top:0">เลือกเดือนที่ต้องการดูรายงาน</label>
+          ${renderDropdown('deductMonth', months, deductFilterMonth, 'deductFilterMonth = value; renderCurrentView();')}
+          <div class="muted" style="margin-top:8px">
+            ${escapeHtml(monthLabel)} · งวดที่ 1: วันที่ 1–15 · งวดที่ 2: วันที่ 16–${lastDay} (อ้างอิงวันที่ของใบเคลมในหน้าประวัติ)
+          </div>
+        </div>
+
+        <div class="deduct-stats-grid">
+          <div class="deduct-stat-card dark">
+            <div class="deduct-stat-lbl">รวมหักทั้งเดือน</div>
+            <div class="deduct-stat-val">${formatNum(grandTotal)}</div>
+            <div class="deduct-stat-sub">บาท · ${summaryRows.length} คน</div>
+          </div>
+          <div class="deduct-stat-card">
+            <div class="deduct-stat-lbl">งวดที่ 1 (1–15)</div>
+            <div class="deduct-stat-val">${formatNum(p1Total)}</div>
+            <div class="deduct-stat-sub">บาท · ${p1Details.length} รายการ</div>
+          </div>
+          <div class="deduct-stat-card">
+            <div class="deduct-stat-lbl">งวดที่ 2 (16–${lastDay})</div>
+            <div class="deduct-stat-val">${formatNum(p2Total)}</div>
+            <div class="deduct-stat-sub">บาท · ${p2Details.length} รายการ</div>
+          </div>
+          <div class="deduct-stat-card">
+            <div class="deduct-stat-lbl">หักเยอะสุดเดือนนี้</div>
+            <div class="deduct-stat-val" style="font-size:18px">${topAll ? escapeHtml(topAll.nickname) : '-'}</div>
+            <div class="deduct-stat-sub">${topAll ? `${formatNum(topAll.total)} บาท` : 'ยังไม่มียอดหัก'}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="period-head">
+            <div>
+              <div class="period-title">ตารางสรุปรายคน (งวดที่ 1 / งวดที่ 2 / รวมทั้งหมด)</div>
+              <div class="period-sub">เรียงจากยอดหักรวมมากไปน้อย · ไฮไลท์คนที่หักเยอะที่สุด</div>
+            </div>
+            ${topP1 ? `<span class="badge">งวด 1 สูงสุด: ${escapeHtml(topP1.nickname)} (${formatNum(topP1.p1)})</span>` : ''}
+          </div>
+          ${summaryRows.length ? `
+            <div class="deduct-table-wrap">
+              <table class="deduct-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:105px">รหัส</th>
+                    <th>ชื่อจริง / ชื่อเล่น</th>
+                    <th style="width:120px">ตำแหน่ง</th>
+                    <th class="num" style="width:110px">งวดที่ 1 (1–15)</th>
+                    <th class="num" style="width:115px">งวดที่ 2 (16–${lastDay})</th>
+                    <th class="num" style="width:110px">รวมทั้งหมด</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${summaryRows.map((r, idx) => `
+                    <tr class="${idx === 0 && r.total > 0 ? 'top-row' : ''}">
+                      <td style="white-space:nowrap">${escapeHtml(r.code)}</td>
+                      <td>
+                        <strong>${escapeHtml(r.nickname)}</strong>
+                        ${idx === 0 && r.total > 0 ? '<span class="deduct-top-pill">สูงสุด</span>' : ''}
+                        <div class="muted" style="font-size:11.5px">${escapeHtml(r.fullName)}</div>
+                      </td>
+                      <td>${escapeHtml(r.department)}</td>
+                      <td class="num">${formatNum(r.p1)}</td>
+                      <td class="num">${formatNum(r.p2)}</td>
+                      <td class="num"><strong>${formatNum(r.total)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="muted" style="padding:16px;text-align:center">ยังไม่มีรายการหักพนักงานในเดือน ${escapeHtml(deductFilterMonth)}</div>`}
+        </div>
+
+        <div class="card">
+          <div class="period-head">
+            <div>
+              <div class="period-title">งวดที่ 1 · วันที่ 1–15</div>
+              <div class="period-sub">รวม ${formatNum(p1Total)} บาท · ${p1Details.length} รายการ${topP1 ? ` · หักเยอะสุด: ${escapeHtml(topP1.nickname)} (${formatNum(topP1.p1)} บาท)` : ''}</div>
+            </div>
+            <span class="badge id">${formatNum(p1Total)} บาท</span>
+          </div>
+          ${renderDetailTable(p1Details)}
+        </div>
+
+        <div class="card">
+          <div class="period-head">
+            <div>
+              <div class="period-title">งวดที่ 2 · วันที่ 16–${lastDay}</div>
+              <div class="period-sub">รวม ${formatNum(p2Total)} บาท · ${p2Details.length} รายการ${topP2 ? ` · หักเยอะสุด: ${escapeHtml(topP2.nickname)} (${formatNum(topP2.p2)} บาท)` : ''}</div>
+            </div>
+            <span class="badge id">${formatNum(p2Total)} บาท</span>
+          </div>
+          ${renderDetailTable(p2Details)}
         </div>
       `;
     }
