@@ -1295,7 +1295,7 @@
         taxId: '0135566033317',
         address: '',
         senderAddress: DEFAULT_SENDER_ADDRESS,
-        logoBase64: ''
+        logoBase64: DEFAULT_ICON_URL
       },
       settings: {
         channels: ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'],
@@ -1946,14 +1946,17 @@
     async function syncFromServer(notify = false) {
       setSyncState('syncing', t('refreshing'));
       try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);
         const res = await fetch(`${API_URL}?action=bootstrap&_=${Date.now()}`, {
-          signal: ctrl.signal,
           cache: 'no-store'
         });
-        clearTimeout(timer);
-        const json = await res.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('Server ไม่ได้ส่ง JSON (เช็กสิทธิ์ Deploy = ทุกคน)');
+        }
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
           renderHeader();
@@ -1965,15 +1968,16 @@
           if (notify) showToast(appLang === 'en' ? 'Data refreshed' : 'รีเฟรชข้อมูลสำเร็จ');
           return;
         }
-        throw new Error('Bad response');
-      } catch {
+        throw new Error(json?.error || 'Bad response');
+      } catch (err) {
+        console.error('syncFromServer error:', err);
         setSyncState('offline', t('offline'));
         renderHeader();
         if (currentTab !== 'create' || notify) {
           renderCurrentView();
         }
         openHashDocIfPresent();
-        if (notify) showToast(appLang === 'en' ? 'Loaded from local cache' : 'รีเฟรชจากแคชในเครื่องแล้ว');
+        showToast(err?.message ? `โหลดไม่สำเร็จ: ${err.message}` : 'รีเฟรชจากแคชในเครื่องแล้ว');
       }
     }
 
@@ -4165,7 +4169,7 @@
     renderHeader();
     renderCurrentView();
     openHashDocIfPresent();
-    syncFromServer(false);
+    requestAnimationFrame(() => setTimeout(() => syncFromServer(false), 60));
   </script>
 </body>
 </html>
