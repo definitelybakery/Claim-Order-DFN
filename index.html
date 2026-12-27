@@ -827,7 +827,7 @@
     .doc-sign-role { font-size: 12.5px; font-weight: 700; }
     .doc-sign-date { font-size: 11px; color: #5b6c5f; margin-top: 3px; }
 
-    /* ใบออร์เดอร์ส่งเคลม 100x150 mm ขาวดำ */
+    /* ใบออร์เดอร์ส่งเคลม 100x150 mm ขาวดำ (ย่อตัวอักษรให้ตารางส่งใหม่แสดงครบ ไม่โดนตัด) */
     .order-label {
       width: 100mm;
       height: 150mm;
@@ -837,7 +837,7 @@
       color: #000000;
       border: 2px solid #000000;
       border-radius: 6px;
-      padding: 4mm 4.5mm;
+      padding: 2.8mm 3.4mm;
       display: flex;
       flex-direction: column;
       font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans Thai', Arial, sans-serif;
@@ -849,174 +849,70 @@
       position: relative;
       text-align: center;
       border-bottom: 1.5px solid #000000;
-      padding-bottom: 2mm;
-      margin-bottom: 2mm;
+      padding-bottom: 1.2mm;
+      margin-bottom: 1.4mm;
     }
-    .ol-brand-main {
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      color: #000000;
-    }
-    .ol-brand-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: #000000;
-      margin-top: 1px;
-    }
+    .ol-brand-main { font-size: 13px; font-weight: 800; line-height: 1.08; color: #000000; }
+    .ol-brand-sub { font-size: 9.5px; font-weight: 700; line-height: 1.15; color: #000000; }
     .ol-page {
-      position: absolute;
-      right: 0;
-      top: 0;
-      font-size: 9.5px;
-      font-weight: 800;
-      border: 1px solid #000000;
-      padding: 1px 5px;
-      color: #000000;
+      position: absolute; right: 0; top: 0;
+      font-size: 8.5px; font-weight: 800; border: 1px solid #000000; padding: 0.5px 4px; color: #000000;
     }
     .ol-barcode-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border-bottom: 1.5px solid #000000;
-      padding: 1.4mm 4mm 1.8mm;
-      margin-bottom: 2mm;
-      background: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; border-bottom: 1.5px solid #000000;
+      padding: 0.8mm 3mm 1.2mm; margin-bottom: 1.4mm; background: #ffffff;
     }
-    .ol-barcode-box canvas,
-    .ol-barcode-box svg {
-      display: block;
-      width: 100%;
-      max-width: 84mm;
-      height: 44px;
-      margin: 0 auto;
-      background: #ffffff;
-      image-rendering: pixelated;
+    .ol-barcode-box canvas, .ol-barcode-box svg {
+      display: block; width: 100%; max-width: 82mm; height: 32px; margin: 0 auto; background: #ffffff;
     }
-    .ol-claim-id {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      margin-top: 1.5mm;
-      color: #000000;
-    }
+    .ol-claim-id { font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; margin-top: 0.8mm; color: #000000; }
     .ol-addr-box {
-      border: 1px solid #000000;
-      border-radius: 4px;
-      padding: 1.8mm 2.4mm;
-      margin-bottom: 2mm;
+      border: 1px solid #000000; border-radius: 4px;
+      padding: 1.2mm 2mm; margin-bottom: 1.3mm;
     }
     .ol-addr-lbl {
-      font-size: 10px;
-      font-weight: 800;
-      border-bottom: 1px solid #000000;
-      padding-bottom: 0.8mm;
-      margin-bottom: 1.5mm;
+      font-size: 8.8px; font-weight: 800; border-bottom: 1px solid #000000;
+      padding-bottom: 0.5mm; margin-bottom: 1mm;
     }
-    .ol-addr-text {
-      font-size: 10.5px;
-      line-height: 1.35;
-      color: #000000;
-      word-break: break-word;
-    }
-    .ol-addr-line-brand {
-      font-weight: 800;
-      font-size: 11px;
-    }
-    .ol-addr-line-phone {
-      font-weight: 700;
-      font-size: 10.5px;
-      margin-top: 0.5mm;
-    }
-    .ol-addr-text.receiver {
-      font-size: 11px;
-      line-height: 1.35;
-    }
-    .ol-recv-acct {
-      font-weight: 800;
-      font-size: 11.5px;
-    }
-    .ol-recv-name {
-      font-weight: 700;
-    }
-    .ol-recv-phone {
-      font-weight: 700;
-    }
-    .ol-recv-addr {
-      margin-top: 0.5mm;
-    }
+    .ol-addr-text { font-size: 9px; line-height: 1.25; color: #000000; word-break: break-word; }
+    .ol-addr-line-brand { font-weight: 800; font-size: 9.5px; }
+    .ol-addr-line-phone { font-weight: 700; font-size: 9px; margin-top: 0.3mm; }
+    .ol-addr-text.receiver { font-size: 9.2px; line-height: 1.25; }
+    .ol-recv-acct { font-weight: 800; font-size: 9.8px; }
+    .ol-recv-name, .ol-recv-phone { font-weight: 700; }
+    .ol-recv-addr { margin-top: 0.3mm; }
     .ol-recv-note {
-      font-size: 9.5px;
-      color: #222222;
-      margin-top: 1.2mm;
-      padding-top: 1mm;
-      border-top: 1px dashed #666666;
-      line-height: 1.3;
+      font-size: 8.5px; color: #222222; margin-top: 0.8mm; padding-top: 0.7mm;
+      border-top: 1px dashed #666666; line-height: 1.22;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .ol-dates-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border: 1.2px solid #000000;
-      border-radius: 4px;
-      margin-bottom: 2mm;
-      font-size: 10.5px;
+      display: grid; grid-template-columns: 1fr 1fr; border: 1.2px solid #000000;
+      border-radius: 4px; margin-bottom: 1.3mm; font-size: 9px;
     }
-    .ol-date-cell {
-      padding: 1.6mm 2.2mm;
-    }
-    .ol-date-cell:first-child {
-      border-right: 1px solid #000000;
-    }
-    .ol-date-lbl { font-size: 9.5px; font-weight: 700; }
-    .ol-date-val { font-size: 11.5px; font-weight: 800; margin-top: 0.8mm; }
+    .ol-date-cell { padding: 1.1mm 1.8mm; }
+    .ol-date-cell:first-child { border-right: 1px solid #000000; }
+    .ol-date-lbl { font-size: 8.5px; font-weight: 700; }
+    .ol-date-val { font-size: 10px; font-weight: 800; margin-top: 0.4mm; }
     .ol-items-wrap {
-      flex: 1;
-      border: 1px solid #000000;
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      flex: 1 1 auto; min-height: 24mm; border: 1px solid #000000; border-radius: 4px;
+      display: flex; flex-direction: column; overflow: visible;
     }
-    .ol-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10.8px;
-    }
+    .ol-tbl { width: 100%; border-collapse: collapse; font-size: 9.2px; }
     .ol-tbl th {
-      border-bottom: 1.2px solid #000000;
-      padding: 1.8mm 2.2mm;
-      text-align: left;
-      font-weight: 800;
-      background: #f5f5f5;
-      color: #000000;
+      border-bottom: 1.2px solid #000000; padding: 1.1mm 1.8mm;
+      text-align: left; font-weight: 800; background: #f5f5f5; color: #000000;
     }
     .ol-tbl td {
-      border-bottom: 1px dashed #d1d5db;
-      padding: 1.8mm 2.2mm;
-      vertical-align: top;
-      color: #000000;
-      line-height: 1.3;
+      border-bottom: 1px dashed #d1d5db; padding: 1.1mm 1.8mm;
+      vertical-align: top; color: #000000; line-height: 1.2;
     }
     .ol-tbl tr:last-child td { border-bottom: none; }
-    .ol-tbl .ol-qty {
-      width: 56px;
-      text-align: center;
-      font-weight: 800;
-      white-space: nowrap;
-    }
+    .ol-tbl .ol-qty { width: 48px; text-align: center; font-weight: 800; white-space: nowrap; }
     .ol-footer {
-      border-top: 1px solid #000000;
-      padding-top: 1.5mm;
-      margin-top: 2mm;
-      font-size: 8.5px;
-      text-align: center;
-      line-height: 1.3;
-      font-weight: 500;
-      color: #222222;
+      border-top: 1px solid #000000; padding-top: 1mm; margin-top: 1.2mm;
+      font-size: 7.8px; text-align: center; line-height: 1.2; font-weight: 500; color: #222222;
     }
 
     /* โหมดเปิดหน้าเอกสารเต็มจอ */
@@ -1042,6 +938,49 @@
       .a4-paper { width: 100%; min-height: auto; margin: 0; padding: 0; border: none; page-break-after: always; }
       .a4-paper:last-child { page-break-after: auto; }
       .order-label { margin: 0; border: 2px solid #000; }
+    }
+
+    /* iPad / แท็บเล็ต: แถบขาวเต็ม ชัด ไม่เบลอ ขยับข้อความลง และให้โลโก้ชิดขอบซ้าย/บนของ header */
+    @media (min-width: 768px) and (max-width: 1366px) and (pointer: coarse) {
+      html, body {
+        background: #ffffff !important;
+      }
+      .fixed-header {
+        left: 0 !important;
+        right: 0 !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        isolation: isolate;
+        padding-top: calc(20px + env(safe-area-inset-top)) !important;
+        padding-bottom: 12px !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+      body.desktop-drawer-open .fixed-header {
+        left: var(--sidebar-w, 256px) !important;
+      }
+      .fixed-header .topbar {
+        max-width: none !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        align-items: flex-start !important;
+      }
+      .fixed-header .brand {
+        gap: 9px !important;
+        align-items: flex-start !important;
+      }
+      .fixed-header .logo-box {
+        margin-top: 1px !important;
+      }
+      .fixed-header .brand-title {
+        padding-top: 6px !important;
+        -webkit-font-smoothing: antialiased;
+      }
+      .app-wrap,
+      body.desktop-drawer-open .app-wrap {
+        padding-top: calc(114px + env(safe-area-inset-top)) !important;
+      }
     }
   </style>
 </head>
@@ -1295,7 +1234,7 @@
         taxId: '0135566033317',
         address: '',
         senderAddress: DEFAULT_SENDER_ADDRESS,
-        logoBase64: ''
+        logoBase64: DEFAULT_ICON_URL
       },
       settings: {
         channels: ['Tiktok', 'Shopee', 'LINE', 'Facebook', 'หน้าร้าน'],
@@ -1856,7 +1795,6 @@
       const localSender = db.company?.senderAddress || DEFAULT_SENDER_ADDRESS;
       const localBoxColors = parseBoxColors(db.settings?.boxColors);
 
-      // ใช้ข้อมูล claims จาก Server เป็นหลักเท่านั้น (รายการที่ถูกลบจากเครื่องอื่นจะหายไปทันที)
       const localClaimMap = new Map((db.claims || []).map(c => [c.claimId, c]));
       const mergedClaims = sortClaimsDesc(
         (Array.isArray(serverData.claims) ? serverData.claims : [])
@@ -1874,7 +1812,6 @@
         ? srvBoxColors
         : (localBoxColors.length ? localBoxColors : [...DEFAULT_DB.settings.boxColors]);
 
-      // ลบ selectedClaimIds ที่ไม่มีอยู่แล้วบน Server
       const validIds = new Set(mergedClaims.map(c => c.claimId));
       selectedClaimIds.forEach(id => {
         if (!validIds.has(id)) selectedClaimIds.delete(id);
@@ -1946,14 +1883,17 @@
     async function syncFromServer(notify = false) {
       setSyncState('syncing', t('refreshing'));
       try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);
         const res = await fetch(`${API_URL}?action=bootstrap&_=${Date.now()}`, {
-          signal: ctrl.signal,
           cache: 'no-store'
         });
-        clearTimeout(timer);
-        const json = await res.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('Server ไม่ได้ส่ง JSON (เช็กสิทธิ์ Deploy = ทุกคน)');
+        }
         if (json && json.ok && json.data) {
           mergeServerData(json.data);
           renderHeader();
@@ -1965,15 +1905,16 @@
           if (notify) showToast(appLang === 'en' ? 'Data refreshed' : 'รีเฟรชข้อมูลสำเร็จ');
           return;
         }
-        throw new Error('Bad response');
-      } catch {
+        throw new Error(json?.error || 'Bad response');
+      } catch (err) {
+        console.error('syncFromServer error:', err);
         setSyncState('offline', t('offline'));
         renderHeader();
         if (currentTab !== 'create' || notify) {
           renderCurrentView();
         }
         openHashDocIfPresent();
-        if (notify) showToast(appLang === 'en' ? 'Loaded from local cache' : 'รีเฟรชจากแคชในเครื่องแล้ว');
+        showToast(err?.message ? `โหลดไม่สำเร็จ: ${err.message}` : 'รีเฟรชจากแคชในเครื่องแล้ว');
       }
     }
 
@@ -3151,7 +3092,7 @@
     function buildOrderLabelPagesHtml(claims) {
       const c = db.company || DEFAULT_DB.company;
       const sender = parseSenderParts(c.senderAddress || DEFAULT_SENDER_ADDRESS);
-      const ITEMS_PER_PAGE = 5;
+      const ITEMS_PER_PAGE = 4;
       const htmlPages = [];
 
       (claims || []).forEach(cl => {
@@ -4165,7 +4106,7 @@
     renderHeader();
     renderCurrentView();
     openHashDocIfPresent();
-    syncFromServer(false);
+    requestAnimationFrame(() => setTimeout(() => syncFromServer(false), 60));
   </script>
 </body>
 </html>
